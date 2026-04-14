@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>curtis. — Step 5: 3D Preview &amp; Export</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9f6",
+                        "surface-dim": "#dadad7",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e8e8e5",
+                        "surface-container-highest": "#e2e3e0",
+                        "on-surface-variant": "#4a4731",
+                        "primary-fixed": "#f7e600",
+                        "inverse-surface": "#2f312f",
+                        "on-primary-container": "#736a00",
+                        "outline": "#7c785f",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary-fixed-variant": "#4e4800",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#1f1c00",
+                        "primary-container": "#ffed00",
+                        "surface-variant": "#e2e3e0",
+                        "secondary": "#b81211",
+                        "surface-bright": "#f9f9f6",
+                        "primary": "#686000",
+                        "on-secondary-fixed": "#410001",
+                        "surface-tint": "#686000",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#00504f",
+                        "on-tertiary-container": "#007575",
+                        "surface": "#f9f9f6",
+                        "surface-container": "#eeeeeb",
+                        "outline-variant": "#ccc7aa",
+                        "inverse-on-surface": "#f1f1ee",
+                        "primary-fixed-dim": "#d9c900",
+                        "tertiary-container": "#6cfffe",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#dc3127",
+                        "tertiary-fixed-dim": "#3ddbda",
+                        "on-background": "#1a1c1b",
+                        "tertiary-fixed": "#63f8f7",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#d9c900",
+                        "tertiary": "#006a69",
+                        "on-surface": "#1a1c1b",
+                        "secondary-fixed-dim": "#ffb4aa",
+                        "secondary-fixed": "#ffdad5",
+                        "surface-container-low": "#f4f4f1",
+                        "on-tertiary-fixed": "#002020",
+                        "on-secondary-fixed-variant": "#930005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter Tight", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>.grain-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDSv3bie4E8en7diAlydcuFTUyadQatkRy0bLfpPZzGzXJYFvgLlYLfV4ya0jErxAFmps1ERmWFkWhClJYwIJwigRzQe7XMglj7k1ro2QeIaCOmv0oxxLNXadHwwg5K9yKUq4NZq0LfhHyGaJeKhOP8act8tKQpbQa_KFPlifNF3qPv45qyKBQXM5i7XrrDXP18ACht1fiU__xEIX1mgcfKeIqp5oJorLn9NpOl_C7VRAg1znqgqt554owAcg7SCNs1e30kKBOrMig);
+    opacity: 0.03;
+    pointer-events: none
+    }
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
+    font-size: 20px
+    }
+.perspective-lg {
+    perspective: 2000px
+    }
+.cassette-reflection {
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 80%);
+    transform: scaley(-1) translatey(40px);
+    filter: blur(4px)
+    }</style>
+</head>
+<body class="bg-background text-on-background font-body selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<div class="fixed inset-0 grain-overlay z-[100]"></div>
+<!-- Top Navigation Bar -->
+<header class="bg-[#f9f9f6] border-b border-[#e8e4db] flex justify-between items-center w-full px-8 h-16 z-50">
+<div class="text-3xl font-bold lowercase text-stone-900 after:content-['.'] after:text-[#ffed00] font-headline">curtis</div>
+<nav class="hidden md:flex gap-12">
+<span class="text-stone-500 font-mono text-xs uppercase tracking-widest cursor-pointer hover:bg-[#f4f4f1] px-2 py-1 transition-colors">01. Tracklist</span>
+<span class="text-stone-500 font-mono text-xs uppercase tracking-widest cursor-pointer hover:bg-[#f4f4f1] px-2 py-1 transition-colors">02. J-card</span>
+<span class="text-stone-500 font-mono text-xs uppercase tracking-widest cursor-pointer hover:bg-[#f4f4f1] px-2 py-1 transition-colors">03. Face A</span>
+<span class="text-stone-500 font-mono text-xs uppercase tracking-widest cursor-pointer hover:bg-[#f4f4f1] px-2 py-1 transition-colors">04. Face B</span>
+<span class="text-[#686000] font-bold font-mono text-xs uppercase tracking-widest px-2 py-1 border-b-2 border-[#ffed00]">05. Export</span>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-stone-500 hover:text-stone-900 transition-colors">account_circle</button>
+</div>
+</header>
+<main class="flex-grow flex flex-col md:flex-row overflow-hidden h-[calc(100vh-64px)]">
+<!-- Center Viewport (70%) -->
+<section class="w-full md:w-[70%] bg-surface-container-low relative flex flex-col items-center justify-center p-8 overflow-hidden">
+<!-- Archival Metadata Header -->
+<div class="absolute top-8 left-8 flex flex-col gap-1 font-mono text-[10px] text-stone-400 uppercase tracking-tighter">
+<span>Viewport: 3D_RENDER_V.04</span>
+<span>Lighting: ARCHIVE_SOFT</span>
+<span>Status: FINAL_PREVIEW</span>
+</div>
+<!-- 3D Scene Mockup -->
+<div class="relative w-full max-w-2xl aspect-[4/3] flex items-center justify-center">
+<div class="absolute inset-0 flex items-center justify-center perspective-lg">
+<!-- Cassette 3D Object Group -->
+<div class="relative group">
+<img alt="Realistic 3D mockup of a vintage audio cassette tape with custom artwork labels" class="w-[500px] object-contain relative z-10" data-alt="3D render of a vintage transparent audio cassette tape with a custom graphic J-card insert, soft studio lighting, sharp focus" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCC00JL3Itbu9xvga3-pxnUozZkQ04FF83XaFb5MXsYFfKMq9hzHpUjZcvnOvQtKwDA5SE7ZGcrZaVAEC_SKvtu2YRNHOHxP6Sso-bk5Oxa833Nmn0lBIKg-_4fwtuzzw3zlDzVcoP1iR_JhxHnVm7MD5HNq94lmBOTXvaWNQj7j7-_-TTRnvdFz5tIr7mN6fsbNV-LSof9QiWOBhllOhR3VBz6af0mW_xLthZQ7aZTQkUeOXRb0ebOqIgZh5u9-VIXB8MzZitDQ_g"/>
+<!-- Reflection -->
+<div class="absolute top-full left-0 w-full opacity-20 cassette-reflection select-none pointer-events-none">
+<img alt="reflection" class="w-[500px] object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeqjR236gm_c_10Iwzr350254ajOfoTFa9birlhtjeIj99HMAlV50olWIhHwMDV6om448SNeeTxEYE0RTuq6Xuc4NiZfsSoDE8KFogmwuRSpmgmkp34R8r5dOBBQp1t4GnLagdR8AXrAuaRNvuIywmHc6qdioMNYsZFeqdgCIc01eLJpuFUAmUTTXap3Qsl5l2TA8kU-4HfICWwuE-oQ2-cGWFSiAkSV8CvZSYHuh1FPi9V4tYa6HgTE602J5t4chjpZCU0d7Wgeg"/>
+</div>
+</div>
+</div>
+<!-- Scene Controls Overlay -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/80 backdrop-blur-md p-2 shadow-sm">
+<button class="flex items-center gap-2 px-3 py-1.5 hover:bg-stone-100 transition-colors">
+<span class="material-symbols-outlined">rotate_90_degrees_cw</span>
+<span class="font-mono text-[10px] uppercase">Rotate</span>
+</button>
+<div class="w-px h-4 bg-stone-200"></div>
+<button class="flex items-center gap-2 px-3 py-1.5 hover:bg-stone-100 transition-colors">
+<span class="material-symbols-outlined">zoom_in</span>
+<span class="font-mono text-[10px] uppercase">Zoom</span>
+</button>
+<div class="w-px h-4 bg-stone-200"></div>
+<button class="flex items-center gap-2 px-4 py-1.5 hover:bg-stone-100 transition-colors">
+<span class="font-mono text-[10px] uppercase font-bold text-secondary">Voir la J-card dépliée</span>
+</button>
+</div>
+</div>
+<!-- Footer Return -->
+<div class="absolute bottom-8 left-8">
+<button class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-stone-500 hover:text-stone-900 transition-colors group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                    Retour à l'édition
+                </button>
+</div>
+</section>
+<!-- Right Panel (30%) -->
+<aside class="w-full md:w-[30%] bg-surface border-l border-[#e8e4db] flex flex-col p-10 overflow-y-auto">
+<div class="mb-12">
+<span class="font-mono text-[10px] text-primary uppercase tracking-[0.2em] mb-4 block">Project Summary</span>
+<h1 class="font-headline text-4xl font-bold tracking-tighter uppercase leading-none mb-2">Alpha Tape</h1>
+<p class="font-mono text-xs text-stone-500 uppercase tracking-tight">Catalog ID: C-0042-X / Format: C60</p>
+</div>
+<!-- Recap Card -->
+<div class="bg-surface-container-low p-6 mb-12 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-2 h-full bg-primary/10"></div>
+<div class="grid grid-cols-2 gap-4 mb-8">
+<div class="space-y-2">
+<span class="block font-mono text-[9px] uppercase text-stone-400">J-Card Cover</span>
+<div class="aspect-[2/3] bg-stone-200 relative">
+<img alt="Thumbnail of the cassette J-card cover design" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" data-alt="Graphic design of a minimalist cassette tape J-card with bold typography and abstract red circles on white paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKzIh9HRVCC0QNG_w3BTX0rieGSSk3zI_nA8TtUW7J_PiGA1hzzLHsgM_rGUSZaphBl8A-LZrGkrdGKZhppzdg-bnt3fS3ed2JZweASrEBTJjWloovrnNZjNb-gUqKwtqWrDDfdIC1WgZLdHkSR7KVUz6GWRZHVHACmwdiR2xltqQVekX1IaopzlaTBYJ6BzmQ2_j5GM1NeKSUZ_4m8T4qjSDYbiDm15sy1xN6TfZeS2rochcUc6HKHMhuUSjHjxcGis2cXqRbnAw"/>
+</div>
+</div>
+<div class="space-y-2">
+<span class="block font-mono text-[9px] uppercase text-stone-400">Labels A/B</span>
+<div class="aspect-[2/3] bg-stone-200 relative">
+<img alt="Thumbnail of the cassette label design" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" data-alt="Circular minimalist audio cassette labels with technical monospace text and black and white industrial aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLrVV5saVYiQF0WFRIZCMka1IEe5BVvl_IAX9ZBI-qkbrWWXyPvICCf87mPb6f3Dl2jSPSeP4096onzO7mCj04DlTQBtidV0dTCv-7C09fi8JoogKawDjmBGE45SNz91eb0OI48dP4rUeineJ64XyjSKi0Hx5dgr4EcL_2fENWi9bhqrWluiK6x35LY3Ivc1s_72AIEYDAu0Ljcs5ydRQ5BPXeAMqFlz4EOWX-EkkpflI6e2-novRGYRizPc_zTb1WlDVtFVTjjgc"/>
+</div>
+</div>
+</div>
+<div class="space-y-3 font-mono text-[11px] uppercase border-t border-stone-200 pt-6">
+<div class="flex justify-between">
+<span class="text-stone-400">Tracks Side A</span>
+<span class="text-stone-900">06 Tracks / 28:45</span>
+</div>
+<div class="flex justify-between">
+<span class="text-stone-400">Tracks Side B</span>
+<span class="text-stone-900">05 Tracks / 29:10</span>
+</div>
+<div class="flex justify-between">
+<span class="text-stone-400">Quality</span>
+<span class="text-stone-900">300 DPI / CMYK</span>
+</div>
+</div>
+</div>
+<!-- CTA Actions -->
+<div class="mt-auto space-y-3">
+<button class="w-full bg-primary-container text-on-primary-fixed py-4 font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:brightness-95 transition-all">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+                    Exporter en PDF
+                </button>
+<button class="w-full border border-outline py-4 font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">download</span>
+                    Télécharger HD
+                </button>
+<button class="w-full flex items-center justify-center gap-2 pt-4 group">
+<span class="material-symbols-outlined text-stone-400 group-hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">save</span>
+<span class="font-mono text-[10px] uppercase tracking-widest text-stone-500 group-hover:text-stone-900 underline underline-offset-4">Sauvegarder mon projet</span>
+</button>
+</div>
+<!-- Bottom Disclaimer -->
+<div class="mt-12 pt-8 border-t border-stone-100 flex gap-4">
+<span class="material-symbols-outlined text-stone-300">info</span>
+<p class="font-mono text-[9px] leading-relaxed text-stone-400 uppercase">
+                    Les fichiers PDF exportés incluent des marques de coupe et des fonds perdus de 3mm conformes aux standards de l'imprimerie professionnelle.
+                </p>
+</div>
+</aside>
+</main>
+<!-- Global Side Navigation (As specified in JSON) -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#f4f4f1] border-r border-[#e8e4db] flex flex-col py-8 z-[60] -translate-x-full lg:translate-x-0 hidden">
+<div class="px-8 mb-10">
+<h2 class="font-mono text-xs text-stone-400 uppercase tracking-widest">Project Alpha</h2>
+<p class="font-mono text-[10px] text-stone-400">Tape ID: 0042-X</p>
+</div>
+<nav class="flex-grow flex flex-col">
+<div class="flex items-center gap-4 px-8 py-4 text-stone-500 opacity-70 hover:bg-white transition-all cursor-pointer">
+<span class="material-symbols-outlined">queue_music</span>
+<span class="font-mono text-xs tracking-tight">Tracklist</span>
+</div>
+<div class="flex items-center gap-4 px-8 py-4 text-stone-500 opacity-70 hover:bg-white transition-all cursor-pointer">
+<span class="material-symbols-outlined">style</span>
+<span class="font-mono text-xs tracking-tight">J-card</span>
+</div>
+<div class="flex items-center gap-4 px-8 py-4 text-stone-500 opacity-70 hover:bg-white transition-all cursor-pointer">
+<span class="material-symbols-outlined">album</span>
+<span class="font-mono text-xs tracking-tight">Face A</span>
+</div>
+<div class="flex items-center gap-4 px-8 py-4 text-stone-500 opacity-70 hover:bg-white transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings_backup_restore</span>
+<span class="font-mono text-xs tracking-tight">Face B</span>
+</div>
+<div class="flex items-center gap-4 px-8 py-4 text-[#686000] border-l-4 border-[#ffed00] bg-white font-bold transition-all cursor-pointer">
+<span class="material-symbols-outlined">ios_share</span>
+<span class="font-mono text-xs tracking-tight">Export</span>
+</div>
+</nav>
+<div class="px-8 mt-auto">
+<button class="w-full bg-primary-container py-3 text-xs font-bold uppercase tracking-widest">New Mixtape</button>
+</div>
+</aside>
+<!-- Mobile Bottom Navigation (As specified in JSON) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 h-20 pb-safe bg-white/85 backdrop-blur-md border-t border-[#e8e4db] z-50">
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined">list</span>
+<span class="font-mono text-[10px] uppercase">Tracks</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined">rectangle</span>
+<span class="font-mono text-[10px] uppercase">Card</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined">radio_button_checked</span>
+<span class="font-mono text-[10px] uppercase">Side A</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined">radio_button_unchecked</span>
+<span class="font-mono text-[10px] uppercase">Side B</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#686000] underline decoration-2 underline-offset-4">
+<span class="material-symbols-outlined">file_upload</span>
+<span class="font-mono text-[10px] uppercase">Export</span>
+</div>
+</nav>
+</body></html>

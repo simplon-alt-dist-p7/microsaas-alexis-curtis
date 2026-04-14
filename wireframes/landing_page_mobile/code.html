@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9f6",
+                        "surface-dim": "#dadad7",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e8e8e5",
+                        "surface-container-highest": "#e2e3e0",
+                        "on-surface-variant": "#4a4731",
+                        "primary-fixed": "#f7e600",
+                        "inverse-surface": "#2f312f",
+                        "on-primary-container": "#736a00",
+                        "outline": "#7c785f",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary-fixed-variant": "#4e4800",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#1f1c00",
+                        "primary-container": "#ffed00",
+                        "surface-variant": "#e2e3e0",
+                        "secondary": "#b81211",
+                        "surface-bright": "#f9f9f6",
+                        "primary": "#686000",
+                        "on-secondary-fixed": "#410001",
+                        "surface-tint": "#686000",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#00504f",
+                        "on-tertiary-container": "#007575",
+                        "surface": "#f9f9f6",
+                        "surface-container": "#eeeeeb",
+                        "outline-variant": "#ccc7aa",
+                        "inverse-on-surface": "#f1f1ee",
+                        "primary-fixed-dim": "#d9c900",
+                        "tertiary-container": "#6cfffe",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#dc3127",
+                        "tertiary-fixed-dim": "#3ddbda",
+                        "on-background": "#1a1c1b",
+                        "tertiary-fixed": "#63f8f7",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#d9c900",
+                        "tertiary": "#006a69",
+                        "on-surface": "#1a1c1b",
+                        "secondary-fixed-dim": "#ffb4aa",
+                        "secondary-fixed": "#ffdad5",
+                        "surface-container-low": "#f4f4f1",
+                        "on-tertiary-fixed": "#002020",
+                        "on-secondary-fixed-variant": "#930005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter Tight", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
+    font-size: 20px
+    }
+.grain-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuCdZRQZVIatMxVil1ojRv9igx5RS12Warf4Sn5e_SCP93HCwsRT132l98rBWIGGkXPkNHljJhYvefHQsP1VDxYlYo5LUsSI79Q7WHFscaqGX7BjIH5vudW_Tpo08S4lZU69Z_oKiT6bYjhd1ZIRwCdp-UlM4JZWWwE7k51YHVm3C_h41RovyACTKgeJJrvpVXb-h88WAXM_3_6G9RTjexY9pben39ACZWDKZ3wo-qM5NnQKcIPve2pJGsLNsaenElEw7cLHryb2jZo);
+    opacity: 0.02;
+    pointer-events: none
+    }
+.j-card-shadow {
+    box-shadow: 0 4px 0 0 #e2e3e0
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen relative overflow-x-hidden">
+<div class="fixed inset-0 grain-overlay z-[100]"></div>
+<!-- Top Navigation -->
+<nav class="fixed top-0 left-0 w-full h-[56px] bg-[#f9f9f6] z-50 border-b border-[#e8e4db] flex justify-between items-center px-5">
+<div class="text-3xl font-bold lowercase text-stone-900 after:content-['.'] after:text-[#ffed00] font-headline tracking-tighter">curtis</div>
+<button class="w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined text-on-background" data-icon="menu">menu</span>
+</button>
+</nav>
+<main class="pt-[56px]">
+<!-- Hero Section -->
+<section class="relative w-full overflow-hidden">
+<div class="relative h-[530px] w-full">
+<img alt="Close-up of a vintage cassette tape mechanism and magnetic tape" class="w-full h-full object-cover grayscale" data-alt="dramatic black and white close-up of a vintage cassette tape showing internal spools and magnetic tape with industrial textures" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqsgd5enoN_oT2lrENVtpdYAWoe-LMF0e7cOW_1583vi2pTW-vjCLWVcyEcgW9bIqB-IU_8948m1LPOAZ47DeQTYc-yI33goufk2eXrrQ2nSuHtEDeR0MZWRwPE5DLBvpRlAwmBIE1t3AWvSr0KbtbeigdYWE79aTAWqjG14aIxCiJhP2XzgUIzIcXR_qujl01gPoBPguhoEONO1fVNhGUKnoKHR0FPvK3cnL--SJlpziA4DJgNkklKbqTVgRufj-6xfymiLcvosk"/>
+<div class="absolute inset-0 bg-stone-950/20"></div>
+<!-- Mustard Bar Overlay -->
+<div class="absolute bottom-0 left-0 w-full h-4 bg-primary-container"></div>
+</div>
+<div class="px-5 pt-8 pb-12">
+<h1 class="text-[40px] leading-[1.05] font-headline font-bold tracking-tighter mb-4 text-on-background">
+                    Tes mixtapes méritent une belle bobine.
+                </h1>
+<p class="text-lg text-on-surface-variant mb-8 max-w-[90%]">
+                    Conçois et imprime des J-cards professionnelles pour tes cassettes audio en quelques clics. Précision archivistique garantie.
+                </p>
+<div class="flex flex-col gap-4">
+<button class="h-[56px] w-full bg-primary-container text-on-primary-fixed font-bold flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors">
+<span class="uppercase tracking-tight">Commencer le projet</span>
+</button>
+<button class="h-[56px] w-full border border-outline text-on-background flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors">
+<span>Voir un exemple</span>
+<span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Comment ça marche -->
+<section class="px-5 py-16 bg-surface-container-low">
+<div class="mb-12">
+<span class="font-mono text-xs uppercase tracking-widest text-primary mb-2 block">Processus</span>
+<h2 class="text-3xl font-headline font-bold tracking-tight uppercase">Comment ça marche</h2>
+</div>
+<div class="flex flex-col gap-12">
+<!-- Step 01 -->
+<div class="flex gap-6 items-start">
+<span class="font-mono text-2xl text-outline-variant leading-none">01</span>
+<div class="flex-1">
+<span class="material-symbols-outlined text-secondary mb-3" data-icon="queue_music">queue_music</span>
+<h3 class="font-bold text-lg mb-2">Importe ta tracklist</h3>
+<p class="text-on-surface-variant text-sm">Copie-colle tes titres ou connecte ta playlist pour générer les minutages exacts.</p>
+</div>
+</div>
+<!-- Step 02 -->
+<div class="flex gap-6 items-start">
+<span class="font-mono text-2xl text-outline-variant leading-none">02</span>
+<div class="flex-1">
+<span class="material-symbols-outlined text-secondary mb-3" data-icon="palette">palette</span>
+<h3 class="font-bold text-lg mb-2">Personnalise le design</h3>
+<p class="text-on-surface-variant text-sm">Choisis parmi nos modèles inspirés des labels cultes des années 80 et 90.</p>
+</div>
+</div>
+<!-- Step 03 -->
+<div class="flex gap-6 items-start">
+<span class="font-mono text-2xl text-outline-variant leading-none">03</span>
+<div class="flex-1">
+<span class="material-symbols-outlined text-secondary mb-3" data-icon="edit_note">edit_note</span>
+<h3 class="font-bold text-lg mb-2">Ajoute tes liner notes</h3>
+<p class="text-on-surface-variant text-sm">Raconte l'histoire de ta cassette au verso de la jaquette.</p>
+</div>
+</div>
+<!-- Step 04 -->
+<div class="flex gap-6 items-start">
+<span class="font-mono text-2xl text-outline-variant leading-none">04</span>
+<div class="flex-1">
+<span class="material-symbols-outlined text-secondary mb-3" data-icon="print">print</span>
+<h3 class="font-bold text-lg mb-2">Export PDF HD</h3>
+<p class="text-on-surface-variant text-sm">Récupère un fichier prêt à l'impression avec traits de coupe et plis.</p>
+</div>
+</div>
+<!-- Step 05 -->
+<div class="flex gap-6 items-start">
+<span class="font-mono text-2xl text-outline-variant leading-none">05</span>
+<div class="flex-1">
+<span class="material-symbols-outlined text-secondary mb-3" data-icon="content_cut">content_cut</span>
+<h3 class="font-bold text-lg mb-2">Plie et insère</h3>
+<p class="text-on-surface-variant text-sm">Un coup de ciseau, un pliage rapide et ta cassette est prête à être archivée.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Curtis t'assiste -->
+<section class="px-5 py-16">
+<div class="mb-8 flex items-center gap-2">
+<h2 class="text-2xl font-headline font-bold tracking-tight">Curtis t'assiste</h2>
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Card 1 -->
+<div class="h-[120px] w-full border border-outline-variant p-5 flex items-center bg-white j-card-shadow">
+<div class="w-12 h-12 bg-surface-container flex items-center justify-center mr-4">
+<span class="material-symbols-outlined text-primary" data-icon="timer">timer</span>
+</div>
+<div>
+<h4 class="font-bold text-base mb-1 uppercase tracking-tighter">Calcul auto du minutage</h4>
+<p class="text-xs text-on-surface-variant font-mono">Vérifie que tes morceaux rentrent sur une Face A.</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="h-[120px] w-full border border-outline-variant p-5 flex items-center bg-white j-card-shadow">
+<div class="w-12 h-12 bg-surface-container flex items-center justify-center mr-4">
+<span class="material-symbols-outlined text-primary" data-icon="qr_code_2">qr_code_2</span>
+</div>
+<div>
+<h4 class="font-bold text-base mb-1 uppercase tracking-tighter">Générateur de QR Code</h4>
+<p class="text-xs text-on-surface-variant font-mono">Lien direct vers ta version numérique sur la J-Card.</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="h-[120px] w-full border border-outline-variant p-5 flex items-center bg-white j-card-shadow">
+<div class="w-12 h-12 bg-surface-container flex items-center justify-center mr-4">
+<span class="material-symbols-outlined text-primary" data-icon="imagesmode">imagesmode</span>
+</div>
+<div>
+<h4 class="font-bold text-base mb-1 uppercase tracking-tighter">Filtres Analogiques</h4>
+<p class="text-xs text-on-surface-variant font-mono">Donne un grain 1985 à tes photos importées.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Band -->
+<section class="w-full h-[160px] bg-primary flex flex-col items-center justify-center px-5 text-center">
+<h2 class="text-surface-container-lowest text-2xl font-headline font-bold mb-4 tracking-tighter">Prêt pour ta face B ?</h2>
+<button class="px-8 py-3 bg-surface-container-lowest text-primary font-bold uppercase text-xs tracking-widest hover:bg-white transition-all active:scale-95">
+                Créer ma J-Card
+            </button>
+</section>
+<!-- Footer -->
+<footer class="px-5 py-12 bg-on-background text-surface-variant">
+<div class="flex flex-col gap-10">
+<div class="text-4xl font-bold lowercase text-surface-bright after:content-['.'] after:text-[#ffed00] font-headline tracking-tighter mb-4">curtis</div>
+<div class="grid grid-cols-2 gap-8">
+<div class="flex flex-col gap-3">
+<span class="font-mono text-[10px] uppercase text-outline tracking-[0.2em] mb-2">Produit</span>
+<a class="text-sm font-medium hover:text-primary-container" href="#">Modèles</a>
+<a class="text-sm font-medium hover:text-primary-container" href="#">Tarifs</a>
+<a class="text-sm font-medium hover:text-primary-container" href="#">API</a>
+</div>
+<div class="flex flex-col gap-3">
+<span class="font-mono text-[10px] uppercase text-outline tracking-[0.2em] mb-2">Communauté</span>
+<a class="text-sm font-medium hover:text-primary-container" href="#">Archive</a>
+<a class="text-sm font-medium hover:text-primary-container" href="#">Discord</a>
+<a class="text-sm font-medium hover:text-primary-container" href="#">Instagram</a>
+</div>
+</div>
+<div class="pt-10 border-t border-outline/30 flex flex-col gap-4">
+<div class="flex gap-4">
+<span class="material-symbols-outlined" data-icon="copyright">copyright</span>
+<span class="font-mono text-[10px] uppercase">2024 CURTIS ARCHIVE.</span>
+</div>
+<p class="text-[10px] text-outline font-mono max-w-xs leading-relaxed uppercase">
+                        Fabriqué avec rigueur pour les amateurs de ruban magnétique et de design suisse.
+                    </p>
+</div>
+</div>
+</footer>
+</main>
+<!-- Navigation Shell Placeholder for Context -->
+<div class="md:hidden">
+<div class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 h-20 bg-white/85 backdrop-blur-md border-t border-[#e8e4db] z-50">
+<div class="flex flex-col items-center justify-center text-[#686000] underline decoration-2 underline-offset-4">
+<span class="material-symbols-outlined" data-icon="list">list</span>
+<span class="font-mono text-[10px] uppercase mt-1">Tracks</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="rectangle">rectangle</span>
+<span class="font-mono text-[10px] uppercase mt-1">Card</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="radio_button_checked">radio_button_checked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side A</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side B</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="file_upload">file_upload</span>
+<span class="font-mono text-[10px] uppercase mt-1">Export</span>
+</div>
+</div>
+</div>
+</body></html>

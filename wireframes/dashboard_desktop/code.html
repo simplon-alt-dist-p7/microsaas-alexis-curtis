@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ba1a1a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f6",
+                    "surface-dim": "#dadad7",
+                    "on-error": "#ffffff",
+                    "surface-container-high": "#e8e8e5",
+                    "surface-container-highest": "#e2e3e0",
+                    "on-surface-variant": "#4a4731",
+                    "primary-fixed": "#f7e600",
+                    "inverse-surface": "#2f312f",
+                    "on-primary-container": "#736a00",
+                    "outline": "#7c785f",
+                    "on-secondary-container": "#fffbff",
+                    "on-primary-fixed-variant": "#4e4800",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed": "#1f1c00",
+                    "primary-container": "#ffed00",
+                    "surface-variant": "#e2e3e0",
+                    "secondary": "#b81211",
+                    "surface-bright": "#f9f9f6",
+                    "primary": "#686000",
+                    "on-secondary-fixed": "#410001",
+                    "surface-tint": "#686000",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#00504f",
+                    "on-tertiary-container": "#007575",
+                    "surface": "#f9f9f6",
+                    "surface-container": "#eeeeeb",
+                    "outline-variant": "#ccc7aa",
+                    "inverse-on-surface": "#f1f1ee",
+                    "primary-fixed-dim": "#d9c900",
+                    "tertiary-container": "#6cfffe",
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#dc3127",
+                    "tertiary-fixed-dim": "#3ddbda",
+                    "on-background": "#1a1c1b",
+                    "tertiary-fixed": "#63f8f7",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#d9c900",
+                    "tertiary": "#006a69",
+                    "on-surface": "#1a1c1b",
+                    "secondary-fixed-dim": "#ffb4aa",
+                    "secondary-fixed": "#ffdad5",
+                    "surface-container-low": "#f4f4f1",
+                    "on-tertiary-fixed": "#002020",
+                    "on-secondary-fixed-variant": "#930005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0px",
+                    "lg": "0px",
+                    "xl": "0px",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter Tight", "sans-serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "label": ["Inter", "sans-serif"],
+                    "mono": ["JetBrains Mono", "monospace"]
+            }
+          },
+        },
+      }
+    </script>
+<style>body {
+    font-family: "Inter", sans-serif
+    }
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 20
+    }
+.grain-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAlD2XaoVKkHwVS4yF0I1ATPRBTymdGKcrt9dsVPq3hb3Pv3XoJUOIpTdeTUZ1B2wlPbcnsnHepLSHacV583KDuKlP3DuXMCowaVhM_tlPm7mf82FiTikH_Bt6d0l8h2vHDohbrQadj9W-JHZyeh3HRI7q8akhDjrYs_rZgweC55zfFYOSY0Uo1kWrajY9tKJ9BFsg6iOJlWzrIb8fQU58JHM9THWqy4Sr6gaXOpk9HKX7l0OepOlZdKnJ-370hTfRycmj_fwfUGvs);
+    opacity: 0.03;
+    pointer-events: none
+    }</style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden">
+<div class="fixed inset-0 grain-overlay z-50"></div>
+<!-- SideNavBar Integration -->
+<aside class="hidden md:flex flex-col h-screen w-[240px] bg-surface-container-low border-r border-outline-variant/30 z-40">
+<div class="p-8">
+<h1 class="text-3xl font-bold lowercase text-on-surface tracking-tighter font-headline">curtis<span class="text-primary-container">.</span></h1>
+</div>
+<nav class="flex-1 px-4 space-y-2 mt-8">
+<a class="flex items-center gap-3 px-4 py-3 text-[#686000] border-l-4 border-[#ffed00] bg-white font-bold transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="queue_music">queue_music</span>
+<span class="font-mono text-xs tracking-tight">Mes mixtapes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-500 opacity-70 hover:bg-white transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="add_box">add_box</span>
+<span class="font-mono text-xs tracking-tight">Nouveau projet</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-500 opacity-70 hover:bg-white transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="style">style</span>
+<span class="font-mono text-xs tracking-tight">Templates</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-500 opacity-70 hover:bg-white transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-mono text-xs tracking-tight">Paramètres</span>
+</a>
+</nav>
+<div class="p-6 border-t border-outline-variant/20 flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-outline" data-icon="account_circle">account_circle</span>
+</div>
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">Archive User</p>
+<p class="text-[10px] font-mono text-stone-500">PRO_PLAN_2024</p>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 h-screen overflow-y-auto bg-background p-12 relative">
+<!-- Header Section -->
+<header class="max-w-6xl mx-auto mb-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div>
+<span class="font-mono text-[10px] uppercase tracking-[0.2em] text-outline mb-2 block">Archive / Digital Master</span>
+<h2 class="text-[40px] font-bold leading-none tracking-tight font-headline">Mes mixtapes</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-stone-400 text-sm" data-icon="search">search</span>
+<input class="bg-transparent border-b border-outline-variant py-2 pl-10 pr-4 text-sm font-mono focus:border-primary outline-none transition-colors w-64" placeholder="Rechercher..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-8 mt-12 border-b border-outline-variant/20">
+<button class="pb-4 text-xs font-mono border-b-2 border-primary text-primary tracking-wider">Toutes (12)</button>
+<button class="pb-4 text-xs font-mono border-b-2 border-transparent text-stone-400 hover:text-stone-600 transition-colors tracking-wider">Brouillons (4)</button>
+<button class="pb-4 text-xs font-mono border-b-2 border-transparent text-stone-400 hover:text-stone-600 transition-colors tracking-wider">Terminées (8)</button>
+</div>
+</header>
+<!-- Grid of Mixtape Cards -->
+<section class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-24">
+<!-- Card 1 (Draft) -->
+<article class="group cursor-pointer">
+<div class="aspect-[4/5] bg-surface-container-low mb-6 overflow-hidden relative border border-outline-variant/10 group-hover:border-outline-variant/40 transition-all">
+<img class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="Minimalist graphic design of a cassette tape J-card with typography, geometric shapes in muted mustard and cream tones, Bauhaus style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU5N440eNL6ivdFlfzOYWY9u18FYw2mlRd44IJXHSIusAMNMnJqnQIGpXsUJCpvwI5z_QvCm9T3HJ1rgDcothW4qAmtI9XcSuOq91HNpwn5zf_rW28fdIHJL3tw8Oq8oUzCo2YQwTrFa5zrY-bewxYZupnbUFf0Uz8kkxKQx6rOoEiCoA6evuUlX7dVHFxB9cDJMguEkVjonYciQv-eBRppeJBuLjcdvGgK7MwJzaVJfF9kTSwT_74DEAVPVhwoc71WZAgOoth80g"/>
+<div class="absolute top-4 right-4 bg-primary-container px-2 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-primary"></div>
+<span class="font-mono text-[9px] uppercase font-bold text-on-primary-fixed">Brouillon</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-bold text-lg leading-tight mb-1">Nocturnal Ambience</h3>
+<p class="text-xs text-stone-400 font-mono">Modifié le 24.05.2024</p>
+</div>
+<span class="font-mono text-xs font-medium text-stone-600 bg-surface-container-high px-2 py-1">C60 · 58:42</span>
+</div>
+</article>
+<!-- Card 2 (Exported) -->
+<article class="group cursor-pointer">
+<div class="aspect-[4/5] bg-surface-container-low mb-6 overflow-hidden relative border border-outline-variant/10 group-hover:border-outline-variant/40 transition-all">
+<img class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="Abstract brutalist architecture photography, sharp shadows, high contrast, industrial feel, architectural textures for mixtape cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgQ6ItMX2GRBlJIxxobg0GJPqL5sU2ubWQFOpxJkHLMZ3ZlRkH0wprpdVJWU6ic_XyRKcv2AJU3PSJbaXnx03BHW056yh87etLhWN1tMkMJa8p4YNZ5ELwLbAHgoeeInD0P4VQgvZZIzb7T-uS99qz6E1xhfVkceRbmYOzrzBljuW3Wq3U-qHab6NPZqGxsYc4sjFplkf3g2E1kGXuxc1s8USrvKX7_iRfqu4wPJYfGcf9bTD2MVESBQCu4aDhx5ElqKv8hVbbEug"/>
+<div class="absolute top-4 right-4 bg-secondary-container px-2 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-white"></div>
+<span class="font-mono text-[9px] uppercase font-bold text-white">Terminée</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-bold text-lg leading-tight mb-1">Industrial Pulse Vol. 4</h3>
+<p class="text-xs text-stone-400 font-mono">Modifié le 12.05.2024</p>
+</div>
+<span class="font-mono text-xs font-medium text-stone-600 bg-surface-container-high px-2 py-1">C90 · 89:12</span>
+</div>
+</article>
+<!-- Card 3 (Exported) -->
+<article class="group cursor-pointer">
+<div class="aspect-[4/5] bg-surface-container-low mb-6 overflow-hidden relative border border-outline-variant/10 group-hover:border-outline-variant/40 transition-all">
+<img class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="Macro photography of vintage analog audio equipment knobs and level meters, warm glowing lights, dark aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrO_c7alsoq-Zb2oZHmFI2BIII4ewHoyRmzy5NitUVpCvNAjQ1D0FqxIFQoFz8MrPAwq1awvwPNGZV2AAX5V9oaO6BhD4Z5skbUTSYJhgjy_nJ83oLeu8EQp9-SEz73lINGL2hnjL4T1EMztXFj_OovYX5ForIvr-spw3Pt9t81nFARtAAYUe6gmIcnwfoaJUtgv_l_IS6c287tNDS9PSCO5uidBiLzI_bELSy7LtG13oH0ukPJUl84Diz1Nx1PN7C8h9mMtai-XE"/>
+<div class="absolute top-4 right-4 bg-secondary-container px-2 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-white"></div>
+<span class="font-mono text-[9px] uppercase font-bold text-white">Terminée</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-bold text-lg leading-tight mb-1">Echo Chamber Sessions</h3>
+<p class="text-xs text-stone-400 font-mono">Modifié le 01.05.2024</p>
+</div>
+<span class="font-mono text-xs font-medium text-stone-600 bg-surface-container-high px-2 py-1">C45 · 44:00</span>
+</div>
+</article>
+<!-- Card 4 (Draft) -->
+<article class="group cursor-pointer">
+<div class="aspect-[4/5] bg-surface-container-low mb-6 overflow-hidden relative border border-outline-variant/10 group-hover:border-outline-variant/40 transition-all">
+<img class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="Grainy film photography of a foggy forest at dawn, minimalist composition, soft focus, ethereal atmospheric mood" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAf-HIStK_8RXjuOlguMzG6z1NNkakQQiqj7m2HwmfPJhkD0_kt-s4Y-of_SJq4XMZo6K3tZdyOHZG1MsFCPEkUys9tMdD7DRoVU6fehuhVlzxoVua2ARll8x0JlZGv1V_-sRNzFNaJ4fQnKQS1J92YmebqWJ-TUn_nhxn3EMdP_MraM6i2-BRPJ0SsM7CDIBkMysS1nnc9gZvePvNG-qcZMWpuIcXt2hSu7c1d_azyRpsaK0idquj2e80wmGF18Vb_3S1BkH38LFE"/>
+<div class="absolute top-4 right-4 bg-primary-container px-2 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-primary"></div>
+<span class="font-mono text-[9px] uppercase font-bold text-on-primary-fixed">Brouillon</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-bold text-lg leading-tight mb-1">Silent Landscapes</h3>
+<p class="text-xs text-stone-400 font-mono">Modifié le 28.04.2024</p>
+</div>
+<span class="font-mono text-xs font-medium text-stone-600 bg-surface-container-high px-2 py-1">C60 · 60:00</span>
+</div>
+</article>
+<!-- New Mixtape Placeholder Card -->
+<button class="aspect-[4/5] border border-dashed border-outline-variant hover:border-primary transition-colors flex flex-col items-center justify-center gap-4 bg-surface-container-lowest group">
+<div class="w-12 h-12 flex items-center justify-center border border-outline-variant group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors" data-icon="add">add</span>
+</div>
+<span class="font-mono text-xs uppercase tracking-widest text-stone-400 group-hover:text-primary transition-colors">Nouvelle Mixtape</span>
+</button>
+</section>
+</main>
+<!-- Floating Action Button -->
+<button class="fixed bottom-12 right-12 bg-secondary text-white px-8 py-4 flex items-center gap-3 shadow-none hover:bg-on-secondary-fixed transition-colors z-50">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span class="font-headline font-bold uppercase tracking-tight text-sm">Nouveau</span>
+</button>
+<!-- Mobile Bottom Navigation (Suppressed per logic but skeleton for completeness if needed) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/85 backdrop-blur-md flex justify-around items-center px-4 h-20 border-t border-outline-variant/30 z-50">
+<div class="flex flex-col items-center justify-center text-[#686000] underline decoration-2 underline-offset-4">
+<span class="material-symbols-outlined" data-icon="list">list</span>
+<span class="font-mono text-[10px] uppercase mt-1">Tracks</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="rectangle">rectangle</span>
+<span class="font-mono text-[10px] uppercase mt-1">Card</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="radio_button_checked">radio_button_checked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side A</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side B</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-400">
+<span class="material-symbols-outlined" data-icon="file_upload">file_upload</span>
+<span class="font-mono text-[10px] uppercase mt-1">Export</span>
+</div>
+</div>
+</body></html>

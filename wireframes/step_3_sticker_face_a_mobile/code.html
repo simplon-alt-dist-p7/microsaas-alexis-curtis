@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ba1a1a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f6",
+                    "surface-dim": "#dadad7",
+                    "on-error": "#ffffff",
+                    "surface-container-high": "#e8e8e5",
+                    "surface-container-highest": "#e2e3e0",
+                    "on-surface-variant": "#4a4731",
+                    "primary-fixed": "#f7e600",
+                    "inverse-surface": "#2f312f",
+                    "on-primary-container": "#736a00",
+                    "outline": "#7c785f",
+                    "on-secondary-container": "#fffbff",
+                    "on-primary-fixed-variant": "#4e4800",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed": "#1f1c00",
+                    "primary-container": "#ffed00",
+                    "surface-variant": "#e2e3e0",
+                    "secondary": "#b81211",
+                    "surface-bright": "#f9f9f6",
+                    "primary": "#686000",
+                    "on-secondary-fixed": "#410001",
+                    "surface-tint": "#686000",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#00504f",
+                    "on-tertiary-container": "#007575",
+                    "surface": "#f9f9f6",
+                    "surface-container": "#eeeeeb",
+                    "outline-variant": "#ccc7aa",
+                    "inverse-on-surface": "#f1f1ee",
+                    "primary-fixed-dim": "#d9c900",
+                    "tertiary-container": "#6cfffe",
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#dc3127",
+                    "tertiary-fixed-dim": "#3ddbda",
+                    "on-background": "#1a1c1b",
+                    "tertiary-fixed": "#63f8f7",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#d9c900",
+                    "tertiary": "#006a69",
+                    "on-surface": "#1a1c1b",
+                    "secondary-fixed-dim": "#ffb4aa",
+                    "secondary-fixed": "#ffdad5",
+                    "surface-container-low": "#f4f4f1",
+                    "on-tertiary-fixed": "#002020",
+                    "on-secondary-fixed-variant": "#930005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0rem",
+                    "lg": "0rem",
+                    "xl": "0rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter Tight", "sans-serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "label": ["Inter", "sans-serif"],
+                    "mono": ["JetBrains Mono", "monospace"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .grain-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col overflow-x-hidden">
+<div class="fixed inset-0 grain-overlay z-[100]"></div>
+<!-- Top Navigation -->
+<header class="bg-[#f9f9f6] dark:bg-stone-950 border-b border-[#e8e4db] dark:border-stone-800 docked full-width top-0 z-50 flex justify-between items-center w-full px-8 h-16 shrink-0">
+<div class="text-3xl font-bold lowercase text-stone-900 dark:text-stone-50 after:content-['.'] after:text-[#ffed00]">curtis.</div>
+<div class="flex items-center gap-4">
+<span class="font-mono text-[10px] text-stone-500 uppercase tracking-widest">Editor v.1.04</span>
+<button class="material-symbols-outlined text-stone-500 hover:bg-[#f4f4f1] dark:hover:bg-stone-900 transition-colors p-2" data-icon="account_circle">account_circle</button>
+</div>
+</header>
+<!-- Main Editor Canvas -->
+<main class="flex-1 w-full flex flex-col relative pb-32">
+<!-- Header Actions -->
+<div class="p-6 flex flex-col gap-4">
+<div class="flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-mono text-[10px] text-primary uppercase">Step 03</span>
+<h1 class="font-headline font-bold text-3xl tracking-tighter uppercase leading-none">Face A</h1>
+</div>
+<button class="bg-surface-container-low text-on-surface text-[11px] font-mono border border-outline/20 px-4 py-2 flex items-center gap-2 hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px]" data-icon="auto_awesome">auto_awesome</span>
+                    Hériter du style de la J-card
+                </button>
+</div>
+</div>
+<!-- Sticker Canvas Container -->
+<div class="px-6 flex-1 flex flex-col items-center justify-center">
+<!-- The "Analog" Cassette Sticker Template -->
+<div class="w-full aspect-[1.6/1] bg-surface-container-lowest border border-outline-variant relative overflow-hidden flex flex-col shadow-sm">
+<!-- Inner Cutout Mockup -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75%] h-[35%] bg-surface-container-high border border-outline-variant/30 flex justify-between items-center px-8">
+<div class="w-12 h-12 rounded-full border border-outline-variant/50"></div>
+<div class="w-12 h-12 rounded-full border border-outline-variant/50"></div>
+</div>
+<!-- Sticker Content Grid -->
+<div class="flex-1 p-6 flex flex-col justify-between relative z-10">
+<div class="flex justify-between">
+<div class="flex flex-col">
+<span class="font-mono text-[10px] opacity-60">Project Alpha</span>
+<div class="font-headline font-bold text-2xl tracking-tighter uppercase leading-tight">SIDE A</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-mono text-[10px] opacity-60">0042-X</span>
+<span class="font-mono text-[12px] font-bold">45:00</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 w-2/3">
+<div class="h-1px bg-outline-variant/20 w-full border-b border-dashed"></div>
+<div class="font-headline font-bold text-lg tracking-tight uppercase">The Midnight Sessions</div>
+<div class="h-1px bg-outline-variant/20 w-full border-b border-dashed"></div>
+</div>
+</div>
+<!-- Bottom Tech Strip -->
+<div class="h-8 bg-primary-container flex items-center px-4 justify-between">
+<span class="font-mono text-[9px] text-on-primary-fixed uppercase tracking-wider">High Bias / Type II</span>
+<span class="font-mono text-[9px] text-on-primary-fixed uppercase tracking-wider">Stereo Processing</span>
+</div>
+</div>
+<!-- Canvas Metadata -->
+<div class="mt-6 w-full flex justify-between items-start font-mono text-[10px] text-stone-500 uppercase">
+<div class="flex flex-col gap-1">
+<span>X: 0.00mm</span>
+<span>Y: 0.00mm</span>
+</div>
+<div class="flex flex-col gap-1 text-right">
+<span>Rotation: 0.0°</span>
+<span>Scale: 100%</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating AI Action -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-secondary text-on-secondary rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform z-[60]">
+<span class="material-symbols-outlined" data-icon="magic_button" style="font-variation-settings: 'FILL' 1;">magic_button</span>
+</button>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full bg-white/85 dark:bg-stone-950/85 backdrop-blur-md border-t border-[#e8e4db] dark:border-stone-800 flex justify-around items-center px-4 h-20 pb-safe z-50">
+<!-- Tracks -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 active:bg-stone-100 dark:active:bg-stone-800 active:scale-95 duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="list">list</span>
+<span class="font-mono text-[10px] uppercase mt-1">Tracks</span>
+</a>
+<!-- Card -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 active:bg-stone-100 dark:active:bg-stone-800 active:scale-95 duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="rectangle">rectangle</span>
+<span class="font-mono text-[10px] uppercase mt-1">Card</span>
+</a>
+<!-- Side A (ACTIVE) -->
+<a class="flex flex-col items-center justify-center text-[#686000] dark:text-[#ffed00] underline decoration-2 underline-offset-4 active:bg-stone-100 dark:active:bg-stone-800 active:scale-95 duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="radio_button_checked">radio_button_checked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side A</span>
+</a>
+<!-- Side B -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 active:bg-stone-100 dark:active:bg-stone-800 active:scale-95 duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span class="font-mono text-[10px] uppercase mt-1">Side B</span>
+</a>
+<!-- Export -->
+<a class="flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 active:bg-stone-100 dark:active:bg-stone-800 active:scale-95 duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="file_upload">file_upload</span>
+<span class="font-mono text-[10px] uppercase mt-1">Export</span>
+</a>
+</nav>
+<!-- Contextual Editor Toolbar (Slide-up or Sticky) -->
+<div class="fixed bottom-20 left-0 w-full bg-surface-container-high px-4 py-2 border-t border-outline/10 flex items-center gap-2 overflow-x-auto no-scrollbar z-40">
+<button class="shrink-0 flex items-center gap-2 px-3 py-2 bg-background border border-outline-variant/30 font-mono text-[10px] uppercase">
+<span class="material-symbols-outlined text-[16px]" data-icon="format_size">format_size</span>
+            Texte
+        </button>
+<button class="shrink-0 flex items-center gap-2 px-3 py-2 bg-background border border-outline-variant/30 font-mono text-[10px] uppercase">
+<span class="material-symbols-outlined text-[16px]" data-icon="palette">palette</span>
+            Couleur
+        </button>
+<button class="shrink-0 flex items-center gap-2 px-3 py-2 bg-background border border-outline-variant/30 font-mono text-[10px] uppercase">
+<span class="material-symbols-outlined text-[16px]" data-icon="grid_view">grid_view</span>
+            Trame
+        </button>
+<button class="shrink-0 flex items-center gap-2 px-3 py-2 bg-background border border-outline-variant/30 font-mono text-[10px] uppercase">
+<span class="material-symbols-outlined text-[16px]" data-icon="image">image</span>
+            Logo
+        </button>
+<button class="shrink-0 flex items-center gap-2 px-3 py-2 bg-background border border-outline-variant/30 font-mono text-[10px] uppercase">
+<span class="material-symbols-outlined text-[16px]" data-icon="qr_code">qr_code</span>
+            Code
+        </button>
+</div>
+</body></html>

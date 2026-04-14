@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9f6",
+                        "surface-dim": "#dadad7",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e8e8e5",
+                        "surface-container-highest": "#e2e3e0",
+                        "on-surface-variant": "#4a4731",
+                        "primary-fixed": "#f7e600",
+                        "inverse-surface": "#2f312f",
+                        "on-primary-container": "#736a00",
+                        "outline": "#7c785f",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary-fixed-variant": "#4e4800",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#1f1c00",
+                        "primary-container": "#ffed00",
+                        "surface-variant": "#e2e3e0",
+                        "secondary": "#b81211",
+                        "surface-bright": "#f9f9f6",
+                        "primary": "#686000",
+                        "on-secondary-fixed": "#410001",
+                        "surface-tint": "#686000",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#00504f",
+                        "on-tertiary-container": "#007575",
+                        "surface": "#f9f9f6",
+                        "surface-container": "#eeeeeb",
+                        "outline-variant": "#ccc7aa",
+                        "inverse-on-surface": "#f1f1ee",
+                        "primary-fixed-dim": "#d9c900",
+                        "tertiary-container": "#6cfffe",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#dc3127",
+                        "tertiary-fixed-dim": "#3ddbda",
+                        "on-background": "#1a1c1b",
+                        "tertiary-fixed": "#63f8f7",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#d9c900",
+                        "tertiary": "#006a69",
+                        "on-surface": "#1a1c1b",
+                        "secondary-fixed-dim": "#ffb4aa",
+                        "secondary-fixed": "#ffdad5",
+                        "surface-container-low": "#f4f4f1",
+                        "on-tertiary-fixed": "#002020",
+                        "on-secondary-fixed-variant": "#930005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter Tight", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24
+    }
+.grain-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBF74uh4anyXCK3yFKIGLYXdCWvYCarN1BNrDND3WjfdJd5dsR_XP4-42TqLlrWAu3KemHc6dmaTfbc6PV0SvZUGd8UHTnW6895x2aIskAZEprTazQw958-b3N3gtw0NJkrrDy2w1gos_uaFKnlRIDE3IAnuAQ38jlAg7BhnMSva4-YcKIOwkO1AxlvmgzimbNzlrQX_O_-gjHjpHlEPcophHh-mhHVNC-ocpgevx5oCTJejkXY1N42Jb-tkWywblvPS6YeEcYPiMg);
+    opacity: 0.05;
+    pointer-events: none
+    }
+.cassette-sticker-mask {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 15% 40%, 85% 40%, 85% 85%, 15% 85%, 15% 40%)
+    }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex flex-col">
+<header class="bg-[#f9f9f6] border-b border-[#e8e4db] flex justify-between items-center w-full px-8 h-16 fixed top-0 z-50">
+<div class="text-3xl font-bold lowercase text-stone-900 after:content-['.'] after:text-[#ffed00]">curtis.</div>
+<nav class="hidden md:flex items-center space-x-12">
+<div class="flex flex-col items-center justify-center text-stone-500 opacity-70 font-mono text-xs tracking-tight">
+<span class="material-symbols-outlined mb-1">queue_music</span>
+<span>Tracklist</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-500 opacity-70 font-mono text-xs tracking-tight">
+<span class="material-symbols-outlined mb-1">style</span>
+<span>J-card</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#686000] font-bold font-mono text-xs tracking-tight border-b-2 border-[#ffed00] pb-1">
+<span class="material-symbols-outlined mb-1">album</span>
+<span>Face A</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-500 opacity-70 font-mono text-xs tracking-tight">
+<span class="material-symbols-outlined mb-1">settings_backup_restore</span>
+<span>Face B</span>
+</div>
+<div class="flex flex-col items-center justify-center text-stone-500 opacity-70 font-mono text-xs tracking-tight">
+<span class="material-symbols-outlined mb-1">ios_share</span>
+<span>Export</span>
+</div>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant">account_circle</span>
+</div>
+</header>
+<main class="flex flex-1 pt-16 pb-20">
+<aside class="w-72 bg-surface-container-low border-r border-outline-variant/20 flex flex-col py-8 px-6 space-y-8 overflow-y-auto">
+<div class="space-y-4">
+<h3 class="font-mono text-[10px] uppercase tracking-widest text-outline">Configuration</h3>
+<button class="w-full text-left p-4 bg-surface-container-lowest border border-outline-variant/30 hover:bg-white transition-colors flex items-center justify-between group">
+<span class="font-mono text-xs">Hériter du style de la J-card</span>
+<span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">auto_fix_high</span>
+</button>
+</div>
+<div class="space-y-4">
+<h3 class="font-mono text-[10px] uppercase tracking-widest text-outline">Panels</h3>
+<div class="space-y-2">
+<div class="p-3 bg-surface-container-high font-mono text-xs flex justify-between items-center cursor-pointer">
+<span>Typographie</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</div>
+<div class="p-3 bg-surface-container-lowest font-mono text-xs flex justify-between items-center cursor-pointer">
+<span>Couleurs &amp; Teintes</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</div>
+<div class="p-3 bg-surface-container-lowest font-mono text-xs flex justify-between items-center cursor-pointer">
+<span>Disposition</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</div>
+</div>
+</div>
+<div class="pt-8 mt-auto">
+<div class="bg-surface-container-highest p-4 flex gap-4 items-center">
+<div class="w-10 h-10 bg-surface-dim flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">image</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono text-[10px] text-outline">Project Alpha</span>
+<span class="font-mono text-[10px] text-primary">Tape ID: 0042-X</span>
+</div>
+</div>
+</div>
+</aside>
+<section class="flex-1 flex flex-col items-center justify-center p-12 bg-surface">
+<div class="relative w-full max-w-2xl aspect-[1.6/1] bg-surface-container-lowest border border-outline-variant/30 p-8 flex flex-col shadow-sm">
+<div class="grain-overlay absolute inset-0"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="space-y-1">
+<h1 class="font-headline text-5xl text-on-surface uppercase leading-none">SIDE A</h1>
+<p class="font-mono text-[10px] text-outline tracking-widest">STEREO / 45 MIN / 0042-X</p>
+</div>
+<div class="w-16 h-16 border-4 border-secondary flex items-center justify-center">
+<span class="font-headline text-5xl text-secondary">A</span>
+</div>
+</div>
+<div class="flex-1 grid grid-cols-2 gap-x-12 gap-y-2 mt-8">
+<div class="space-y-4">
+<div class="flex items-baseline gap-3">
+<span class="font-mono text-[10px] text-outline">01</span>
+<span class="font-mono text-xs uppercase tracking-tight">Synthetic Memories</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-mono text-[10px] text-outline">02</span>
+<span class="font-mono text-xs uppercase tracking-tight">Analog Drift</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-mono text-[10px] text-outline">03</span>
+<span class="font-mono text-xs uppercase tracking-tight">The Factory Floor</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex items-baseline gap-3">
+<span class="font-mono text-[10px] text-outline">04</span>
+<span class="font-mono text-xs uppercase tracking-tight">Monochrome Sky</span>
+</div>
+<div class="flex items-baseline gap-3">
+<span class="font-mono text-[10px] text-outline">05</span>
+<span class="font-mono text-xs uppercase tracking-tight">Quiet Authority</span>
+</div>
+</div>
+</div>
+<div class="absolute inset-0 pointer-events-none border-2 border-dashed border-outline-variant/10 m-2"></div>
+<div class="absolute bottom-6 left-8 flex gap-8 opacity-20 grayscale">
+<div class="w-4 h-4 rounded-full border border-on-surface"></div>
+<div class="w-4 h-4 rounded-full border border-on-surface"></div>
+</div>
+<div class="absolute bottom-6 right-8">
+<p class="font-mono text-[10px] text-on-surface/40">CURTIS ARCHIVE SYSTEM v1.0</p>
+</div>
+</div>
+<p class="mt-12 font-mono text-[10px] text-outline uppercase tracking-widest">Aperçu du sticker • Format Standard Cassette</p>
+</section>
+<aside class="w-80 bg-surface-container-low border-l border-outline-variant/20 py-8 px-6 flex flex-col">
+<div class="flex items-center gap-2 mb-8">
+<h3 class="font-mono text-xs font-bold text-on-surface">Curtis t'aide</h3>
+<span class="text-sm">✨</span>
+</div>
+<div class="space-y-6">
+<div class="group cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="font-mono text-[11px] uppercase text-outline">Génère tampon</span>
+<span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">auto_awesome</span>
+</div>
+<div class="p-4 bg-surface-container-lowest border border-outline-variant/30 hover:border-primary transition-all">
+<div class="grid grid-cols-3 gap-2">
+<div class="aspect-square bg-surface-dim/20 border border-outline-variant/20 flex items-center justify-center text-xs font-headline">A</div>
+<div class="aspect-square bg-surface-dim/20 border border-outline-variant/20 flex items-center justify-center text-xs font-mono">1</div>
+<div class="aspect-square bg-surface-dim/20 border border-outline-variant/20 flex items-center justify-center text-xs italic">S</div>
+</div>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="font-mono text-[11px] uppercase text-outline">Styliser titre</span>
+<span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">brush</span>
+</div>
+<div class="p-4 bg-surface-container-lowest border border-outline-variant/30 space-y-3">
+<div class="h-4 w-3/4 bg-on-surface-variant/10"></div>
+<div class="h-4 w-1/2 bg-on-surface-variant/10"></div>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="font-mono text-[11px] uppercase text-outline">Créer motif</span>
+<span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">grid_view</span>
+</div>
+<div class="p-4 bg-surface-container-lowest border border-outline-variant/30 relative overflow-hidden h-24">
+<div class="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-1 p-2 opacity-20">
+<div class="bg-primary"></div><div class="bg-on-surface"></div><div class="bg-primary"></div><div class="bg-secondary"></div><div class="bg-primary"></div><div class="bg-on-surface"></div>
+<div class="bg-secondary"></div><div class="bg-primary"></div><div class="bg-secondary"></div><div class="bg-on-surface"></div><div class="bg-secondary"></div><div class="bg-primary"></div>
+<div class="bg-on-surface"></div><div class="bg-secondary"></div><div class="bg-on-surface"></div><div class="bg-primary"></div><div class="bg-on-surface"></div><div class="bg-secondary"></div>
+</div>
+<div class="relative z-10 h-full flex items-center justify-center">
+<span class="font-mono text-[10px] text-outline bg-white/80 px-2 py-1">Générer motif Bauhaus</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto p-4 bg-primary-container/30 border border-primary/20">
+<p class="font-mono text-[10px] text-on-primary-container leading-relaxed">
+                    "Une bonne conception est aussi peu de conception que possible." — Dieter Rams
+                </p>
+</div>
+</aside>
+</main>
+<footer class="fixed bottom-0 left-0 w-full flex justify-between items-center px-12 h-20 bg-white/85 backdrop-blur-md border-t border-[#e8e4db] z-50">
+<button class="px-8 py-3 bg-white border border-outline text-on-surface font-mono text-[11px] uppercase tracking-widest hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+            Précédent
+        </button>
+<div class="flex items-center gap-8">
+<div class="hidden md:flex gap-1">
+<div class="w-8 h-1 bg-primary"></div>
+<div class="w-8 h-1 bg-primary"></div>
+<div class="w-8 h-1 bg-primary"></div>
+<div class="w-8 h-1 bg-surface-dim"></div>
+<div class="w-8 h-1 bg-surface-dim"></div>
+</div>
+<button class="px-10 py-3 bg-primary-container text-on-primary-fixed font-mono text-[11px] font-bold uppercase tracking-widest hover:brightness-95 active:scale-95 transition-all flex items-center gap-2">
+                Continuer
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</footer>
+</body></html>

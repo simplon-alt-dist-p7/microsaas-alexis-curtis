@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ba1a1a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f9f9f6",
+                    "surface-dim": "#dadad7",
+                    "on-error": "#ffffff",
+                    "surface-container-high": "#e8e8e5",
+                    "surface-container-highest": "#e2e3e0",
+                    "on-surface-variant": "#4a4731",
+                    "primary-fixed": "#f7e600",
+                    "inverse-surface": "#2f312f",
+                    "on-primary-container": "#736a00",
+                    "outline": "#7c785f",
+                    "on-secondary-container": "#fffbff",
+                    "on-primary-fixed-variant": "#4e4800",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed": "#1f1c00",
+                    "primary-container": "#ffed00",
+                    "surface-variant": "#e2e3e0",
+                    "secondary": "#b81211",
+                    "surface-bright": "#f9f9f6",
+                    "primary": "#686000",
+                    "on-secondary-fixed": "#410001",
+                    "surface-tint": "#686000",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#00504f",
+                    "on-tertiary-container": "#007575",
+                    "surface": "#f9f9f6",
+                    "surface-container": "#eeeeeb",
+                    "outline-variant": "#ccc7aa",
+                    "inverse-on-surface": "#f1f1ee",
+                    "primary-fixed-dim": "#d9c900",
+                    "tertiary-container": "#6cfffe",
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#dc3127",
+                    "tertiary-fixed-dim": "#3ddbda",
+                    "on-background": "#1a1c1b",
+                    "tertiary-fixed": "#63f8f7",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#d9c900",
+                    "tertiary": "#006a69",
+                    "on-surface": "#1a1c1b",
+                    "secondary-fixed-dim": "#ffb4aa",
+                    "secondary-fixed": "#ffdad5",
+                    "surface-container-low": "#f4f4f1",
+                    "on-tertiary-fixed": "#002020",
+                    "on-secondary-fixed-variant": "#930005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0px",
+                    "lg": "0px",
+                    "xl": "0px",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter Tight", "sans-serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "mono": ["JetBrains Mono", "monospace"],
+                    "label": ["Inter", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24
+    }
+.j-card-grid {
+    background-image: radial-gradient(#ccc7aa 0.5px, transparent 0.5px);
+    background-size: 8px 8px
+    }
+.canvas-bg {
+    background-color: #e2e3e0;
+    background-image: linear-gradient(45deg, #eeeeeb 25%, transparent 25%, transparent 75%, #eeeeeb 75%, #eeeeeb), linear-gradient(45deg, #eeeeeb 25%, transparent 25%, transparent 75%, #eeeeeb 75%, #eeeeeb);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px
+    }
+.dashed-fold {
+    border-right: 1px dashed #7c785f
+    }
+.grain {
+    position: relative
+    }
+.grain::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDlfZ9dYhZeurWuUixyD0SjvYmK301KWm7Uc5PtNyGlnYVcpISMyYnetAO9Ks6IFRO5VS-NRpMu1djxvFSsgT7sdQdE8AAlU5-JMfrA6WsyPYDUvsb1MdFNh-g5-ijZRWhIpXxZbQJqQeqGXacyKQFTVZV7KJUn9V7MeyGWrTfYt2kn_fzPGGMeWt0Mhr0mP3GS4O6Bbw-iHV8WU1tFsyeNu_EYfru4Lwtx15lko-KQbbA5zEhTFDOS6JZy0k7O3emmr7y4X-COL9s)
+    }</style>
+</head>
+<body class="bg-background text-on-background font-body h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-[#f9f9f6] dark:bg-stone-950 border-b border-[#e8e4db] dark:border-stone-800 flex justify-between items-center w-full px-8 h-16 docked full-width top-0 z-50">
+<div class="text-3xl font-bold lowercase text-stone-900 dark:text-stone-50 after:content-['.'] after:text-[#ffed00]">curtis</div>
+<!-- Stepper -->
+<nav class="flex items-center gap-8 font-mono text-[10px] tracking-widest uppercase">
+<div class="flex items-center gap-2 text-stone-400">
+<span>01</span>
+<span>Tracklist</span>
+</div>
+<div class="w-8 h-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-2 text-[#686000] dark:text-[#ffed00] font-bold">
+<span>02</span>
+<span class="underline underline-offset-4 decoration-2">J-card</span>
+</div>
+<div class="w-8 h-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-2 text-stone-400">
+<span>03</span>
+<span>Face A/B</span>
+</div>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-stone-500 hover:bg-[#f4f4f1] p-2 transition-colors">account_circle</button>
+</div>
+</header>
+<div class="flex-1 flex overflow-hidden">
+<!-- Left SideNavBar (Editor Panels) -->
+<aside class="bg-[#f4f4f1] dark:bg-stone-900 w-[260px] border-r border-[#e8e4db] dark:border-stone-800 flex flex-col py-6 overflow-y-auto">
+<div class="px-6 mb-8">
+<span class="font-mono text-[10px] uppercase text-stone-500 tracking-tighter">Tape ID: 0042-X</span>
+<h2 class="font-headline font-bold text-xl tracking-tight mt-1 uppercase">Configuration</h2>
+</div>
+<nav class="flex flex-col gap-1 px-4">
+<button class="flex items-center gap-3 px-3 py-3 text-[#686000] bg-white border-l-4 border-[#ffed00] font-bold hover:translate-x-1 transition-transform duration-200">
+<span class="material-symbols-outlined text-sm">style</span>
+<span class="font-mono text-xs uppercase tracking-tight">Templates</span>
+</button>
+<button class="flex items-center gap-3 px-3 py-3 text-stone-500 opacity-70 hover:bg-white hover:translate-x-1 transition-transform duration-200">
+<span class="material-symbols-outlined text-sm">wallpaper</span>
+<span class="font-mono text-xs uppercase tracking-tight">Fond</span>
+</button>
+<button class="flex items-center gap-3 px-3 py-3 text-stone-500 opacity-70 hover:bg-white hover:translate-x-1 transition-transform duration-200">
+<span class="material-symbols-outlined text-sm">title</span>
+<span class="font-mono text-xs uppercase tracking-tight">Typo</span>
+</button>
+<button class="flex items-center gap-3 px-3 py-3 text-stone-500 opacity-70 hover:bg-white hover:translate-x-1 transition-transform duration-200">
+<span class="material-symbols-outlined text-sm">palette</span>
+<span class="font-mono text-xs uppercase tracking-tight">Couleurs</span>
+</button>
+</nav>
+<!-- Active Panel Content: Couleurs/Elements -->
+<div class="mt-8 px-6 space-y-6">
+<div>
+<h3 class="font-mono text-[9px] uppercase tracking-widest text-outline mb-4">Palette Active</h3>
+<div class="grid grid-cols-4 gap-2">
+<div class="aspect-square bg-primary-container border border-outline/20"></div>
+<div class="aspect-square bg-secondary border border-outline/20"></div>
+<div class="aspect-square bg-inverse-surface border border-outline/20"></div>
+<div class="aspect-square bg-surface border border-outline/20"></div>
+</div>
+</div>
+<div>
+<h3 class="font-mono text-[9px] uppercase tracking-widest text-outline mb-4">Typographie</h3>
+<div class="space-y-2">
+<div class="bg-white p-3 border border-outline/10 text-xs font-headline font-bold">Inter Tight Bold</div>
+<div class="bg-white/50 p-3 border border-outline/10 text-xs font-mono">JetBrains Mono</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Canvas -->
+<main class="flex-1 canvas-bg relative overflow-hidden flex items-center justify-center p-12">
+<!-- The J-Card Unfolded -->
+<div class="flex shadow-2xl bg-white grain relative" style="height: 480px; width: 900px;">
+<!-- Spine (1 unit) -->
+<div class="w-[100px] h-full dashed-fold bg-surface-container-low flex flex-col items-center py-8 justify-between relative overflow-hidden">
+<div class="rotate-90 origin-center whitespace-nowrap font-headline font-bold text-lg tracking-tighter text-on-surface uppercase translate-y-16">
+                        LAST SUMMER / CURTIS-042
+                    </div>
+<div class="w-8 h-8 border-2 border-primary mt-auto mb-4 flex items-center justify-center font-mono text-[10px] font-bold">
+                        A
+                    </div>
+</div>
+<!-- Back Panel (4 units) -->
+<div class="flex-1 h-full dashed-fold p-8 flex flex-col">
+<div class="flex justify-between items-start mb-12">
+<div class="font-mono text-[8px] text-outline leading-tight">
+                            CURTIS ARCHIVE SYSTEM<br/>
+                            REF. ID: 0042-X / 2024
+                        </div>
+<div class="w-12 h-12 bg-on-background"></div>
+</div>
+<div class="space-y-4">
+<h4 class="font-mono text-[10px] font-bold border-b border-outline/20 pb-1">TRACKLISTING</h4>
+<ul class="font-mono text-[11px] space-y-2 uppercase leading-none">
+<li class="flex justify-between"><span>01 Midnight City</span><span>04:03</span></li>
+<li class="flex justify-between"><span>02 Neon Drift</span><span>03:45</span></li>
+<li class="flex justify-between"><span>03 Analog Dreams</span><span>05:12</span></li>
+<li class="flex justify-between"><span>04 Sunset Blvd</span><span>02:58</span></li>
+<li class="flex justify-between"><span>05 Chrome Echoes</span><span>04:20</span></li>
+</ul>
+</div>
+<div class="mt-auto pt-8 border-t border-outline/20 flex gap-4">
+<img class="w-12 h-12 grayscale" data-alt="minimalist geometric square pattern in black and white resembling a futuristic qr code for an album cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRQ8b9Ci5MPDzGJrsFr8yUAdblwxJ_ldgwLrg7QUxMp4w_Cg-gEZ9aIIhu1Ru0QE_RdPPzG8VejfN6gwUi1KSvd2woCR0Yhp9GfxQlDnBJPwOzgrqXZ8qAwGLtSIGgADUbYBNJe5CmW-G1YTlNXybI2CYK80ksSyviIs8-0kV7xHB1kdOoRTsYnKgZF0dfxzUiHJYg68xMNZchAl0ZSjfmbLpx0VJmPHoB3htQWL7pVmqt80L7HD73LGX67nIoUrm5hPFOw5t6ZrE"/>
+<div class="font-mono text-[7px] text-outline self-center">
+                            PRODUCED IN SWITZERLAND BY CURTIS ARCHIVE.<br/>
+                            ALL RIGHTS RESERVED. NO UNAUTHORIZED DUPLICATION.
+                        </div>
+</div>
+</div>
+<!-- Front Panel (4 units) -->
+<div class="flex-1 h-full relative overflow-hidden group">
+<img class="absolute inset-0 w-full h-full object-cover grayscale" data-alt="high contrast black and white architectural detail showing sharp angles of a brutalist concrete building against a clear sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaSBdrsYk8jVOa_GZk9fjAUgvFCwl08sMmh-Bh2HW0Pr-_iE3oZZrcHoYp54__ukM3DeKblTbk7dJi8fHmb4Va3tR-zI05oOQkMR7vccnnKdptW1Mb_HHNZB5h3CbDrsdDAhPAsL_K0iRBnyXe5aixLyFPnXxqR_ChefPUFVYo4LsaFCXSAz4O-ww1ro6x2I9V_spdFolyZG44T3eTXsg80X-wREZeOowGH_z6KMYRpG7ejIHQuXGktOPkdsdSFX4jDrO4yofkHo0"/>
+<!-- Design Overlays -->
+<div class="absolute top-12 left-0 w-full h-16 bg-primary-container mix-blend-multiply opacity-90"></div>
+<div class="absolute inset-0 p-8 flex flex-col justify-between">
+<div class="font-headline font-bold text-5xl tracking-tighter text-white uppercase leading-none">
+                            LAST<br/>SUMMER
+                        </div>
+<div class="bg-on-background text-primary px-4 py-2 self-start font-mono text-xs font-bold tracking-widest">
+                            VOL. IV
+                        </div>
+</div>
+<!-- Label Marker -->
+<div class="absolute bottom-8 right-8 text-white font-mono text-[10px] tracking-widest flex items-center gap-2">
+<span>ARCHIVE</span>
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+</div>
+</div>
+</div>
+<!-- Zoom Controls -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-white/80 backdrop-blur-md px-6 py-3 border border-outline/10 shadow-sm">
+<button class="material-symbols-outlined text-xl hover:text-primary">remove</button>
+<span class="font-mono text-xs w-12 text-center">85%</span>
+<button class="material-symbols-outlined text-xl hover:text-primary">add</button>
+<div class="w-[1px] h-4 bg-outline/20 mx-2"></div>
+<button class="material-symbols-outlined text-xl">fit_screen</button>
+</div>
+</main>
+<!-- Right SideBar (AI Copilot) -->
+<aside class="w-[280px] bg-white border-l border-[#e8e4db] flex flex-col">
+<div class="p-6 border-b border-[#f4f4f1]">
+<h2 class="font-headline font-bold text-lg tracking-tight flex items-center gap-2">
+                    Curtis t'aide
+                    <span class="text-sm">✨</span>
+</h2>
+<p class="text-[11px] text-outline mt-1 leading-relaxed">Intelligence artificielle au service de ton design analogique.</p>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-3">
+<button class="w-full text-left p-4 hover:bg-surface-container-low border border-transparent hover:border-outline/10 transition-all group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary group-hover:animate-pulse"></div>
+<span class="font-mono text-[10px] uppercase font-bold tracking-tighter">Génère cover art</span>
+</div>
+<p class="text-[10px] text-outline">Analyse l'ambiance de tes tracks pour créer un visuel.</p>
+</button>
+<button class="w-full text-left p-4 hover:bg-surface-container-low border border-transparent hover:border-outline/10 transition-all group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+<span class="font-mono text-[10px] uppercase font-bold tracking-tighter">Suggère palette</span>
+</div>
+<p class="text-[10px] text-outline">Harmonise les couleurs basées sur ta cover.</p>
+</button>
+<button class="w-full text-left p-4 hover:bg-surface-container-low border border-transparent hover:border-outline/10 transition-all group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+<span class="font-mono text-[10px] uppercase font-bold tracking-tighter">Créer sticker</span>
+</div>
+<p class="text-[10px] text-outline">Génère un badge technique pour la face A.</p>
+</button>
+<button class="w-full text-left p-4 hover:bg-surface-container-low border border-transparent hover:border-outline/10 transition-all group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+<span class="font-mono text-[10px] uppercase font-bold tracking-tighter">Proposer titre</span>
+</div>
+<p class="text-[10px] text-outline">Trouve un nom de mixtape percutant.</p>
+</button>
+<div class="mt-8 pt-8 border-t border-surface-container">
+<h3 class="font-mono text-[9px] uppercase tracking-widest text-outline mb-4 px-2">Metadata Preview</h3>
+<div class="bg-surface-container-low p-4 space-y-2 opacity-60">
+<div class="flex justify-between font-mono text-[8px]">
+<span>TOTAL LENGTH</span>
+<span>38:14</span>
+</div>
+<div class="flex justify-between font-mono text-[8px]">
+<span>GENRE</span>
+<span>SYNTH-WAVE</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Bottom Bar -->
+<footer class="h-20 bg-white border-t border-[#e8e4db] px-8 flex justify-between items-center z-50">
+<button class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-stone-500 hover:text-on-background transition-colors">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+            Précédent
+        </button>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+</div>
+<button class="bg-primary-container text-on-primary-fixed px-10 py-3 font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-primary transition-colors flex items-center gap-2">
+            Continuer
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</footer>
+</body></html>
