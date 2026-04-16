@@ -97,7 +97,7 @@ Direction artistique inspirée de :
 **100% free-tier — coût MVP : 0 €/mois**
 
 ### Frontend
-- **React 18** + **Vite** + **TypeScript**
+- **Next.js** (React + TypeScript) — rendu hybride SSR/SSG
 - **Tailwind CSS** + **shadcn/ui** (design system)
 - **Fabric.js** (canvas 2D pour l'éditeur)
 - **react-three-fiber** + **drei** (preview 3D)
@@ -118,7 +118,7 @@ Direction artistique inspirée de :
 - **Pollinations.ai** + **Cloudflare Workers AI** — IA image : cover art, stickers
 
 ### Déploiement
-- **Vercel** (frontend)
+- **Vercel** (frontend Next.js — edge functions, CDN, ISR)
 - **Render** (backend NestJS)
 - **Supabase** (BDD + Auth + Storage)
 
@@ -137,6 +137,7 @@ Direction artistique inspirée de :
 | **V1.5** | Curtis devient intelligent | Assistance IA + import Spotify |
 | **V2** | Curtis impressionne | Preview 3D + import Deezer + export HD |
 | **V3** | Curtis te connecte | Dashboard avancé, partage, comptes pro (labels indés) |
+| **V4** | Curtis te livre | Impression + livraison à domicile des J-cards et stickers (enveloppe prête à coller), via partenariat avec un imprimeur indépendant spécialisé (type StickerApp — stickers, J-cards, flyers) — mutualisation pour éviter les imprimantes domestiques peu efficaces |
 
 > Chaque version enrichit sans diluer le périmètre — on reste **Micro-SaaS**.
 
