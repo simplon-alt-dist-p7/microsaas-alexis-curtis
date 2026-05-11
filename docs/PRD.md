@@ -48,12 +48,6 @@ L'écart entre le soin investi dans la tracklist et l'amateurisme du visuel fina
 
 > « Je veux que mes cadeaux racontent quelque chose, pas qu'ils soient pris sur Amazon. »
 
-### Profils écartés en V1
-
-- **Labels cassette indépendants professionnels** — graphistes ou outils pro internes déjà en place. Cible d'extension V3+.
-- **Pédagogues, animateurs radio, collectifs culturels** — besoin distinct (production de masse, didactique).
-- **Collectionneurs et archivistes** — focus rétro-compatibilité, restauration de J-cards existantes, pas création neuve.
-
 ## 3. Proposition de valeur unique
 
 _À rédiger._
