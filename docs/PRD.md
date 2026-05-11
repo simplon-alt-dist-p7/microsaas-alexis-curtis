@@ -17,39 +17,42 @@ Le rituel mixtape ne s'arrête pas à la sélection des titres : il continue dan
 
 L'écart entre le soin investi dans la tracklist et l'amateurisme du visuel final est précisément la friction que Curtis cherche à supprimer.
 
-## 2. Cible (persona)
+## 2. Cible
 
-### Persona primaire — Léo, 28 ans, Lyon
+**Tranche d'âge** : 25 à 65 ans. Au-delà de l'âge, deux ressorts générationnels coexistent sur le même besoin fonctionnel :
 
-**Profil.** Chef de projet web en ESN, ancien étudiant en cinéma à Lyon 2. Vit dans un appartement à la Croix-Rousse. Mélomane sérieux : abonné Bandcamp, va à des concerts indés une fois par mois, suit quelques netlabels.
+- **25-35 ans** — redécouvrent la cassette via le revival indé (Bandcamp, friperies, scène lo-fi).
+- **45-65 ans** — mémoire physique de la cassette (adolescence années 80-90), renouent par nostalgie active.
 
-**Pourquoi la cassette.** Il a hérité du walkman de son oncle il y a deux ans et a replongé dans la culture cassette via la scène indé de Bandcamp. Fabrique trois ou quatre mixtapes par an, pour des occasions précises : anniversaires d'ami·es proches, déclarations, déménagements, fins d'années. Pour Léo, la mixtape est l'anti-cadeau Amazon — un objet qui prouve qu'il a investi du temps.
+### Profils visés
 
-**Maîtrise graphique.** Aucune formation. N'a pas Photoshop, n'a jamais ouvert GIMP, utilise Canva à l'occasion pour des affichettes ou des cartes de vœux. Comprend ce qu'est un design propre quand il le voit, mais est incapable de le produire à partir de zéro.
+**Créateurs de mixtapes personnelles** (cible cœur)
+- Contexte : cadeau intentionnel (anniversaire, déclaration, déménagement, fin d'année), trois ou quatre mixtapes par an en moyenne.
+- Maîtrise graphique : nulle à amateur. Utilisent Canva, Word, parfois MS Paint. Pas Photoshop.
+- Frustration : dimensions à l'impression hasardeuses, look amateur, plusieurs heures pour un résultat insatisfaisant.
+- Bénéfice Curtis : **déblocage** — rend possible un livrable propre qui ne l'était pas sans formation graphique.
 
-**Frustration actuelle.** Sur sa dernière mixtape, il a passé trois heures sur Photoshop emprunté à un collègue, pour un résultat qu'il qualifie lui-même de « moche ». Les outils en ligne dédiés (TaperCraft, J-Card Template) lui paraissent denses, datés, et leurs résultats restent amateurs. Le pliage final ne tombait pas droit. Le geste cadeau s'est terminé en excuse gênée.
+**Artistes et musicien·nes en autoproduction**
+- Contexte : sortie cassette en 50-100 exemplaires, distribuée via Bandcamp et concerts.
+- Maîtrise graphique : possèdent souvent Illustrator ou Photoshop, mais les trouvent disproportionnés pour une J-card unique.
+- Besoin spécifique : maintenir une cohérence visuelle d'une sortie à l'autre.
+- Bénéfice Curtis : **gain de temps** et **cadre de cohérence**.
 
-**Verbatim type :**
+### Traits communs
+
+- Mélomanes, achètent encore des supports physiques (vinyle, cassette, CD).
+- Valorisent l'objet, l'intentionnalité du geste, le temps investi.
+- Cherchent un outil rapide, guidé, esthétique, qui livre un résultat imprimable du premier coup.
+
+### Verbatim représentatif
 
 > « Je veux que mes cadeaux racontent quelque chose, pas qu'ils soient pris sur Amazon. »
 
-**Ce que Curtis lui apporte.** Pour Léo, Curtis est un **déblocage** : il rend possible quelque chose qu'il ne savait pas faire. Pas un gain marginal, un changement de catégorie.
+### Profils écartés en V1
 
-### Persona secondaire — Mariam, 30 ans, Marseille
-
-Artiste musicienne autoproduite (projet lo-fi / ambient publié sur Bandcamp). Sort une à deux cassettes par an, en 50-100 exemplaires, vendus sur Bandcamp et en fin de concerts dans des petits lieux. Maîtrise Illustrator mais le trouve disproportionné pour produire une J-card. A développé une charte visuelle personnelle qu'elle veut maintenir d'une sortie à l'autre.
-
-**Verbatim type :**
-
-> « Je sors une cassette, pas une affiche de Berghain. J'ai besoin que ça aille vite et que ça reste cohérent avec mon univers. »
-
-Pour Mariam, Curtis est un **gain de temps** et un **cadre de cohérence** : éviter de tout refaire à chaque sortie, sans renoncer à sa direction artistique.
-
-### Cibles écartées en V1
-
-- **Labels cassette indépendants professionnels** — opèrent déjà avec des graphistes dédiés ou des outils pro internes. Cible naturelle d'extension V3+, pas de la V1.
-- **Pédagogues, animateurs radio, collectifs culturels** — besoin distinct (production de masse, dimension didactique). Hors-périmètre.
-- **Collectionneurs et archivistes** — focus rétro-compatibilité et restauration de J-cards existantes, pas création neuve. Hors-périmètre.
+- **Labels cassette indépendants professionnels** — graphistes ou outils pro internes déjà en place. Cible d'extension V3+.
+- **Pédagogues, animateurs radio, collectifs culturels** — besoin distinct (production de masse, didactique).
+- **Collectionneurs et archivistes** — focus rétro-compatibilité, restauration de J-cards existantes, pas création neuve.
 
 ## 3. Proposition de valeur unique
 
