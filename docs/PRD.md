@@ -128,4 +128,29 @@ Curtis V1 ne couvre pas les cas d'usage suivants. Ces exclusions sont formulées
 
 ## 7. Hypothèses et risques
 
-_À rédiger — issue #6._
+### Hypothèses à valider
+
+1. **Persistance du revival cassette** — la scène cassette continue d'être active et la cible continue de produire des mixtapes en quantité suffisante pour soutenir un Micro-SaaS. Étayée par [`recherche-jtbd.md`](./recherche-jtbd.md) (rapport mensuel Bandcamp 2026, article 80sBaby, communauté Reddit avec engagement massif). À surveiller dans la durée.
+
+2. **Accessibilité prioritaire pour la cible** — la cible préfère un outil simple et guidé, qui livre rapidement, à un outil exhaustif et complexe. Étayée par les sources 3, 4 et 5 de `recherche-jtbd.md` (frustration explicite face aux outils pro, succès massif d'un outil daté mais accessible).
+
+3. **Acceptation d'un modèle freemium** — la cible accepte de payer pour des fonctionnalités premium (export HD, pack stickers, IA sans quota…). Étayée partiellement par [`benchmark.md`](./benchmark.md) (TaperCraft applique déjà un freemium accepté par sa base utilisateur).
+
+4. **Niche profitable à petite échelle** — un marché de niche, avec coûts d'opération minimes (free-tier intégral en V1), peut soutenir le produit même sans volume massif. À vérifier au lancement.
+
+### Risques et mitigations
+
+1. **APIs des services musicaux** — disponibilité, conditions d'utilisation, rate limits, ou abandon de l'API par le fournisseur. Certains services (Bandcamp notamment) ne disposent pas d'API publique officielle.
+   - *Mitigation :* la saisie manuelle de tracklist reste le filet de sécurité quel que soit le service. Architecture multi-fournisseurs pour ne dépendre d'aucun service unique. Sélection finale empirique en Phase 2.
+
+2. **Coûts et quotas des fournisseurs IA** — Gemini Flash, Pollinations, Cloudflare Workers AI ont des quotas free-tier qui peuvent évoluer. Une montée en charge pourrait basculer Curtis hors du free-tier.
+   - *Mitigation :* architecture qui permet de switcher de fournisseur IA. Dégradation gracieuse si quota atteint (l'utilisateur garde la main, l'IA devient simplement indisponible temporairement plutôt que de bloquer le parcours).
+
+3. **Pivot d'un concurrent existant** — TaperCraft (ou un autre) pourrait introduire de l'IA, un parcours guidé ou une preview 3D, neutralisant les différentiels uniques.
+   - *Mitigation :* exécution rapide pour occuper le territoire avant qu'il ne soit comblé. Le **design system éditorial fort** (Saville / Rams) reste un différentiel difficilement copiable car il relève d'une identité, pas seulement d'une fonctionnalité.
+
+4. **Taille effective de la niche** — la communauté cassette pourrait s'avérer plus petite que les signaux extérieurs ne le laissent penser, ou trop fragmentée pour qu'un outil web généraliste fasse l'unanimité.
+   - *Mitigation :* la stratégie « niche profitable à petite échelle » (free-tier intégral, opérations minimales) permet à Curtis d'exister sans nécessiter un volume critique. Mesure des métriques de la section 5 dès la V1 pour ajuster.
+
+5. **Dépendance technique aux services tiers** — Vercel, Render, Supabase, fournisseurs IA peuvent changer leurs conditions, augmenter leurs prix ou cesser leur activité.
+   - *Mitigation :* choix de fournisseurs établis avec free-tier durable et alternatives migratoires connues. Architecture avec ORM (Prisma) qui rend la BDD portable. Documentation des migrations possibles dans [`ARCHITECTURE.md`](./ARCHITECTURE.md) (Étape B).
