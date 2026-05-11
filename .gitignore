@@ -17,4 +17,30 @@ Desktop.ini
 # OS
 *~
 
+# Local material outside CDA deliverables
 Eco-conception/
+
+# Node / TypeScript / builds
+node_modules/
+dist/
+build/
+.next/
+.turbo/
+.nest/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Secrets / env vars
+.env
+.env.*
+!.env.example
+
+# Caches and misc artefacts
+.cache/
+.npm/
+.pnpm-store/
+.yarn/
+*.pid
+*.seed
+*.tgz
