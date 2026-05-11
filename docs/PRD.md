@@ -58,9 +58,9 @@ Curtis étant fonctionnellement universel pour qui veut produire une J-card de c
 
 - Labels cassette indépendants
 - Pédagogues, animateurs radio, collectifs culturels
-- Collectionneurs et archivistes
+- Collectionneurs et archivistes — pour la création de J-cards de rééditions ou de documentation ; la restauration de J-cards existantes scannées est planifiée pour la version V3.5 « Curtis archive » (cf. section 6)
 
-La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage spécifiques de ces publics élargis (gros volumes, multi-utilisateur en temps réel, import de J-cards scannées, etc.) ne sont pas optimisés en V1 — cf. section 6 (Hors-périmètre).
+La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage spécifiques de ces publics élargis (multi-utilisateur en temps réel, import de J-cards scannées, mode atelier didactique…) ne sont pas optimisés en V1 — cf. section 6 (Hors-périmètre).
 
 ## 3. Proposition de valeur unique
 
@@ -120,7 +120,7 @@ Les seuils cibles (par ex. taux de complétion ≥ X %, time-to-first-print ≤ 
 Curtis V1 ne couvre pas les cas d'usage suivants. Ces exclusions sont formulées en cas d'usage, pas en profils utilisateurs — l'outil reste fonctionnellement utilisable par tout profil pour qui ces cas ne sont pas critiques.
 
 - **Multi-utilisateur en temps réel** — collaboration simultanée sur un même projet (mode atelier, classes, groupes pédagogiques).
-- **Import et retouche de J-cards existantes scannées** — Curtis crée à partir de zéro, pas à partir d'une J-card papier numérisée.
+- **Import et retouche de J-cards existantes scannées** — Curtis crée à partir de zéro en V1, pas à partir d'une J-card papier numérisée. Cette fonctionnalité d'archivage et de restauration est planifiée pour la version **V3.5 « Curtis archive »** de la roadmap.
 - **Autres formats supports** — pas de J-card ou packaging pour CD, vinyle, MiniDisc, DAT, K7 vidéo. Curtis est strictement cassette audio.
 - **Impression intégrée et commande chez un imprimeur** — Curtis génère un PDF prêt à imprimer ; l'impression elle-même reste à la charge de l'utilisateur en V1. La commande chez un imprimeur partenaire est planifiée en V4 de la roadmap.
 - **Génération de musique** — Curtis travaille à partir d'une tracklist existante. Aucune fonctionnalité de composition, de mixage ou de mastering.
