@@ -64,11 +64,44 @@ La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage sp
 
 ## 3. Proposition de valeur unique
 
-_À rédiger._
+Curtis transforme une tracklist en J-card et stickers de cassette prêts à imprimer en quelques minutes, sans formation graphique, grâce à un éditeur visuel guidé et une assistance IA qui s'inspire de la musique elle-même.
+
+Trois éléments la distinguent de l'offre existante (cf. [`benchmark.md`](./benchmark.md), section 4.2) :
+
+1. **Assistance IA générative à partir de la tracklist** — Curtis propose cover art, palette, typographies et stickers en analysant la musique. Aucun concurrent identifié ne le propose.
+2. **Preview 3D interactive avant export** — visualisation de la cassette finie, J-card pliée et stickers collés, avant impression. Aucun concurrent identifié ne le propose.
+3. **Design system éditorial assumé** — direction artistique inspirée de Peter Saville (Factory Records) et Dieter Rams (Vitsœ), là où les concurrents ont un look fonctionnel mais daté.
 
 ## 4. Fonctionnalité principale (V1)
 
-_À rédiger._
+**Éditeur visuel de J-card et stickers pour cassette audio, assisté par IA, avec export PDF prêt à imprimer.**
+
+### Parcours utilisateur
+
+Cinq étapes linéaires, traversées dans l'ordre :
+
+1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis un service de streaming ou de partage musical (Spotify, Bandcamp, SoundCloud, Mixcloud, Deezer, Apple Music, Qobuz…). La sélection précise des API intégrées en V1 sera arbitrée en Phase 2 selon leur faisabilité technique (disponibilité d'API publique, quotas) et leurs conditions d'utilisation — ce point est tracé dans les hypothèses et risques (section 7).
+2. **J-card** — édition visuelle de la jaquette pliée avec assistance IA (cover art, palette, typographies, titre suggéré).
+3. **Sticker Face A** — composition de l'étiquette autocollante de la face A.
+4. **Sticker Face B** — idem pour la face B.
+5. **Export PDF** — fichier prêt à imprimer (traits de coupe, lignes de pliage, optimisation A4).
+
+### Caractéristiques techniques V1
+
+- Support des formats cassette standards : **C46, C60, C90**.
+- Export PDF imprimable avec **traits de coupe** et **lignes de pliage** précis.
+- **Optimisation A4** : Curtis place automatiquement le maximum d'exemplaires (J-card + stickers) sur une seule feuille A4, pour économiser le papier et limiter les chutes — principe d'éco-conception assumé.
+- Interface **mobile-first responsive** : composition d'un brouillon sur mobile, reprise sur desktop pour l'édition fine.
+- **Compte utilisateur** : sauvegarde cloud des projets, reprise inter-sessions.
+
+### Assistance IA — principe « l'IA accélère, l'utilisateur garde la main »
+
+- Génération de cover art à partir de la tracklist.
+- Suggestion de palette de couleurs et de typographies cohérentes.
+- Création de stickers (« SIDE A », « SIDE B », « LIMITED EDITION »…) et tampons graphiques.
+- Proposition optionnelle de titre de mixtape.
+
+L'utilisateur peut accepter, ajuster ou refuser chaque proposition. Aucune génération n'est imposée — Curtis reste un outil, pas un automate.
 
 ## 5. Métriques de succès
 
