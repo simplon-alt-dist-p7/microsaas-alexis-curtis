@@ -105,11 +105,26 @@ L'utilisateur peut accepter, ajuster ou refuser chaque proposition. Aucune gén�
 
 ## 5. Métriques de succès
 
-_À rédiger — issue #7._
+Trois métriques observables, mesurables dès la mise en ligne de la V1 :
+
+1. **Taux de complétion du parcours** — proportion des projets démarrés (étape 1 « Tracklist » initiée) qui aboutissent à un export PDF (étape 5). Un faible taux signale une friction dans le parcours guidé. C'est la métrique cœur de l'utilité produit.
+
+2. **PDF exportés par utilisateur actif mensuel** — nombre moyen d'exports par utilisateur qui se connecte au moins une fois dans le mois. Mesure l'usage répété (une cassette ≈ un PDF) ; un usage répété valide que Curtis devient un outil intégré aux rituels de la cible.
+
+3. **Time-to-first-print** — délai médian entre la création du compte et le premier export PDF. Cohérent avec la promesse JTBD (« en quelques minutes »), cette métrique valide que l'onboarding et le parcours guidé tiennent la promesse de rapidité.
+
+Les seuils cibles (par ex. taux de complétion ≥ X %, time-to-first-print ≤ Y minutes) seront calibrés après une période d'observation initiale et n'apparaissent pas en V1 du PRD pour éviter les projections non fondées.
 
 ## 6. Hors-périmètre
 
-_À rédiger — issue #7._
+Curtis V1 ne couvre pas les cas d'usage suivants. Ces exclusions sont formulées en cas d'usage, pas en profils utilisateurs — l'outil reste fonctionnellement utilisable par tout profil pour qui ces cas ne sont pas critiques.
+
+- **Multi-utilisateur en temps réel** — collaboration simultanée sur un même projet (mode atelier, classes, groupes pédagogiques).
+- **Import et retouche de J-cards existantes scannées** — Curtis crée à partir de zéro, pas à partir d'une J-card papier numérisée.
+- **Autres formats supports** — pas de J-card ou packaging pour CD, vinyle, MiniDisc, DAT, K7 vidéo. Curtis est strictement cassette audio.
+- **Impression intégrée et commande chez un imprimeur** — Curtis génère un PDF prêt à imprimer ; l'impression elle-même reste à la charge de l'utilisateur en V1. La commande chez un imprimeur partenaire est planifiée en V4 de la roadmap.
+- **Génération de musique** — Curtis travaille à partir d'une tracklist existante. Aucune fonctionnalité de composition, de mixage ou de mastering.
+- **Application mobile native** — Curtis est livré en V1 sous forme d'une application web responsive (mobile-first). Pas d'application iOS ou Android dédiée.
 
 ## 7. Hypothèses et risques
 
