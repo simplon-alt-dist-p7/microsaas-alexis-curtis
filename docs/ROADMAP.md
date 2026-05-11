@@ -1,6 +1,6 @@
 # Roadmap — Curtis
 
-> Décompose la trajectoire produit de Curtis en séquences successives. La V1 (première séquence livrable de bout en bout) est détaillée dans [`PRD.md`](./PRD.md). Les versions ultérieures décrivent la progression vers le produit final, par incréments fonctionnels maîtrisés.
+> Décompose la trajectoire produit de Curtis en séquences successives, par enrichissement progressif. La V1 (première séquence livrable de bout en bout) est détaillée dans [`PRD.md`](./PRD.md). Les versions ultérieures décrivent la progression vers le produit final, par incréments fonctionnels maîtrisés.
 
 ## V1 — MVP — « Curtis fait le job »
 
@@ -18,27 +18,34 @@ Première version utilisable de bout en bout. L'éditeur visuel guidé livre une
   - Suggestion de palette de couleurs cohérente avec la tracklist
   - Proposition optionnelle de titre de mixtape
 
-## V1.5 — « Curtis devient intelligent »
+## V1.5 — « Curtis s'ouvre » — Imports musicaux
 
-Premier saut qualitatif sur l'IA et l'import de tracklist.
+Élargissement des sources de tracklist pour réduire la saisie manuelle.
 
-- **Assistance IA enrichie** :
-  - Génération de cover art à partir de la tracklist
-  - Création de stickers (« SIDE A », « LIMITED EDITION »…) et tampons graphiques
-  - Suggestion de typographies cohérentes
 - Import playlist **Spotify** via URL
+- Import playlist **Deezer** via URL
+- Extension à d'autres services musicaux selon faisabilité d'API et conditions d'utilisation : SoundCloud, Mixcloud, Bandcamp, Apple Music, Qobuz… (sélection empirique en Phase 2)
 
-## V2 — « Curtis impressionne »
+## V2 — « Curtis devient intelligent » — IA enrichie
 
-Différenciants visuels et nouvelles intégrations.
+Montée en puissance de l'assistance créative IA.
+
+- **Génération de cover art** à partir de la tracklist
+- **Création de stickers** (« SIDE A », « SIDE B », « LIMITED EDITION »…) et tampons graphiques
+- **Suggestion de typographies** cohérentes avec la palette et l'univers de la tracklist
+- Principe maintenu : « l'IA accélère, l'utilisateur garde la main »
+
+## V3 — « Curtis impressionne » — Wow & premium
+
+Premiers différentiels visuels et premier palier commercial.
 
 - **Preview 3D interactive** (Three.js) — visualisation de la cassette finie, J-card pliée, stickers collés, avant impression
-- Import playlist **Deezer**
-- **Export HD** (payant — premier palier freemium)
+- **Export HD** (premier palier freemium payant)
+- **PWA installable + mode offline** — usage type application (install à l'écran d'accueil, fonctionnement hors connexion)
 
-## V3 — « Curtis te connecte »
+## V4 — « Curtis te connecte » — Social & pro
 
-Dimension sociale et professionnelle.
+Dimension communautaire et segmentation pro.
 
 - Dashboard avancé (gestion multi-projets, historique, recherche)
 - **Partage public** de créations (galerie publique opt-in)
@@ -47,7 +54,7 @@ Dimension sociale et professionnelle.
 - **Quota de stockage étendu** pour les projets et créations sauvegardés (extension du quota free-tier V1)
 - Cible naturelle d'extension : labels indés professionnels
 
-## V3.5 — « Curtis archive »
+## V5 — « Curtis archive »
 
 Extension dédiée aux archivistes et collectionneurs.
 
@@ -56,15 +63,14 @@ Extension dédiée aux archivistes et collectionneurs.
 - **Gestion de collection** (catalogue, métadonnées, rééditions)
 - Cible naturelle d'extension : archivistes, collectionneurs, médiathèques
 
-## V4 — « Curtis te livre »
+## V6 — « Curtis te livre »
 
-Module logistique : production professionnelle + livraison.
+Module logistique : production professionnelle et livraison à domicile.
 
 - **Impression chez un imprimeur partenaire** indépendant spécialisé (type StickerApp), qualité supérieure aux imprimantes domestiques
 - **Découpe et pliage** prêts à coller (mutualisation industrielle)
 - **Livraison à domicile** en enveloppe prête à coller
 - Modèle économique : marge sur production + livraison
-- **PWA installable + mode offline** — pour un usage type application (install à l'écran d'accueil, fonctionnement hors connexion, notifications de suivi de commande)
 - Cible : ensemble des profils précédents qui veulent un rendu pro sans manipuler une imprimante
 
 ## Articulation avec le PRD
