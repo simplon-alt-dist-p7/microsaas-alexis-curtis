@@ -93,6 +93,7 @@ Cinq étapes linéaires, traversées dans l'ordre :
 - **Optimisation A4** : Curtis place automatiquement le maximum d'exemplaires (J-card + stickers) sur une seule feuille A4, pour économiser le papier et limiter les chutes — principe d'éco-conception assumé.
 - Interface **mobile-first responsive** : composition d'un brouillon sur mobile, reprise sur desktop pour l'édition fine.
 - **Compte utilisateur + sauvegarde cloud** : reprise inter-sessions des projets, dans la limite d'un quota compatible avec le free-tier d'infrastructure (à calibrer en Phase 2). Le quota étendu est un avantage des comptes pro (cf. [`ROADMAP.md`](./ROADMAP.md)).
+- **Recommandations d'impression** : à l'écran d'export, Curtis suggère un grammage adapté (J-card / stickers), des types de papier (photo brillant, mat, autocollant) et des références d'étiquettes du marché compatibles avec les dimensions de l'export. La sélection interactive et la prévisualisation des rendus selon le papier sont planifiées dans une séquence ultérieure (cf. [`ROADMAP.md`](./ROADMAP.md)).
 
 ### Assistance IA en V1 — principe « l'IA accélère, l'utilisateur garde la main »
 

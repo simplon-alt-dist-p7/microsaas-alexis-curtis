@@ -17,6 +17,7 @@ Première version utilisable de bout en bout. L'éditeur visuel guidé livre une
 - **Assistance IA basique** :
   - Suggestion de palette de couleurs cohérente avec la tracklist
   - Proposition optionnelle de titre de mixtape
+- **Recommandations d'impression** — panneau d'info à l'écran d'export : grammage suggéré (par exemple ~250 g pour la J-card, autocollant ~80 g pour les stickers), types de papier recommandés (photo brillant, mat, autocollant), références d'étiquettes du marché compatibles avec les dimensions Curtis
 
 ## V1.5 — « Curtis s'ouvre » — Imports musicaux
 
@@ -40,6 +41,7 @@ Montée en puissance de l'assistance créative IA.
 Premiers différentiels visuels et premier palier commercial.
 
 - **Preview 3D interactive** (Three.js) — visualisation de la cassette finie, J-card pliée, stickers collés, avant impression
+- **Sélection interactive du papier** dans le parcours, avec prévisualisation visuelle des rendus selon le type de papier choisi (extension des recommandations d'impression V1)
 - **Export HD** (premier palier freemium payant)
 - **PWA installable + mode offline** — usage type application (install à l'écran d'accueil, fonctionnement hors connexion)
 
@@ -68,6 +70,7 @@ Extension dédiée aux archivistes et collectionneurs.
 Module logistique : production professionnelle et livraison à domicile.
 
 - **Impression chez un imprimeur partenaire** indépendant spécialisé (type StickerApp), qualité supérieure aux imprimantes domestiques
+- **Choix du papier et des paramètres d'impression** dans la commande (grammage, type, finition) — extension naturelle de la sélection interactive V3
 - **Découpe et pliage** prêts à coller (mutualisation industrielle)
 - **Livraison à domicile** en enveloppe prête à coller
 - Modèle économique : marge sur production + livraison
