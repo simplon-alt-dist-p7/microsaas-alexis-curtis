@@ -138,19 +138,17 @@ En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant
 
 ## 5. Ce que Curtis emprunte aux concurrents
 
-Séquences référencées d'après [`ROADMAP.md`](./ROADMAP.md).
-
 | Idée | Source | Intégration Curtis |
 |---|---|---|
-| Import Spotify / YouTube par URL | TaperCraft | V1.5 (Imports musicaux) |
-| Support `.M3U / .M3U8` | TaperCraft | V1.5 (Imports musicaux) |
-| Intégration Bandcamp | TaperCraft | V1.5 (Imports musicaux) |
-| Recherche notes pochette Discogs | TaperCraft | V4 (Comptes pro, contenu enrichi) |
-| Freemium avec export HD | TaperCraft | V3 (Wow & premium) |
-| Mode PWA offline | ed7n | V3 (Wow & premium) |
+| Import Spotify / YouTube par URL | TaperCraft | Séquence ultérieure (imports musicaux) |
+| Support `.M3U / .M3U8` | TaperCraft | Séquence ultérieure (imports musicaux) |
+| Intégration Bandcamp | TaperCraft | Séquence ultérieure (imports musicaux) |
+| Recherche notes pochette Discogs | TaperCraft | Séquence ultérieure (contenu enrichi pour comptes pro) |
+| Freemium avec export HD | TaperCraft | Séquence ultérieure (premier palier premium) |
+| Mode PWA offline | ed7n | Séquence ultérieure (premier palier premium) |
 | Privacy-first (option cloud / local) | ed7n | Séquence ultérieure à arbitrer |
-| Stickers pré-définis (ex. Parental Advisory, Limited Edition) | JCardMaker | V1 (MVP) |
-| Save / load JSON | ed7n | V1 (MVP, via compte) |
+| Stickers pré-définis (ex. Parental Advisory, Limited Edition) | JCardMaker | MVP |
+| Save / load JSON | ed7n | MVP (via compte) |
 
 ## 6. Conclusion
 

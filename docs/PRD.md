@@ -58,7 +58,7 @@ Curtis étant fonctionnellement universel pour qui veut produire une J-card de c
 
 - Labels cassette indépendants
 - Pédagogues, animateurs radio, collectifs culturels
-- Collectionneurs et archivistes — pour la création de J-cards de rééditions ou de documentation ; la restauration de J-cards existantes scannées est planifiée dans une séquence ultérieure (cf. [`ROADMAP.md`](./ROADMAP.md))
+- Collectionneurs et archivistes — pour la création de J-cards de rééditions ou de documentation ; la restauration de J-cards existantes scannées est planifiée dans une séquence ultérieure
 
 La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage spécifiques de ces publics élargis (multi-utilisateur en temps réel, import de J-cards scannées, mode atelier didactique…) ne sont pas optimisés en V1 — cf. section 6 (Hors-périmètre).
 
@@ -92,15 +92,15 @@ Cinq étapes linéaires, traversées dans l'ordre :
 - Export PDF imprimable avec **traits de coupe** et **lignes de pliage** précis.
 - **Optimisation A4** : Curtis place automatiquement le maximum d'exemplaires (J-card + stickers) sur une seule feuille A4, pour économiser le papier et limiter les chutes — principe d'éco-conception assumé.
 - Interface **mobile-first responsive** : composition d'un brouillon sur mobile, reprise sur desktop pour l'édition fine.
-- **Compte utilisateur + sauvegarde cloud** : reprise inter-sessions des projets, dans la limite d'un quota compatible avec le free-tier d'infrastructure (à calibrer en Phase 2). Le quota étendu est un avantage des comptes pro (cf. [`ROADMAP.md`](./ROADMAP.md)).
-- **Recommandations d'impression** : à l'écran d'export, Curtis suggère un grammage adapté (J-card / stickers), des types de papier (photo brillant, mat, autocollant) et des références d'étiquettes du marché compatibles avec les dimensions de l'export. La sélection interactive et la prévisualisation des rendus selon le papier sont planifiées dans une séquence ultérieure (cf. [`ROADMAP.md`](./ROADMAP.md)).
+- **Compte utilisateur + sauvegarde cloud** : reprise inter-sessions des projets, dans la limite d'un quota compatible avec le free-tier d'infrastructure (à calibrer en Phase 2). Le quota étendu sera proposé comme avantage des comptes pro dans une séquence ultérieure.
+- **Recommandations d'impression** : à l'écran d'export, Curtis suggère un grammage adapté (J-card / stickers), des types de papier (photo brillant, mat, autocollant) et des références d'étiquettes du marché compatibles avec les dimensions de l'export. La sélection interactive et la prévisualisation des rendus selon le papier sont planifiées dans une séquence ultérieure.
 
 ### Assistance IA en V1 — principe « l'IA accélère, l'utilisateur garde la main »
 
 - Suggestion de palette de couleurs cohérente avec la tracklist.
 - Proposition optionnelle de titre de mixtape.
 
-L'enrichissement IA (cover art génératif, stickers IA, suggestions typographiques) est planifié dans une séquence ultérieure (cf. [`ROADMAP.md`](./ROADMAP.md)).
+L'enrichissement IA (cover art génératif, stickers IA, suggestions typographiques) est planifié dans une séquence ultérieure.
 
 L'utilisateur peut accepter, ajuster ou refuser chaque proposition. Aucune génération n'est imposée — Curtis reste un outil, pas un automate.
 
@@ -118,7 +118,7 @@ Les seuils cibles (par ex. taux de complétion ≥ X %, time-to-first-print ≤ 
 
 ## 6. Hors-périmètre
 
-Cette section liste ce que Curtis ne fait pas et ne prévoit pas de faire, ni en V1 ni dans aucune séquence ultérieure planifiée. Les fonctionnalités prévues mais non livrées en V1 sont documentées dans [`ROADMAP.md`](./ROADMAP.md).
+Cette section liste ce que Curtis ne fait pas et ne prévoit pas de faire, ni en V1 ni dans aucune séquence ultérieure planifiée. Les fonctionnalités prévues mais non livrées en V1 (assistance IA enrichie, imports musicaux additionnels, preview 3D, dashboard et partage, archivage, impression et livraison…) relèvent de séquences ultérieures et ne sont pas détaillées ici.
 
 - **Génération de musique** — Curtis travaille à partir d'une tracklist existante. Aucune fonctionnalité de composition, mixage ou mastering.
 - **Autres formats supports** — pas de J-card ou packaging pour vinyle, CD, MiniDisc, DAT, K7 vidéo. Curtis est strictement cassette audio.
