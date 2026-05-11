@@ -1,0 +1,67 @@
+# Recherche JTBD — Curtis
+
+> Sources documentées qui prouvent l'existence du problème dans la cible.
+> Livrable de l'**Étape A — Discovery & PRD**.
+
+## Formulation JTBD
+
+> *Quand je finalise une mixtape cassette, je veux concevoir J-card et stickers en quelques minutes, pour que l'objet reflète le soin que j'ai mis à la tracklist.*
+
+## Sources
+
+### Source 1 — Bandcamp Daily, *The Tape Label Report*, avril 2026
+
+- **Lien** : https://daily.bandcamp.com/tape-label-report/the-tape-label-report-april-2026
+- **Type** : Média spécialisé (industrie musicale indépendante)
+- **Extrait** (Cafiso, fondateur du label Epsilon Tapes) :
+
+  > « One of my favorite parts is designing all the J-card and pad print layouts. There's something about the actual technology of it — music being written into magnetic tape — which I find really fascinating. »
+
+- **Ce que ça prouve** : la J-card est considérée comme un livrable de design à part entière par les labels cassette indépendants en activité en 2026. Bandcamp publie un rapport mensuel sur cette scène — la cible secondaire de Curtis (petits labels indés, artistes en autoproduction) existe et opère aujourd'hui.
+
+### Source 2 — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026*
+
+- **Lien** : https://www.80sbaby.org/cassette-tape-comeback-mixtape-2026/
+- **Type** : Article de tendance culturelle
+- **Extraits clés** :
+
+  > « Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »
+
+  > « You have to flip it. You have to rewind it. »
+
+- **Ce que ça prouve** : la cible cœur de Curtis (Gen Z, créateurs de mixtapes-cadeaux personnels, 20-35 ans) est caractérisée par la valorisation de l'intentionnalité, du temps investi et de l'objet physique. C'est précisément le ressort que notre JTBD adresse (« pour que l'objet reflète le soin que j'ai mis à la tracklist »).
+
+### Source 3 — Reddit r/cassetteculture, thread *DIY J-Card*
+
+- **Lien** : https://www.reddit.com/r/cassetteculture/comments/1cdy28t/diy_jcard/
+- **Type** : Communauté en ligne, expression directe de la cible
+- **Extrait de l'OP** :
+
+  > « I'm trying to make my own Jcards for some mixtapes, but I don't know how to design them. I don't use photoshop and whenever I finish a design and try to print it, it never comes out with the same dimensions as I design it on. Can someone help me please! »
+
+  > « I want to digitally make the Jcards and print them but I don't have photoshop and I'm unsure how to get the printed dimension to be the same. »
+
+- **Extrait complémentaire** (commentateur, à propos de faire à la main plutôt qu'avec un outil) :
+
+  > « Maybe some of us would love to do that but don't have the time. »
+
+- **Extrait sur les outils existants** (commentateur recommandant un éditeur web concurrent) :
+
+  > « It's very limited in the style you can produce, but it let's you use your own image file! »
+
+- **Ce que ça prouve** :
+  1. La barrière à l'entrée des outils pro (Photoshop) est explicitement formulée par la cible.
+  2. Les problèmes d'impression (dimensions, calibration) sont une frustration concrète et récurrente.
+  3. Les outils web gratuits existants sont reconnus comme **limités** par la communauté elle-même.
+  4. L'alternative « fais-le à la main » se heurte à la contrainte de temps de la cible.
+
+## Synthèse
+
+Croisées, les trois sources prouvent que :
+
+- **La scène cassette est active en 2026** (presse spécialisée Bandcamp, presse culturelle généraliste, communautés Reddit dédiées avec posts récents).
+- **Deux cibles distinctes existent** : créateurs de cadeaux personnels (Gen Z) et labels indés en autoproduction.
+- **Les deux considèrent l'objet final (J-card, packaging) comme central** au produit, pas comme un accessoire.
+- **Les outils actuels ne couvrent pas le besoin** : trop complexes côté pro (Photoshop, barrière à l'entrée), trop limités côté web gratuit (J-Card Template et autres), résultats d'impression peu fiables.
+
+Ces éléments légitiment la fonctionnalité principale de Curtis V1 (éditeur visuel J-card + stickers + export PDF prêt à imprimer) et les deux priorités produit qui en découlent : **accessibilité** (pas besoin d'outil pro) et **fiabilité d'impression** (dimensions calibrées).
