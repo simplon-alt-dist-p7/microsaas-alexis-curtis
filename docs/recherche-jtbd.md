@@ -17,7 +17,7 @@
 
   > « One of my favorite parts is designing all the J-card and pad print layouts. There's something about the actual technology of it — music being written into magnetic tape — which I find really fascinating. »
 
-- **Ce que ça prouve** : la J-card est considérée comme un livrable de design à part entière par les labels cassette indépendants en activité en 2026. Bandcamp publie un rapport mensuel sur cette scène — la cible secondaire de Curtis (petits labels indés, artistes en autoproduction) existe et opère aujourd'hui.
+- **Ce que ça prouve** : la J-card est considérée comme un livrable de design à part entière par les labels cassette indépendants en activité en 2026. Bandcamp publie un rapport mensuel sur cette scène — les labels cassette indépendants et artistes en autoproduction (un des deux profils visés par Curtis, cf. `PRD.md` section 2) existent et opèrent aujourd'hui.
 
 ### Source 2 — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026*
 
@@ -29,7 +29,7 @@
 
   > « You have to flip it. You have to rewind it. »
 
-- **Ce que ça prouve** : la cible cœur de Curtis (Gen Z, créateurs de mixtapes-cadeaux personnels, 20-35 ans) est caractérisée par la valorisation de l'intentionnalité, du temps investi et de l'objet physique. C'est précisément le ressort que notre JTBD adresse (« pour que l'objet reflète le soin que j'ai mis à la tracklist »).
+- **Ce que ça prouve** : la cible cœur de Curtis (créateurs de mixtapes-cadeaux personnels, 25-65 ans) est caractérisée par la valorisation de l'intentionnalité, du temps investi et de l'objet physique. C'est précisément le ressort que notre JTBD adresse (« pour que l'objet reflète le soin que j'ai mis à la tracklist »).
 
 ### Source 3 — Reddit r/cassetteculture, thread *DIY J-Card*
 
@@ -77,12 +77,24 @@
   2. Faute d'outil dédié accessible, la cible se rabat sur des outils généralistes (Canva, MS Paint).
   3. La frustration n'a pas été résolue par l'évolution des outils web entre 2014 et 2026.
 
+### Source 5 — Reddit r/cassetteculture, thread *I made a J Card Maker website called jcardmaker.com*
+
+- **Lien** : https://www.reddit.com/r/cassetteculture/comments/1jwg8bt/i_made_a_jcard_maker_website_called_jcardmakercom/
+- **Type** : Communauté en ligne, validation indirecte d'intérêt
+- **Engagement** : **624 upvotes**, **93 commentaires** — ordre de grandeur sans commune mesure avec un post-question ordinaire sur le même sous-reddit
+- **Contexte** : u/modogg187, créateur de JCardMaker.com (concurrent analysé dans [`benchmark.md`](./benchmark.md) section 2.4), présente son outil à la communauté
+- **Ce que ça prouve** :
+  1. La communauté r/cassetteculture est massivement engagée autour de la problématique J-card — un thread présentant un outil dédié récolte 624 upvotes, signal très fort pour un sous-reddit de niche.
+  2. Les 93 commentaires témoignent d'un dialogue actif (retours, demandes, suggestions) : la communauté ne consomme pas passivement, elle interagit avec les créateurs d'outils.
+  3. La demande pour un outil J-card accessible est forte, validée par le succès massif de l'annonce.
+  4. Le succès d'un outil au design daté (JCardMaker, look années 2000 selon notre benchmark) montre que la barre actuelle est basse — une entrée plus moderne, guidée et esthétique a un boulevard.
+
 ## Synthèse
 
-Croisées, les quatre sources prouvent que :
+Croisées, les cinq sources prouvent que :
 
-- **La scène cassette est active en 2026** (presse spécialisée Bandcamp, presse culturelle généraliste, communautés Reddit dédiées avec posts récents et historiques).
-- **Deux cibles distinctes existent** : créateurs de cadeaux personnels (Gen Z) et labels indés en autoproduction.
+- **La scène cassette est active et engagée en 2026** : presse spécialisée Bandcamp, presse culturelle généraliste, communautés Reddit dédiées avec posts récents et historiques. Le sous-reddit r/cassetteculture témoigne d'un engagement massif autour de la problématique J-card — le thread de présentation de l'outil JCardMaker.com a recueilli 624 upvotes et 93 commentaires (source 5), signe d'un appétit fort pour ce type de solution.
+- **Deux cibles distinctes existent** : créateurs de mixtapes-cadeaux personnels et artistes ou musicien·nes en autoproduction.
 - **Les deux considèrent l'objet final (J-card, packaging) comme central** au produit, pas comme un accessoire.
 - **Les outils actuels ne couvrent pas le besoin** : trop complexes côté pro (Photoshop, barrière à l'entrée), trop limités côté web gratuit (J-Card Template et autres), résultats d'impression peu fiables.
 - **Le problème persiste dans la durée** : la même frustration (dimensions d'impression, non-maîtrise des outils pro) est documentée chez la cible depuis 2014 (*j-card printing 4 dummies?*) jusqu'à aujourd'hui (*DIY J-Card*, 2024). L'évolution des outils web sur une décennie n'a pas résolu le besoin — ce qui est à la fois une opportunité (marché non adressé) et un signal d'exigence (les solutions naïves ont déjà été essayées et rejetées).
