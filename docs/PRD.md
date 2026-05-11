@@ -13,11 +13,14 @@ Le rituel mixtape ne s'arrête pas à la sélection des titres : il continue dan
 
 **Verbatim cible :**
 
-> « Je voulais offrir une mixtape à ma copine. J'ai passé 3h sur Photoshop pour un résultat moche. »
+> *« I literally can't make and print j-cards right cuz i always get the dimensions off or something. I'm a total noob when it comes to photoshop and gimp as well. »*  
+> — OP du thread r/cassetteculture *j-card printing 4 dummies?* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 4)
 
-L'écart entre le soin investi dans la tracklist et l'amateurisme du visuel final est précisément la friction que Curtis cherche à supprimer.
+L'incapacité d'obtenir un résultat propre faute d'outils accessibles, et l'écart qui en résulte entre le soin investi dans la tracklist et l'amateurisme du visuel final, sont précisément la friction que Curtis cherche à supprimer.
 
 ## 2. Cible
+
+La cible de Curtis est documentée dans [`recherche-jtbd.md`](./recherche-jtbd.md) (5 sources) et son panorama marché dans [`benchmark.md`](./benchmark.md) section 1. La présente section synthétise les profils que la conception de la V1 garde en ligne de mire.
 
 **Tranche d'âge** : 25 à 65 ans. Au-delà de l'âge, deux ressorts générationnels coexistent sur le même besoin fonctionnel :
 
@@ -27,14 +30,14 @@ L'écart entre le soin investi dans la tracklist et l'amateurisme du visuel fina
 ### Profils visés
 
 **Créateurs de mixtapes personnelles** (cible cœur)
-- Contexte : cadeau intentionnel (anniversaire, déclaration, déménagement, fin d'année), trois ou quatre mixtapes par an en moyenne.
-- Maîtrise graphique : nulle à amateur. Utilisent Canva, Word, parfois MS Paint. Pas Photoshop.
+- Contexte : cadeau intentionnel, à forte charge symbolique (anniversaires, déclarations, déménagements, etc.).
+- Maîtrise graphique : nulle à amateur. Se rabattent sur Canva, Word ou MS Paint faute d'outil dédié accessible (cf. `recherche-jtbd.md`, sources 3 et 4).
 - Frustration : dimensions à l'impression hasardeuses, look amateur, plusieurs heures pour un résultat insatisfaisant.
 - Bénéfice Curtis : **déblocage** — rend possible un livrable propre qui ne l'était pas sans formation graphique.
 
 **Artistes et musicien·nes en autoproduction**
-- Contexte : sortie cassette en 50-100 exemplaires, distribuée via Bandcamp et concerts.
-- Maîtrise graphique : possèdent souvent Illustrator ou Photoshop, mais les trouvent disproportionnés pour une J-card unique.
+- Contexte : tirages limités diffusés sur Bandcamp et en concert (cf. `recherche-jtbd.md`, source 1).
+- Maîtrise graphique : possèdent souvent Illustrator ou Photoshop, mais ces outils sont disproportionnés pour une J-card unique.
 - Besoin spécifique : maintenir une cohérence visuelle d'une sortie à l'autre.
 - Bénéfice Curtis : **gain de temps** et **cadre de cohérence**.
 
@@ -46,7 +49,18 @@ L'écart entre le soin investi dans la tracklist et l'amateurisme du visuel fina
 
 ### Verbatim représentatif
 
-> « Je veux que mes cadeaux racontent quelque chose, pas qu'ils soient pris sur Amazon. »
+> *« Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »*  
+> — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 2)
+
+### Public élargi
+
+Curtis étant fonctionnellement universel pour qui veut produire une J-card de cassette audio, d'autres profils en bénéficient sans être au centre de la conception V1 :
+
+- Labels cassette indépendants
+- Pédagogues, animateurs radio, collectifs culturels
+- Collectionneurs et archivistes
+
+La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage spécifiques de ces publics élargis (gros volumes, multi-utilisateur en temps réel, import de J-cards scannées, etc.) ne sont pas optimisés en V1 — cf. section 6 (Hors-périmètre).
 
 ## 3. Proposition de valeur unique
 
