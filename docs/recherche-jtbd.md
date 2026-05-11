@@ -55,13 +55,36 @@
   3. Les outils web gratuits existants sont reconnus comme **limités** par la communauté elle-même.
   4. L'alternative « fais-le à la main » se heurte à la contrainte de temps de la cible.
 
+### Source 4 — Reddit r/cassetteculture, thread *j-card printing 4 dummies?*
+
+- **Lien** : https://www.reddit.com/r/cassetteculture/comments/56416z/jcard_printing_4_dummies/
+- **Type** : Communauté en ligne, expression directe de la cible
+- **Ancienneté** : ~10 ans (thread d'environ 2014-2015)
+- **Extrait de l'OP** :
+
+  > « Turns out i literally can't make and print j-cards right cuz i always get the dimensions off or something. i'm a total noob when it comes to photoshop and gimp as well. Is there like a completely basic and easy way to make and print j-cards? »
+
+- **Extrait commentateur (recommandation alternative)** :
+
+  > « Try measuring the j card with a ruler then enter those dimensions in Canva or something. »
+
+- **Extrait commentateur (utilisateur ayant suivi le conseil)** :
+
+  > « I just crafted mines in Canva as a result of this comment. »
+
+- **Ce que ça prouve** :
+  1. La même pain (dimensions à l'impression + non-maîtrise des outils pro) est exprimée par la cible **depuis au moins dix ans**.
+  2. Faute d'outil dédié accessible, la cible se rabat sur des outils généralistes (Canva, MS Paint).
+  3. La frustration n'a pas été résolue par l'évolution des outils web entre 2014 et 2026.
+
 ## Synthèse
 
-Croisées, les trois sources prouvent que :
+Croisées, les quatre sources prouvent que :
 
-- **La scène cassette est active en 2026** (presse spécialisée Bandcamp, presse culturelle généraliste, communautés Reddit dédiées avec posts récents).
+- **La scène cassette est active en 2026** (presse spécialisée Bandcamp, presse culturelle généraliste, communautés Reddit dédiées avec posts récents et historiques).
 - **Deux cibles distinctes existent** : créateurs de cadeaux personnels (Gen Z) et labels indés en autoproduction.
 - **Les deux considèrent l'objet final (J-card, packaging) comme central** au produit, pas comme un accessoire.
 - **Les outils actuels ne couvrent pas le besoin** : trop complexes côté pro (Photoshop, barrière à l'entrée), trop limités côté web gratuit (J-Card Template et autres), résultats d'impression peu fiables.
+- **Le problème persiste dans la durée** : la même frustration (dimensions d'impression, non-maîtrise des outils pro) est documentée chez la cible depuis 2014 (*j-card printing 4 dummies?*) jusqu'à aujourd'hui (*DIY J-Card*, 2024). L'évolution des outils web sur une décennie n'a pas résolu le besoin — ce qui est à la fois une opportunité (marché non adressé) et un signal d'exigence (les solutions naïves ont déjà été essayées et rejetées).
 
 Ces éléments légitiment la fonctionnalité principale de Curtis V1 (éditeur visuel J-card + stickers + export PDF prêt à imprimer) et les deux priorités produit qui en découlent : **accessibilité** (pas besoin d'outil pro) et **fiabilité d'impression** (dimensions calibrées).
