@@ -1,7 +1,6 @@
 # PRD — Curtis
 
 > Product Requirements Document (lean).
-> Statut : Étape A — Discovery & PRD en cours.
 
 ## 1. Problème
 
