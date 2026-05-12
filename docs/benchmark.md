@@ -34,16 +34,16 @@ Le concurrent le plus sérieux et le plus abouti.
 - Markdown pour blocs de paroles et infos de production
 - Intégration lecteur Spotify + Bandcamp
 - Interface française native
-- Modèle freemium (paywall sur export HD)
+- Modèle freemium éprouvé sur cette niche
 
 **Points faibles**
-- Aucune IA générative (cover art, palette, stickers, titre)
-- Pas de preview 3D avant impression
-- UX dense et rustique : formulaire géant, pas de parcours guidé
-- Design daté — look « outil amateur » malgré la richesse fonctionnelle
+- Limitations qui empêchent de créer une J-card sereinement sans la version premium (export HD bridé)
+- UX complexe : formulaire géant, pas de parcours guidé
+- Pas d'onboarding ni de découverte progressive
 - Multi-formats = dilution (aucun format fait excellemment)
 - Pas mobile-first
-- Pas d'onboarding ni de découverte progressive
+- Pas d'assistance IA générative (cover art, palette, stickers, titre)
+- Pas de preview 3D avant impression
 
 ### 2.2 J-Card Template — ed7n.github.io/jcard-template
 
@@ -58,11 +58,12 @@ Le plus sérieux techniquement, orienté privacy.
 - Gestion Face A / B
 
 **Points faibles**
-- Pas d'IA, pas d'import playlist, pas de cloud
 - Limitation à une page d'impression
 - Import d'images complexifié (séparé du JSON)
 - Ergonomie : formulaire dense, pas de parcours
 - Pas de templates créatifs
+- Pas d'import playlist ni de cloud
+- Pas d'assistance IA générative
 
 ### 2.3 J-Card Template — unixispower.gitlab.io/jcard-template
 
@@ -74,11 +75,10 @@ Le plus minimaliste, mais aussi le plus pauvre.
 - Impression directe
 
 **Points faibles**
-- Formulaire très basique : titre, sous-titre, couleurs, tracklist A / B, notes
 - Pas de vrai éditeur visuel
+- Pas de support des formats cassette standards (C46 / C60 / C90)
+- Formulaire très basique : titre, sous-titre, couleurs, tracklist A / B, notes
 - Aucune intégration externe
-- Design neutre, sans identité
-- Pas de formats cassette spécifiques (C46 / C60 / C90)
 
 ### 2.4 JCardMaker — jcardmaker.com
 
@@ -92,11 +92,12 @@ Le plus « fun » mais le plus daté esthétiquement.
 - Éditeur de texte avec formatage basique
 
 **Points faibles**
-- Polices limitées et datées (Arial, Courier New, Times New Roman)
-- Look années 2000 — aucun design system
-- Pas d'IA, pas d'import playlist, pas d'export PDF pro
-- Pas de preview 3D
+- Pas d'export PDF pro (impression browser uniquement)
+- Polices limitées (Arial, Courier New, Times New Roman uniquement)
 - Pas mobile
+- Pas d'import playlist
+- Pas d'assistance IA générative
+- Pas de preview 3D
 
 ## 3. Tableau comparatif
 
@@ -131,7 +132,7 @@ Curtis se différencie par six axes complémentaires, pas par une innovation uni
 2. **Parcours guidé en cinq étapes** — Tracklist → J-card → Sticker Face A → Sticker Face B → Export. Là où TaperCraft propose un formulaire dense de type tableur, Curtis propose une progression claire, linéaire, accessible à un débutant.
 3. **Assistance IA générative** — Curtis analyse la tracklist et propose cover art, palette, typographies, stickers, titre. L'utilisateur garde la main, l'IA accélère. Aucun concurrent ne propose cela.
 4. **Preview 3D interactive** (Three.js) — Voir la cassette avant d'imprimer, avec la J-card pliée autour et les stickers collés. Aucun concurrent ne propose cela.
-5. **Design system éditorial fort** — inspiration Peter Saville (Factory Records) pour l'identité visuelle, Dieter Rams pour l'interface. Là où les concurrents ont un look fonctionnel mais daté, Curtis a une personnalité graphique assumée.
+5. **Design system éditorial fort** — inspiration Peter Saville (Factory Records) pour l'identité visuelle, Dieter Rams pour l'interface. Curtis assume une personnalité graphique forte et contemporaine, complémentaire à l'esprit DIY de la culture cassette.
 6. **Mobile-first responsive** — composition d'un brouillon sur mobile, reprise sur desktop pour l'édition fine. Aucun concurrent n'a pensé le mobile.
 
 En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant.**
@@ -152,7 +153,7 @@ En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant
 
 ## 6. Conclusion
 
-Le marché de la J-card cassette existe, avec un leader fonctionnel (TaperCraft) mais sans outil moderne, guidé et assisté. Curtis ne cherche pas à disrupter ce marché mais à le re-spécifier : un seul format, un parcours clair, une assistance IA, une identité visuelle forte.
+Le marché de la J-card cassette existe, avec un leader fonctionnel (TaperCraft) mais sans outil guidé, assisté et accessible sans paiement. Curtis ne cherche pas à disrupter ce marché mais à le re-spécifier : un seul format, un parcours clair, une assistance IA, une identité visuelle forte.
 
 La cible n'est pas l'utilisateur expert qui a ses habitudes sur TaperCraft, mais le créateur occasionnel, l'artiste en autoproduction ou le label indé qui veut un outil rapide, esthétique, sans courbe d'apprentissage — et qui n'a jamais entendu parler de TaperCraft.
 
