@@ -12,7 +12,10 @@ Le rituel mixtape ne s'arrête pas à la sélection des titres : il continue dan
 
 **Verbatim cible :**
 
-> *« I literally can't make and print j-cards right cuz i always get the dimensions off or something. I'm a total noob when it comes to photoshop and gimp as well. »*  
+> *« I literally can't make and print j-cards right cuz i always get the dimensions off or something. I'm a total noob when it comes to photoshop and gimp as well. »*
+>
+> *Trad. : « Je n'arrive littéralement pas à concevoir et imprimer des J-cards correctement, je me trompe toujours sur les dimensions ou quelque chose comme ça. Je suis complètement débutant avec Photoshop et GIMP. »*
+>
 > — OP du thread r/cassetteculture *j-card printing 4 dummies?* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 4)
 
 L'incapacité d'obtenir un résultat propre faute d'outils accessibles, et l'écart qui en résulte entre le soin investi dans la tracklist et l'amateurisme du visuel final, sont précisément la friction que Curtis cherche à supprimer.
@@ -24,7 +27,7 @@ La cible de Curtis est documentée dans [`recherche-jtbd.md`](./recherche-jtbd.m
 **Tranche d'âge** : 25 à 65 ans. Au-delà de l'âge, deux ressorts générationnels coexistent sur le même besoin fonctionnel :
 
 - **25-35 ans** — redécouvrent la cassette via le revival indé (Bandcamp, friperies, scène lo-fi).
-- **45-65 ans** — mémoire physique de la cassette (adolescence années 80-90), renouent par nostalgie active.
+- **45-65 ans** — mémoire physique de la cassette (adolescence années 80-90), soit qu'ils renouent par nostalgie active, soit qu'ils n'ont jamais arrêté.
 
 ### Profils visés
 
@@ -48,7 +51,10 @@ La cible de Curtis est documentée dans [`recherche-jtbd.md`](./recherche-jtbd.m
 
 ### Verbatim représentatif
 
-> *« Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »*  
+> *« Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »*
+>
+> *Trad. : « Offrir une mixtape à quelqu'un en 2026 est l'un des gestes les plus romantiques, attentionnés et personnels qui soient. Cela dit : "J'ai pris du temps pour ça, pour toi." »*
+>
 > — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 2)
 
 ### Public élargi

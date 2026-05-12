@@ -17,6 +17,8 @@
 
   > « One of my favorite parts is designing all the J-card and pad print layouts. There's something about the actual technology of it — music being written into magnetic tape — which I find really fascinating. »
 
+  > *Trad. : « Une de mes parties préférées, c'est de concevoir toutes les J-cards et les impressions par tampon. Il y a quelque chose dans la technologie elle-même — la musique inscrite sur la bande magnétique — que je trouve vraiment fascinant. »*
+
 - **Ce que ça prouve** : la J-card est considérée comme un livrable de design à part entière par les labels cassette indépendants en activité en 2026. Bandcamp publie un rapport mensuel sur cette scène — les labels cassette indépendants et artistes en autoproduction (un des deux profils visés par Curtis, cf. `PRD.md` section 2) existent et opèrent aujourd'hui.
 
 ### Source 2 — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026*
@@ -27,7 +29,11 @@
 
   > « Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »
 
+  > *Trad. : « Offrir une mixtape à quelqu'un en 2026 est l'un des gestes les plus romantiques, attentionnés et personnels qui soient. Cela dit : "J'ai pris du temps pour ça, pour toi." »*
+
   > « You have to flip it. You have to rewind it. »
+
+  > *Trad. : « Il faut la retourner. Il faut la rembobiner. »*
 
 - **Ce que ça prouve** : la cible cœur de Curtis (créateurs de mixtapes-cadeaux personnels, 25-65 ans) est caractérisée par la valorisation de l'intentionnalité, du temps investi et de l'objet physique. C'est précisément le ressort que notre JTBD adresse (« pour que l'objet reflète le soin que j'ai mis à la tracklist »).
 
@@ -39,15 +45,23 @@
 
   > « I'm trying to make my own Jcards for some mixtapes, but I don't know how to design them. I don't use photoshop and whenever I finish a design and try to print it, it never comes out with the same dimensions as I design it on. Can someone help me please! »
 
+  > *Trad. : « J'essaie de fabriquer mes propres J-cards pour des mixtapes, mais je ne sais pas comment les concevoir. Je n'utilise pas Photoshop, et chaque fois que je termine un design et que je l'imprime, les dimensions ne correspondent jamais à celles du fichier. Quelqu'un peut m'aider, s'il vous plaît ! »*
+
   > « I want to digitally make the Jcards and print them but I don't have photoshop and I'm unsure how to get the printed dimension to be the same. »
+
+  > *Trad. : « Je veux créer les J-cards numériquement et les imprimer, mais je n'ai pas Photoshop et je ne sais pas comment obtenir les bonnes dimensions à l'impression. »*
 
 - **Extrait complémentaire** (commentateur, à propos de faire à la main plutôt qu'avec un outil) :
 
   > « Maybe some of us would love to do that but don't have the time. »
 
+  > *Trad. : « Peut-être que certains d'entre nous adoreraient faire ça mais n'ont pas le temps. »*
+
 - **Extrait sur les outils existants** (commentateur recommandant un éditeur web concurrent) :
 
   > « It's very limited in the style you can produce, but it let's you use your own image file! »
+
+  > *Trad. : « C'est très limité dans le style qu'on peut produire, mais ça permet d'utiliser sa propre image ! »*
 
 - **Ce que ça prouve** :
   1. La barrière à l'entrée des outils pro (Photoshop) est explicitement formulée par la cible.
@@ -64,13 +78,19 @@
 
   > « Turns out i literally can't make and print j-cards right cuz i always get the dimensions off or something. i'm a total noob when it comes to photoshop and gimp as well. Is there like a completely basic and easy way to make and print j-cards? »
 
+  > *Trad. : « Il s'avère que je n'arrive littéralement pas à concevoir et imprimer des J-cards correctement, je me trompe toujours sur les dimensions ou quelque chose comme ça. Je suis complètement débutant avec Photoshop et GIMP. Existe-t-il une méthode totalement basique et facile pour fabriquer et imprimer des J-cards ? »*
+
 - **Extrait commentateur (recommandation alternative)** :
 
   > « Try measuring the j card with a ruler then enter those dimensions in Canva or something. »
 
+  > *Trad. : « Essaie de mesurer la J-card avec une règle, puis entre ces dimensions dans Canva ou un outil équivalent. »*
+
 - **Extrait commentateur (utilisateur ayant suivi le conseil)** :
 
   > « I just crafted mines in Canva as a result of this comment. »
+
+  > *Trad. : « Du coup, j'ai fait les miennes sur Canva grâce à ce commentaire. »*
 
 - **Ce que ça prouve** :
   1. La même frustration (dimensions à l'impression + non-maîtrise des outils pro) est exprimée par la cible **depuis au moins dix ans**.
