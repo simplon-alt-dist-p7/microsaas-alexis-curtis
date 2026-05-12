@@ -7,9 +7,9 @@ skinparam roundCorner 0
 skinparam packageStyle rectangle
 skinparam ArrowColor #1A1A1A
 skinparam ArrowFontColor #1A1A1A
-skinparam defaultFontSize 12
-skinparam nodesep 50
-skinparam ranksep 40
+skinparam defaultFontSize 13
+skinparam nodesep 40
+skinparam ranksep 60
 
 skinparam actor {
   BackgroundColor #FFFFFF
@@ -36,122 +36,77 @@ skinparam rectangle {
   FontStyle bold
 }
 
+left to right direction
+
 title <b>curtis.</b> — Diagramme de cas d'utilisation\n<size:10>Micro-SaaS · éditeur de J-cards assisté par IA</size>
 
-' =========================================
-' ACTEURS HUMAINS — colonne GAUCHE
-' =========================================
+' =====================================
+' ACTEURS HUMAINS — GAUCHE
+' =====================================
 :Visiteur: as V
 :Utilisateur: as U
-U -down-|> V
+U --|> V
 
-' =========================================
-' SYSTEME CURTIS — colonne CENTRALE (packages empilés)
-' =========================================
+' =====================================
+' SYSTÈME — CENTRE
+' =====================================
 rectangle "curtis." {
 
-  package "1. Compte" as P1 {
-    usecase "Consulter la landing" as UC1
-    usecase "S'inscrire / Connexion" as UC2
-    usecase "Dashboard mixtapes" as UC3
-    usecase "Reprendre un projet" as UC4
+  package "Compte" {
+    usecase "Découvrir Curtis" as UC1
+    usecase "S'inscrire /\nSe connecter" as UC2
+    usecase "Gérer son compte" as UC3
   }
 
-  package "2. Assistance IA" as P2 {
-    usecase "Demander Curtis IA" as UC10
-    usecase "Générer cover art" as UC11
-    usecase "Suggérer palette" as UC12
-    usecase "Créer tampon" as UC13
-    usecase "Proposer titre" as UC14
+  package "Création" {
+    usecase "Créer un projet\nde mixtape" as UC4
+    usecase "Saisir manuellement\nune tracklist" as UC5
+    usecase "Importer une\ntracklist" as UC6
   }
 
-  package "3. Création" as P3 {
-    usecase "Créer une mixtape" as UC20
-    usecase "Saisir la tracklist" as UC21
-    usecase "Importer Spotify" as UC22
-    usecase "Importer Deezer" as UC23
-    usecase "Choisir format\nC46/C60/C90" as UC24
+  package "Édition" {
+    usecase "Éditer la J-card" as UC7
+    usecase "Éditer les stickers\nFace A & B" as UC8
+    usecase "Utiliser\nl'assistance IA" as UC9
   }
 
-  package "4. Édition" as P4 {
-    usecase "Éditer J-card" as UC30
-    usecase "Éditer stickers\nFace A & B" as UC31
-    usecase "Uploader image" as UC32
+  package "Finalisation" {
+    usecase "Prévisualiser\nen 3D" as UC10
+    usecase "Exporter en PDF" as UC11
+    usecase "Sauvegarder /\nreprendre un projet" as UC12
   }
-
-  package "5. Export" as P5 {
-    usecase "Preview 3D" as UC40
-    usecase "Exporter PDF" as UC41
-    usecase "Sauvegarder projet" as UC42
-    usecase "Recommandations\nd'impression" as UC43
-  }
-
-  ' Empilement vertical renforcé (triple hidden)
-  P1 -[hidden]down- P2
-  P1 -[hidden]down-> P2
-  P2 -[hidden]down- P3
-  P2 -[hidden]down-> P3
-  P3 -[hidden]down- P4
-  P3 -[hidden]down-> P4
-  P4 -[hidden]down- P5
-  P4 -[hidden]down-> P5
 }
 
-' =========================================
-' APIS EXTERNES — colonne DROITE, groupées
-' =========================================
-rectangle "APIs externes" as EXT {
-  actor "Spotify API" as SP
-  actor "Deezer API" as DZ
-  actor "Gemini Flash\n(IA texte)" as GM
-  actor "Pollinations /\nCloudflare AI\n(IA image)" as PO
+' =====================================
+' ACTEURS EXTERNES — DROITE
+' =====================================
+:Services musicaux: as MS
+:Services IA: as AI
 
-  SP -[hidden]down- DZ
-  DZ -[hidden]down- GM
-  GM -[hidden]down- PO
-}
-
-' =========================================
+' =====================================
 ' RELATIONS — Visiteur
-' =========================================
+' =====================================
 V --> UC1
 V --> UC2
 
-' =========================================
+' =====================================
 ' RELATIONS — Utilisateur
-' =========================================
+' =====================================
 U --> UC3
 U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+U --> UC9
 U --> UC10
-U --> UC20
-U --> UC21
-U --> UC22
-U --> UC23
-U --> UC24
-U --> UC30
-U --> UC31
-U --> UC32
-U --> UC40
-U --> UC41
-U --> UC42
-U --> UC43
+U --> UC11
+U --> UC12
 
-' =========================================
-' INCLUSIONS — Curtis IA (sous-features)
-' =========================================
-UC10 ..> UC11 : <<include>>
-UC10 ..> UC12 : <<include>>
-UC10 ..> UC13 : <<include>>
-UC10 ..> UC14 : <<include>>
-
-' =========================================
-' INCLUSIONS — APIs externes
-' =========================================
-UC22 ..> SP : <<include>>
-UC23 ..> DZ : <<include>>
-UC11 ..> PO : <<include>>
-UC13 ..> PO : <<include>>
-UC12 ..> GM : <<include>>
-UC14 ..> GM : <<include>>
+' =====================================
+' RELATIONS — Services externes
+' =====================================
+UC6 --> MS
+UC9 --> AI
 
 @enduml
