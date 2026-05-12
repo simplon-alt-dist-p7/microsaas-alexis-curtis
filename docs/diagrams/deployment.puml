@@ -1,0 +1,103 @@
+@startuml deployment
+
+!theme plain
+skinparam backgroundColor #FAFAF7
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam packageStyle rectangle
+skinparam ArrowColor #1A1A1A
+skinparam ArrowFontColor #1A1A1A
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 40
+
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #1A1A1A
+  FontColor #1A1A1A
+  FontStyle bold
+}
+
+skinparam artifact {
+  BackgroundColor #F5F2EC
+  BorderColor #1A1A1A
+  FontColor #1A1A1A
+}
+
+skinparam database {
+  BackgroundColor #F5F2EC
+  BorderColor #1A1A1A
+  FontColor #1A1A1A
+}
+
+skinparam cloud {
+  BackgroundColor #FAFAF7
+  BorderColor #1A1A1A
+  FontColor #1A1A1A
+  FontStyle bold
+}
+
+title <b>curtis.</b> — Diagramme de déploiement (Phase 1)\n<size:10>Vue simplifiée — nœuds logiques, sans détail d'infrastructure</size>
+
+' ===================================================
+' CLIENT
+' ===================================================
+node "Client\n(navigateur web)" as Client {
+  artifact "Application Curtis\n(Next.js — SSR + CSR)" as ClientApp
+}
+
+' ===================================================
+' FRONTEND — hébergement edge
+' ===================================================
+node "Vercel\n(Edge Network)" as Vercel {
+  artifact "Curtis Frontend\n(Next.js)" as Frontend
+}
+
+' ===================================================
+' BACKEND — service web
+' ===================================================
+node "Render\n(Web Service)" as Render {
+  artifact "Curtis Backend API\n(NestJS — REST)" as Backend
+}
+
+' ===================================================
+' DONNÉES + AUTH + STORAGE — Supabase
+' ===================================================
+cloud "Supabase" as Supabase {
+  database "PostgreSQL" as DB
+  artifact "Auth Service" as Auth
+  artifact "Storage Service" as Storage
+}
+
+' ===================================================
+' SERVICES IA EXTERNES
+' ===================================================
+cloud "Services IA externes" as IA {
+  artifact "Gemini Flash\n(IA texte)" as Gemini
+  artifact "Pollinations /\nCloudflare Workers AI\n(IA image)" as Pollinations
+}
+
+' ===================================================
+' SERVICES MUSICAUX EXTERNES (séquence ultérieure)
+' ===================================================
+cloud "Services musicaux externes" as Music {
+  artifact "Spotify Web API" as Spotify
+  artifact "Deezer API" as Deezer
+  artifact "Autres (Bandcamp,\nSoundCloud, etc.)" as OtherMusic
+}
+
+' ===================================================
+' CONNEXIONS (protocoles annotés)
+' ===================================================
+Client --> Vercel : HTTPS\n(HTML / JS / CSS)
+Vercel --> Render : HTTPS / REST\n(JSON)
+Render --> DB : PostgreSQL wire\n(TCP / TLS)
+Render --> Auth : HTTPS\n(Supabase SDK)
+Render --> Storage : HTTPS\n(Supabase SDK)
+Render --> Gemini : HTTPS / REST\n(JSON)
+Render --> Pollinations : HTTPS / REST\n(JSON)
+Render --> Spotify : HTTPS / OAuth 2.0\n(JSON)
+Render --> Deezer : HTTPS / REST\n(JSON)
+Render --> OtherMusic : HTTPS / REST\n(JSON)
+
+@enduml
