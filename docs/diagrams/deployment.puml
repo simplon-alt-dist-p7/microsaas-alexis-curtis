@@ -8,8 +8,8 @@ skinparam packageStyle rectangle
 skinparam ArrowColor #1A1A1A
 skinparam ArrowFontColor #1A1A1A
 skinparam defaultFontSize 12
-skinparam nodesep 50
-skinparam ranksep 40
+skinparam nodesep 60
+skinparam ranksep 50
 
 skinparam node {
   BackgroundColor #FFFFFF
@@ -47,14 +47,14 @@ node "Client\n(navigateur web)" as Client {
 }
 
 ' ===================================================
-' FRONTEND — hébergement edge
+' FRONTEND
 ' ===================================================
 node "Vercel\n(Edge Network)" as Vercel {
   artifact "Curtis Frontend\n(Next.js)" as Frontend
 }
 
 ' ===================================================
-' BACKEND — service web
+' BACKEND
 ' ===================================================
 node "Render\n(Web Service)" as Render {
   artifact "Curtis Backend API\n(NestJS — REST)" as Backend
@@ -70,34 +70,26 @@ cloud "Supabase" as Supabase {
 }
 
 ' ===================================================
-' SERVICES IA EXTERNES
-' ===================================================
-cloud "Services IA externes" as IA {
-  artifact "Gemini Flash\n(IA texte)" as Gemini
-  artifact "Pollinations /\nCloudflare Workers AI\n(IA image)" as Pollinations
-}
-
-' ===================================================
-' SERVICES MUSICAUX EXTERNES (séquence ultérieure)
+' SERVICES MUSICAUX EXTERNES (regroupés)
 ' ===================================================
 cloud "Services musicaux externes" as Music {
-  artifact "Spotify Web API" as Spotify
-  artifact "Deezer API" as Deezer
-  artifact "Autres (Bandcamp,\nSoundCloud, etc.)" as OtherMusic
+  artifact "Spotify, Bandcamp,\nSoundCloud, Mixcloud,\nDeezer, Apple Music,\nQobuz, …" as MusicSvc
 }
 
 ' ===================================================
-' CONNEXIONS (protocoles annotés)
+' SERVICES IA EXTERNES (regroupés)
+' ===================================================
+cloud "Services IA externes" as IA {
+  artifact "Gemini Flash (IA texte)\n+ Pollinations /\nCloudflare Workers AI\n(IA image)" as AISvc
+}
+
+' ===================================================
+' CONNEXIONS
 ' ===================================================
 Client --> Vercel : HTTPS\n(HTML / JS / CSS)
 Vercel --> Render : HTTPS / REST\n(JSON)
-Render --> DB : PostgreSQL wire\n(TCP / TLS)
-Render --> Auth : HTTPS\n(Supabase SDK)
-Render --> Storage : HTTPS\n(Supabase SDK)
-Render --> Gemini : HTTPS / REST\n(JSON)
-Render --> Pollinations : HTTPS / REST\n(JSON)
-Render --> Spotify : HTTPS / OAuth 2.0\n(JSON)
-Render --> Deezer : HTTPS / REST\n(JSON)
-Render --> OtherMusic : HTTPS / REST\n(JSON)
+Render --> Supabase : PostgreSQL wire (TLS)\n+ HTTPS Supabase SDK
+Render --> MusicSvc : HTTPS / REST\n(OAuth 2.0 selon service)
+Render --> AISvc : HTTPS / REST\n(JSON)
 
 @enduml
