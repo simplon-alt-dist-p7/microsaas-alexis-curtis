@@ -155,6 +155,6 @@ En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant
 
 Le marché de la J-card cassette existe, avec un leader fonctionnel (TaperCraft) mais sans outil guidé, assisté et accessible sans paiement. Curtis ne cherche pas à disrupter ce marché mais à le re-spécifier : un seul format, un parcours clair, une assistance IA, une identité visuelle forte.
 
-La cible n'est pas l'utilisateur expert qui a ses habitudes sur TaperCraft, mais le créateur occasionnel, l'artiste en autoproduction ou le label indé qui veut un outil rapide, esthétique, sans courbe d'apprentissage — et qui n'a jamais entendu parler de TaperCraft.
+Curtis se positionne comme une solution plus tout-en-un, moderne et agréable à utiliser. Droit au but, avec des fonctionnalités essentielles accessibles sans modèle économique qui bloque l'utilisateur.
 
 Curtis est un assistant de création, pas un éditeur exhaustif.
