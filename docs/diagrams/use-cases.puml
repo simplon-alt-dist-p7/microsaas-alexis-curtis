@@ -1,4 +1,4 @@
-@startuml Curtis - Diagramme de cas d'utilisation
+@startuml use-cases
 
 !theme plain
 skinparam backgroundColor #FAFAF7
@@ -83,6 +83,7 @@ rectangle "curtis." {
     usecase "Preview 3D" as UC40
     usecase "Exporter PDF" as UC41
     usecase "Sauvegarder projet" as UC42
+    usecase "Recommandations\nd'impression" as UC43
   }
 
   ' Empilement vertical renforcé (triple hidden)
@@ -133,6 +134,7 @@ U --> UC32
 U --> UC40
 U --> UC41
 U --> UC42
+U --> UC43
 
 ' =========================================
 ' INCLUSIONS — Curtis IA (sous-features)
