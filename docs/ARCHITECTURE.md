@@ -13,12 +13,12 @@
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature, supporte JSONB pour les structures de projet flexibles, intégrité référentielle, free-tier 500 Mo suffisant pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions, MFA disponible — évite de réimplémenter un système sensible. |
 | **Stockage fichiers** | Supabase Storage | Upload de cover art et d'assets utilisateur ; permissions par utilisateur via Row Level Security ; intégré au reste de Supabase. |
-| **IA texte** | Gemini Flash (Google AI) | Quota free-tier généreux (1 500 req/jour), latence faible, qualité suffisante pour les suggestions de palette et de titre. |
-| **IA image** | Pollinations.ai + Cloudflare Workers AI | Génération d'images sans coût en V1 ; deux fournisseurs pour la dégradation gracieuse. |
+| **IA texte** | Gemini Flash (Google AI) | Quota free-tier généreux (1 500 req/jour), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
+| **IA image** | Pollinations.ai + Cloudflare Workers AI | Génération d'images gratuite ; deux fournisseurs pour la dégradation gracieuse. Activée à partir de la séquence d'IA enrichie (cover art, stickers, typographies) — non utilisée en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, edge network, ISR, free-tier suffisant. |
 | **Hébergement back** | Render | Hébergement de services web avec free-tier, déploiement Git, scaling vertical à la demande. |
 
-**Coût d'opération V1 : 0 €/mois** grâce au cumul de free-tiers (Vercel + Render + Supabase + Gemini + Pollinations / Cloudflare).
+**Coût d'opération V1 : 0 €/mois** grâce au cumul de free-tiers (Vercel + Render + Supabase + Gemini Flash).
 
 ## 2. Découplage front / back
 
