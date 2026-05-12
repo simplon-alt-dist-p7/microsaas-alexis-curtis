@@ -51,7 +51,7 @@ Curtis transforme une tracklist en J-card et stickers de cassette prêts à impr
 
 Trois éléments le distinguent de l'offre existante :
 
-1. **Une assistance IA générative à partir de la tracklist**, qui propose cover art, palette, typographies et stickers en analysant la musique. Aucun concurrent identifié ne le propose.
+1. **Une assistance IA générative à partir de la tracklist**, qui propose des éléments visuels et textuels à partir de l'analyse de la musique. Aucun concurrent identifié ne le propose.
 2. **Une preview 3D interactive avant export**, qui visualise la cassette finie — J-card pliée, stickers collés.
 3. **Une direction artistique éditoriale assumée** (inspirée de Peter Saville et Dieter Rams), qui complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
 
@@ -135,4 +135,4 @@ Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrich
    - *Mitigation* — la stratégie « niche profitable à petite échelle » (free-tier intégral, opérations minimales) permet à Curtis d'exister sans volume critique ; les métriques de la section 5 donnent un cadre d'ajustement.
 
 5. **Dépendance technique aux services tiers.** Vercel, Render, Supabase et les fournisseurs IA peuvent changer de conditions, augmenter leurs prix ou cesser leur activité.
-   - *Mitigation* — fournisseurs établis avec free-tier durables et alternatives migratoires connues ; l'ORM Prisma rend la base de données portable. Les chemins de migration seront documentés dans `ARCHITECTURE.md` (Étape B).
+   - *Mitigation* — fournisseurs établis avec free-tier durables et alternatives migratoires connues ; l'ORM Prisma rend la base de données portable. Les chemins de migration sont documentés dans `ARCHITECTURE.md` § 7.
