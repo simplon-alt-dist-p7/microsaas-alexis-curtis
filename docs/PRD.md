@@ -4,156 +4,135 @@
 
 ## 1. Problème
 
+Créer une J-card et des stickers pour cassette audio reste, en 2026, étonnamment difficile pour qui n'est ni graphiste ni habitué des outils dédiés. Le rituel mixtape ne s'arrête pas à la sélection des morceaux : il se prolonge dans l'objet — la pochette, les étiquettes, la typographie, le papier. Or, entre les outils en ligne pensés pour des utilisateurs experts et le bricolage sur Word, Canva ou Photoshop, le rapport temps passé / qualité du résultat reste systématiquement défavorable. L'objet final ne tient pas la promesse du geste.
+
+Sur le sous-reddit r/cassetteculture, un utilisateur résume :
+
+> *« I literally can't make and print j-cards right cuz i always get the dimensions off or something. I'm a total noob when it comes to photoshop and gimp as well. »*
+>
+> *Trad. : « Je n'arrive littéralement pas à concevoir et imprimer des J-cards correctement, je me trompe toujours sur les dimensions. Je suis complètement débutant avec Photoshop et GIMP. »*
+
 **Jobs To Be Done :**
 
 > *Quand je finalise une mixtape cassette, je veux concevoir J-card et stickers en quelques minutes, pour que l'objet reflète le soin que j'ai mis à la tracklist.*
 
-Le rituel mixtape ne s'arrête pas à la sélection des titres : il continue dans l'objet — pochette, étiquettes, typographie, papier. Or les outils disponibles aujourd'hui (TaperCraft, J-Card Template, JCardMaker, bricolage Word / Photoshop / Canva) sont denses, datés, ou pensés pour des experts. Le rapport temps passé / qualité du résultat reste systématiquement défavorable.
-
-**Verbatim cible :**
-
-> *« I literally can't make and print j-cards right cuz i always get the dimensions off or something. I'm a total noob when it comes to photoshop and gimp as well. »*
->
-> *Trad. : « Je n'arrive littéralement pas à concevoir et imprimer des J-cards correctement, je me trompe toujours sur les dimensions ou quelque chose comme ça. Je suis complètement débutant avec Photoshop et GIMP. »*
->
-> — OP du thread r/cassetteculture *j-card printing 4 dummies?* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 4)
-
-L'incapacité d'obtenir un résultat propre faute d'outils accessibles, et l'écart qui en résulte entre le soin investi dans la tracklist et l'amateurisme du visuel final, sont précisément la friction que Curtis cherche à supprimer.
-
 ## 2. Cible
 
-La cible de Curtis est documentée dans [`recherche-jtbd.md`](./recherche-jtbd.md) (5 sources) et son panorama marché dans [`benchmark.md`](./benchmark.md) section 1. La présente section synthétise les profils que la conception de la V1 garde en ligne de mire.
+Curtis s'adresse aux personnes entre 25 et 65 ans qui finalisent une mixtape ou une sortie cassette intentionnelle, et qui n'ont ni l'envie ni la possibilité d'ouvrir un logiciel graphique professionnel pour produire le visuel. Cette tranche d'âge recouvre deux ressorts générationnels distincts :
 
-**Tranche d'âge** : 25 à 65 ans. Au-delà de l'âge, deux ressorts générationnels coexistent sur le même besoin fonctionnel :
+- **25-35 ans** — redécouvrent la cassette par le revival indé (Bandcamp, friperies, scène lo-fi).
+- **45-65 ans** — mémoire physique de la cassette depuis l'adolescence, soit qu'ils renouent par nostalgie active, soit qu'ils n'ont jamais arrêté.
 
-- **25-35 ans** — redécouvrent la cassette via le revival indé (Bandcamp, friperies, scène lo-fi).
-- **45-65 ans** — mémoire physique de la cassette (adolescence années 80-90), soit qu'ils renouent par nostalgie active, soit qu'ils n'ont jamais arrêté.
+Au-delà de l'âge, deux contextes d'usage cohabitent.
 
-### Profils visés
+### Le cadeau personnel
 
-**Créateurs de mixtapes personnelles** (cible cœur)
-- Contexte : cadeau intentionnel, à forte charge symbolique (anniversaires, déclarations, déménagements, etc.).
-- Maîtrise graphique : nulle à amateur. Se rabattent sur Canva, Word ou MS Paint faute d'outil dédié accessible (cf. `recherche-jtbd.md`, sources 3 et 4).
-- Frustration : dimensions à l'impression hasardeuses, look amateur, plusieurs heures pour un résultat insatisfaisant.
-- Bénéfice Curtis : **déblocage** — rend possible un livrable propre qui ne l'était pas sans formation graphique.
+Anniversaires, déclarations, déménagements — des occasions à forte charge symbolique. La maîtrise graphique est nulle ou amateur ; le bricolage s'improvise sur Canva, Word, parfois MS Paint, faute d'outil dédié accessible. Pour cette cible, Curtis propose un outil simple et adapté à ce besoin spécifique.
 
-**Artistes et musicien·nes en autoproduction**
-- Contexte : tirages limités diffusés sur Bandcamp et en concert (cf. `recherche-jtbd.md`, source 1).
-- Maîtrise graphique : possèdent souvent Illustrator ou Photoshop, mais ces outils sont disproportionnés pour une J-card unique.
-- Besoin spécifique : maintenir une cohérence visuelle d'une sortie à l'autre.
-- Bénéfice Curtis : **gain de temps** et **cadre de cohérence**.
+### L'autoproduction artistique
 
-### Traits communs
+Sorties cassette en tirages limités, diffusées sur Bandcamp et en concert. Les outils professionnels (Illustrator, Photoshop) sont souvent à disposition mais disproportionnés pour produire une J-card. Pour cette cible, Curtis fait gagner du temps et fournit un cadre de cohérence visuelle d'une sortie à l'autre.
 
-- Mélomanes, achètent encore des supports physiques (vinyle, cassette, CD).
-- Valorisent l'objet, l'intentionnalité du geste, le temps investi.
-- Cherchent un outil rapide, guidé, esthétique, qui livre un résultat imprimable du premier coup.
+### Le trait commun
 
-### Verbatim représentatif
+Toute la cible partage un attachement aux supports physiques, la valorisation du geste et du temps investi, et la recherche d'un outil qui livre du premier coup. *The Cassette Tape Comeback* (80sBaby, 2026) résume bien le rapport à l'objet :
 
 > *« Making someone a mixtape in 2026 is one of the most romantic, thoughtful, personal gestures you can make. It says: I spent actual time on this, for you. »*
 >
 > *Trad. : « Offrir une mixtape à quelqu'un en 2026 est l'un des gestes les plus romantiques, attentionnés et personnels qui soient. Cela dit : "J'ai pris du temps pour ça, pour toi." »*
->
-> — 80sBaby, *The Cassette Tape Comeback: Why Gen Z Is Making Mixtapes In 2026* (cf. [`recherche-jtbd.md`](./recherche-jtbd.md), source 2)
 
 ### Public élargi
 
-Curtis étant fonctionnellement universel pour qui veut produire une J-card de cassette audio, d'autres profils en bénéficient sans être au centre de la conception V1 :
-
-- Labels cassette indépendants
-- Pédagogues, animateurs radio, collectifs culturels
-- Collectionneurs et archivistes — pour la création de J-cards de rééditions ou de documentation ; la restauration de J-cards existantes scannées est planifiée dans une séquence ultérieure
-
-La V1 cible en priorité les deux profils décrits plus haut. Les cas d'usage spécifiques de ces publics élargis (multi-utilisateur en temps réel, import de J-cards scannées, mode atelier didactique…) ne sont pas optimisés en V1 — cf. section 6 (Hors-périmètre).
+Curtis reste fonctionnellement utilisable par d'autres profils — labels cassette indépendants, pédagogues, animateurs radio, collectifs culturels, collectionneurs et archivistes (pour la création de J-cards de rééditions et de documentation). Ces usages ne sont pas au centre de la conception V1, mais ne sont pas exclus pour autant.
 
 ## 3. Proposition de valeur unique
 
-Curtis transforme une tracklist en J-card et stickers de cassette prêts à imprimer en quelques minutes, sans formation graphique, grâce à un éditeur visuel guidé et une assistance IA qui s'inspire de la musique elle-même.
+Curtis transforme une tracklist en J-card et stickers de cassette prêts à imprimer en quelques minutes, sans formation graphique, par un éditeur visuel guidé qui s'appuie sur la musique elle-même.
 
-Trois éléments la distinguent de l'offre existante (cf. [`benchmark.md`](./benchmark.md), section 4.2) :
+Trois éléments le distinguent de l'offre existante :
 
-1. **Assistance IA générative à partir de la tracklist** — Curtis propose cover art, palette, typographies et stickers en analysant la musique. Aucun concurrent identifié ne le propose.
-2. **Preview 3D interactive avant export** — visualisation de la cassette finie, J-card pliée et stickers collés, avant impression. Aucun concurrent identifié ne le propose.
-3. **Design system éditorial assumé** — direction artistique inspirée de Peter Saville (Factory Records) et Dieter Rams (Vitsœ), là où les concurrents ont un look fonctionnel mais daté.
+1. **Une assistance IA générative à partir de la tracklist**, qui propose cover art, palette, typographies et stickers en analysant la musique. Aucun concurrent identifié ne le propose.
+2. **Une preview 3D interactive avant export**, qui visualise la cassette finie — J-card pliée, stickers collés.
+3. **Une direction artistique éditoriale assumée** (inspirée de Peter Saville et Dieter Rams), qui complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
 
 ## 4. Fonctionnalité principale (V1)
 
 **Éditeur visuel de J-card et stickers pour cassette audio, assisté par IA, avec export PDF prêt à imprimer.**
 
+Le parcours suit cinq étapes linéaires : l'utilisateur saisit ou importe sa tracklist, conçoit la J-card avec l'aide de l'IA, compose les deux stickers (faces A et B), puis exporte le tout en PDF imprimable.
+
 ### Parcours utilisateur
 
-Cinq étapes linéaires, traversées dans l'ordre :
-
-1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis un service de streaming ou de partage musical (Spotify, Bandcamp, SoundCloud, Mixcloud, Deezer, Apple Music, Qobuz…). La sélection précise des API intégrées en V1 sera arbitrée en Phase 2 selon leur faisabilité technique (disponibilité d'API publique, quotas) et leurs conditions d'utilisation — ce point est tracé dans les hypothèses et risques (section 7).
-2. **J-card** — édition visuelle de la jaquette pliée avec assistance IA (cover art, palette, typographies, titre suggéré).
-3. **Sticker Face A** — composition de l'étiquette autocollante de la face A.
+1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis un service de streaming ou de partage musical (Spotify, Bandcamp, SoundCloud, Mixcloud, Deezer, Apple Music, Qobuz…). La sélection précise des API intégrées en V1 sera arbitrée en Phase 2 selon leur faisabilité technique et leurs conditions d'utilisation — un risque suivi à la section 7.
+2. **J-card** — édition visuelle de la jaquette pliée, assistée par IA.
+3. **Sticker Face A** — composition de l'étiquette autocollante.
 4. **Sticker Face B** — idem pour la face B.
 5. **Export PDF** — fichier prêt à imprimer (traits de coupe, lignes de pliage, optimisation A4).
 
-### Caractéristiques techniques V1
+### Caractéristiques techniques
 
-- Support des formats cassette standards : **C46, C60, C90**.
-- Export PDF imprimable avec **traits de coupe** et **lignes de pliage** précis.
-- **Optimisation A4** : Curtis place automatiquement le maximum d'exemplaires (J-card + stickers) sur une seule feuille A4, pour économiser le papier et limiter les chutes — principe d'éco-conception assumé.
-- Interface **mobile-first responsive** : composition d'un brouillon sur mobile, reprise sur desktop pour l'édition fine.
-- **Compte utilisateur + sauvegarde cloud** : reprise inter-sessions des projets, dans la limite d'un quota compatible avec le free-tier d'infrastructure (à calibrer en Phase 2). Le quota étendu sera proposé comme avantage des comptes pro dans une séquence ultérieure.
-- **Recommandations d'impression** : à l'écran d'export, Curtis suggère un grammage adapté (J-card / stickers), des types de papier (photo brillant, mat, autocollant) et des références d'étiquettes du marché compatibles avec les dimensions de l'export. La sélection interactive et la prévisualisation des rendus selon le papier sont planifiées dans une séquence ultérieure.
+- Formats cassette standards : **C46, C60, C90**.
+- Export PDF imprimable avec traits de coupe et lignes de pliage précis.
+- **Optimisation A4** — Curtis place automatiquement le maximum d'exemplaires (J-card + stickers) sur une seule feuille, pour économiser le papier et limiter les chutes. Principe d'éco-conception assumé.
+- Interface mobile-first responsive : composition d'un brouillon sur mobile, édition fine sur desktop.
+- Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec le free-tier d'infrastructure (calibrage en Phase 2). Le quota étendu sera proposé dans une séquence ultérieure pour les comptes pro.
+- **Recommandations d'impression** — à l'écran d'export, Curtis suggère un grammage adapté (J-card / stickers), des types de papier (photo brillant, mat, autocollant) et des références d'étiquettes du marché compatibles. La sélection interactive et la prévisualisation du rendu selon le papier arriveront dans une séquence ultérieure.
 
-### Assistance IA en V1 — principe « l'IA accélère, l'utilisateur garde la main »
+### Assistance IA en V1
 
-- Suggestion de palette de couleurs cohérente avec la tracklist.
-- Proposition optionnelle de titre de mixtape.
+L'IA propose en V1 deux interventions automatiques :
 
-L'enrichissement IA (cover art génératif, stickers IA, suggestions typographiques) est planifié dans une séquence ultérieure.
+- une suggestion de palette de couleurs cohérente avec la tracklist ;
+- une proposition optionnelle de titre de mixtape.
 
-L'utilisateur peut accepter, ajuster ou refuser chaque proposition. Aucune génération n'est imposée — Curtis reste un outil, pas un automate.
+L'utilisateur reste maître de chaque proposition : il accepte, ajuste ou refuse. Aucune génération n'est imposée — l'IA accélère, elle ne décide pas. L'enrichissement de l'assistance (cover art génératif, stickers IA, suggestions typographiques) viendra dans des séquences ultérieures.
+
+### Modèle économique
+
+Curtis V1 est entièrement gratuit. Le modèle premium qui s'ajoutera dans une séquence ultérieure ne facturera que ce qui a un coût marginal réel pour le produit — typiquement les appels API d'IA générative et le stockage cloud — et jamais une qualité ou une fonctionnalité artificiellement bridée. L'export PDF, l'éditeur visuel et le parcours guidé restent libres et complets dans le gratuit. Curtis monétise ce qui coûte, pas ce qui pourrait psychologiquement justifier un paiement.
 
 ## 5. Métriques de succès
 
-Trois métriques observables, mesurables dès la mise en ligne de la V1 :
+Trois métriques observables suffisent à valider Curtis V1 :
 
-1. **Taux de complétion du parcours** — proportion des projets démarrés (étape 1 « Tracklist » initiée) qui aboutissent à un export PDF (étape 5). Un faible taux signale une friction dans le parcours guidé. C'est la métrique cœur de l'utilité produit.
+1. **Taux de complétion du parcours** — la proportion des projets démarrés (étape « Tracklist » initiée) qui aboutissent à un export PDF. Un taux faible signale une friction dans le parcours guidé ; c'est la métrique cœur de l'utilité produit.
+2. **PDF exportés par utilisateur actif mensuel** — un usage répété valide que Curtis devient un outil intégré aux rituels de la cible, et non un essai sans suite.
+3. **Time-to-first-print** — le délai médian entre la création du compte et le premier export PDF. Cette métrique vérifie que la promesse de rapidité du JTBD se traduit en pratique.
 
-2. **PDF exportés par utilisateur actif mensuel** — nombre moyen d'exports par utilisateur qui se connecte au moins une fois dans le mois. Mesure l'usage répété (une cassette ≈ un PDF) ; un usage répété valide que Curtis devient un outil intégré aux rituels de la cible.
-
-3. **Time-to-first-print** — délai médian entre la création du compte et le premier export PDF. Cohérent avec la promesse JTBD (« en quelques minutes »), cette métrique valide que l'onboarding et le parcours guidé tiennent la promesse de rapidité.
-
-Les seuils cibles (par ex. taux de complétion ≥ X %, time-to-first-print ≤ Y minutes) seront calibrés après une période d'observation initiale et n'apparaissent pas en V1 du PRD pour éviter les projections non fondées.
+Les seuils cibles seront calibrés après une période d'observation. Aucune projection chiffrée n'est posée en amont, pour éviter les engagements non fondés.
 
 ## 6. Hors-périmètre
 
-Cette section liste ce que Curtis ne fait pas et ne prévoit pas de faire, ni en V1 ni dans aucune séquence ultérieure planifiée. Les fonctionnalités prévues mais non livrées en V1 (assistance IA enrichie, imports musicaux additionnels, preview 3D, dashboard et partage, archivage, impression et livraison…) relèvent de séquences ultérieures et ne sont pas détaillées ici.
+Trois cas d'usage sortent durablement du périmètre Curtis, dans toutes les séquences planifiées :
 
-- **Génération de musique** — Curtis travaille à partir d'une tracklist existante. Aucune fonctionnalité de composition, mixage ou mastering.
-- **Autres formats supports** — pas de J-card ou packaging pour vinyle, CD, MiniDisc, DAT, K7 vidéo. Curtis est strictement cassette audio.
-- **Mode atelier multi-utilisateur en temps réel** — collaboration simultanée sur un même projet (classes, groupes pédagogiques). Cas d'usage hors cible de la conception Curtis.
+- **Génération de musique.** Curtis travaille à partir d'une tracklist existante. Aucune fonctionnalité de composition, de mixage ou de mastering.
+- **Autres formats supports.** Curtis est strictement cassette audio : ni vinyle, ni CD, ni MiniDisc, ni K7 vidéo, ni DAT.
+- **Collaboration multi-utilisateur en temps réel.** Pas de mode atelier (classes, groupes pédagogiques) où plusieurs personnes éditeraient simultanément un même projet.
+
+Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrichie, imports musicaux additionnels, preview 3D, dashboard et partage, archivage, impression et livraison) ne sont pas hors-périmètre : elles relèvent de séquences ultérieures de développement.
 
 ## 7. Hypothèses et risques
 
 ### Hypothèses à valider
 
-1. **Persistance du revival cassette** — la scène cassette continue d'être active et la cible continue de produire des mixtapes en quantité suffisante pour soutenir un Micro-SaaS. Étayée par [`recherche-jtbd.md`](./recherche-jtbd.md) (rapport mensuel Bandcamp 2026, article 80sBaby, communauté Reddit avec engagement massif). À surveiller dans la durée.
-
-2. **Accessibilité prioritaire pour la cible** — la cible préfère un outil simple et guidé, qui livre rapidement, à un outil exhaustif et complexe. Étayée par les sources 3, 4 et 5 de `recherche-jtbd.md` (frustration explicite face aux outils pro, succès massif d'un outil daté mais accessible).
-
-3. **Acceptation d'un modèle freemium** — la cible accepte de payer pour des fonctionnalités premium (export HD, pack stickers, IA sans quota…). Étayée partiellement par [`benchmark.md`](./benchmark.md) (TaperCraft applique déjà un freemium accepté par sa base utilisateur).
-
-4. **Niche profitable à petite échelle** — un marché de niche, avec coûts d'opération minimes (free-tier intégral en V1), peut soutenir le produit même sans volume massif. À vérifier au lancement.
+1. **La scène cassette restera active.** Les signaux convergent — rapport mensuel Bandcamp Daily, presse culturelle, communauté Reddit qui continue de s'engager autour de la J-card — mais c'est un marché de niche dont la dynamique reste à confirmer dans la durée.
+2. **La cible privilégiera la simplicité au pouvoir d'expression.** Un outil guidé, limité mais qui livre du premier coup, l'emporte sur un outil exhaustif mais complexe. C'est l'inversion implicite des outils dominants aujourd'hui.
+3. **Le modèle freemium sera accepté.** Curtis facture en premium ce qui a un coût marginal réel (appels API IA enrichie, stockage cloud étendu) et garde libre l'essentiel de l'expérience. Ce parti pris d'honnêteté économique reste à valider auprès des utilisateurs : sont-ils prêts à payer pour lever les quotas sur les ressources coûteuses ?
+4. **Une niche profitable à petite échelle est viable.** En V1, Curtis vit intégralement sur du free-tier d'infrastructure (Vercel, Render, Supabase, fournisseurs IA gratuits). Aucun seuil de volume critique n'est requis pour exister.
 
 ### Risques et mitigations
 
-1. **APIs des services musicaux** — disponibilité, conditions d'utilisation, rate limits, ou abandon de l'API par le fournisseur. Certains services (Bandcamp notamment) ne disposent pas d'API publique officielle.
-   - *Mitigation :* la saisie manuelle de tracklist reste le filet de sécurité quel que soit le service. Architecture multi-fournisseurs pour ne dépendre d'aucun service unique. Sélection finale empirique en Phase 2.
+1. **APIs des services musicaux.** Disponibilité, conditions d'utilisation, rate limits, abandon par le fournisseur ; Bandcamp notamment ne dispose pas d'API publique officielle.
+   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture est multi-fournisseurs ; la sélection finale s'arbitre empiriquement en Phase 2.
 
-2. **Coûts et quotas des fournisseurs IA** — Gemini Flash, Pollinations, Cloudflare Workers AI ont des quotas free-tier qui peuvent évoluer. Une montée en charge pourrait basculer Curtis hors du free-tier.
-   - *Mitigation :* architecture qui permet de switcher de fournisseur IA. Dégradation gracieuse si quota atteint (l'utilisateur garde la main, l'IA devient simplement indisponible temporairement plutôt que de bloquer le parcours).
+2. **Coûts et quotas IA.** Gemini Flash, Pollinations, Cloudflare Workers AI fonctionnent en free-tier ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
+   - *Mitigation* — architecture découplée permettant de switcher de fournisseur ; dégradation gracieuse si quota atteint (l'IA devient temporairement indisponible, le parcours n'est pas bloqué).
 
-3. **Pivot d'un concurrent existant** — TaperCraft (ou un autre) pourrait introduire de l'IA, un parcours guidé ou une preview 3D, neutralisant les différentiels uniques.
-   - *Mitigation :* exécution rapide pour occuper le territoire avant qu'il ne soit comblé. Le **design system éditorial fort** (Saville / Rams) reste un différentiel difficilement copiable car il relève d'une identité, pas seulement d'une fonctionnalité.
+3. **Pivot d'un concurrent.** Un concurrent établi pourrait introduire de l'IA, un parcours guidé ou une preview 3D, et neutraliser les différenciants techniques.
+   - *Mitigation* — exécution rapide pour occuper le territoire ; la direction artistique éditoriale reste un atout difficilement copiable car elle relève d'une identité, pas seulement d'une fonctionnalité.
 
-4. **Taille effective de la niche** — la communauté cassette pourrait s'avérer plus petite que les signaux extérieurs ne le laissent penser, ou trop fragmentée pour qu'un outil web généraliste fasse l'unanimité.
-   - *Mitigation :* la stratégie « niche profitable à petite échelle » (free-tier intégral, opérations minimales) permet à Curtis d'exister sans nécessiter un volume critique. Mesure des métriques de la section 5 dès la V1 pour ajuster.
+4. **Taille effective de la niche.** Le marché cassette pourrait s'avérer plus petit ou plus fragmenté que les signaux extérieurs ne le laissent penser.
+   - *Mitigation* — la stratégie « niche profitable à petite échelle » (free-tier intégral, opérations minimales) permet à Curtis d'exister sans volume critique ; les métriques de la section 5 donnent un cadre d'ajustement.
 
-5. **Dépendance technique aux services tiers** — Vercel, Render, Supabase, fournisseurs IA peuvent changer leurs conditions, augmenter leurs prix ou cesser leur activité.
-   - *Mitigation :* choix de fournisseurs établis avec free-tier durable et alternatives migratoires connues. Architecture avec ORM (Prisma) qui rend la BDD portable. Documentation des migrations possibles dans [`ARCHITECTURE.md`](./ARCHITECTURE.md) (Étape B).
+5. **Dépendance technique aux services tiers.** Vercel, Render, Supabase et les fournisseurs IA peuvent changer de conditions, augmenter leurs prix ou cesser leur activité.
+   - *Mitigation* — fournisseurs établis avec free-tier durables et alternatives migratoires connues ; l'ORM Prisma rend la base de données portable. Les chemins de migration seront documentés dans `ARCHITECTURE.md` (Étape B).
