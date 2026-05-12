@@ -73,7 +73,7 @@
   > « I just crafted mines in Canva as a result of this comment. »
 
 - **Ce que ça prouve** :
-  1. La même pain (dimensions à l'impression + non-maîtrise des outils pro) est exprimée par la cible **depuis au moins dix ans**.
+  1. La même frustration (dimensions à l'impression + non-maîtrise des outils pro) est exprimée par la cible **depuis au moins dix ans**.
   2. Faute d'outil dédié accessible, la cible se rabat sur des outils généralistes (Canva, MS Paint).
   3. La frustration n'a pas été résolue par l'évolution des outils web entre 2014 et 2026.
 
