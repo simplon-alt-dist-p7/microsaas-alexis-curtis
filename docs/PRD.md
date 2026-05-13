@@ -49,11 +49,11 @@ Curtis reste fonctionnellement utilisable par d'autres profils — labels casset
 
 Curtis transforme une tracklist en J-card et stickers de cassette prêts à imprimer en quelques minutes, sans formation graphique, par un éditeur visuel guidé qui s'appuie sur la musique elle-même.
 
-Trois éléments le distinguent de l'offre existante :
+Trois éléments distinguent Curtis de l'offre existante. La V1 livre le premier et le troisième ; le deuxième relève d'une séquence ultérieure.
 
-1. **Une assistance IA générative à partir de la tracklist**, qui propose des éléments visuels et textuels à partir de l'analyse de la musique. Aucun concurrent identifié ne le propose.
-2. **Une preview 3D interactive avant export**, qui visualise la cassette finie — J-card pliée, stickers collés.
-3. **Une direction artistique éditoriale assumée** (inspirée de Peter Saville et Dieter Rams), qui complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
+1. **Une assistance IA générative à partir de la tracklist** *(V1)* — palette de couleurs et titre de mixtape suggérés en V1 ; cover art, stickers et typographies génératifs en séquence ultérieure. Aucun concurrent identifié ne le propose.
+2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie, J-card pliée et stickers collés. Non livré en V1.
+3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, elle complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
 
 ## 4. Fonctionnalité principale (V1)
 
@@ -63,7 +63,7 @@ Le parcours suit cinq étapes linéaires : l'utilisateur saisit ou importe sa tr
 
 ### Parcours utilisateur
 
-1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis un service de streaming ou de partage musical (Spotify, Bandcamp, SoundCloud, Mixcloud, Deezer, Apple Music, Qobuz…). La sélection précise des API intégrées en V1 sera arbitrée en Phase 2 selon leur faisabilité technique et leurs conditions d'utilisation — un risque suivi à la section 7.
+1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis une playlist Spotify via URL (OAuth utilisateur). Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face. *Les imports depuis d'autres services musicaux (Deezer, Bandcamp, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube, fichiers .M3U…) sont prévus en séquences ultérieures.*
 2. **J-card** — édition visuelle de la jaquette pliée, assistée par IA.
 3. **Sticker Face A** — composition de l'étiquette autocollante.
 4. **Sticker Face B** — idem pour la face B.
@@ -122,8 +122,8 @@ Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrich
 
 ### Risques et mitigations
 
-1. **APIs des services musicaux.** Disponibilité, conditions d'utilisation, rate limits, abandon par le fournisseur ; Bandcamp notamment ne dispose pas d'API publique officielle.
-   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture est multi-fournisseurs ; la sélection finale s'arbitre empiriquement en Phase 2.
+1. **API Spotify.** Le seul import musical de la V1 dépend de l'API Spotify : ses rate limits (100 req/30s par défaut), ses conditions d'utilisation et l'obligation d'OAuth utilisateur. Une évolution unilatérale des conditions, la suspension d'un accès app ou une dégradation de l'API pourraient rompre la fonctionnalité d'import.
+   - *Mitigation* — la saisie manuelle reste le filet de sécurité absolu ; l'architecture d'import est conçue dès la V1 pour accueillir d'autres fournisseurs (Deezer, Bandcamp, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube, .M3U…) en séquences ultérieures, ce qui prépare la diversification et limite l'exposition à un fournisseur unique.
 
 2. **Coûts et quotas IA.** Gemini Flash, Pollinations, Cloudflare Workers AI fonctionnent en free-tier ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
    - *Mitigation* — architecture découplée permettant de switcher de fournisseur ; dégradation gracieuse si quota atteint (l'IA devient temporairement indisponible, le parcours n'est pas bloqué).
