@@ -15,13 +15,13 @@
 ### Tracklist
 
 **US-03 — Saisie manuelle**
-> En tant que créateur de mixtape, je veux saisir manuellement les titres, artistes et durées de ma tracklist, afin de la composer librement quand mes morceaux ne viennent pas tous d'un service de streaming.
+> En tant que créateur de mixtape, je veux saisir manuellement les titres, artistes et durées de ma tracklist, afin de la composer librement quand mes morceaux ne viennent pas d'un service de streaming.
 
-**US-04 — Import depuis un service de streaming**
-> En tant que créateur de mixtape, je veux importer une playlist depuis un service de streaming ou de partage musical (Spotify, Bandcamp, Deezer…) via son URL, afin de ne pas avoir à ressaisir manuellement les morceaux.
+**US-04 — Import depuis Spotify**
+> En tant que créateur de mixtape, je veux importer une playlist Spotify via son URL, afin de ne pas avoir à ressaisir manuellement les morceaux d'une playlist que j'ai déjà constituée.
 
-**US-05 — Répartition automatique Face A / Face B**
-> En tant que créateur de mixtape, je veux que Curtis répartisse automatiquement ma tracklist sur les Faces A et B en fonction du format de cassette choisi (C46 / C60 / C90), afin de respecter la durée disponible de chaque face sans calcul manuel.
+**US-05 — Répartition Face A / Face B (auto + ajustement manuel)**
+> En tant que créateur de mixtape, je veux que Curtis répartisse automatiquement ma tracklist sur les Faces A et B en fonction du format de cassette choisi (C46 / C60 / C90) et que je puisse ensuite ajuster cette répartition manuellement à l'aide d'une jauge de durée par face, afin de respecter la durée disponible sans calcul manuel tout en gardant la main sur l'ordre final.
 
 ### J-card
 
@@ -71,12 +71,14 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Then je reçois un PDF prêt à imprimer avec traits de coupe et lignes de pliage
     And le PDF est optimisé pour le format A4
 
-  Scenario: Import d'une playlist depuis un service de streaming
+  Scenario: Import d'une playlist Spotify
     Given je suis un utilisateur connecté
     And j'ai créé un nouveau projet pour une cassette C90
-    When je fournis l'URL d'une playlist d'un service de streaming compatible
+    When je fournis l'URL d'une playlist Spotify publique
+    And j'autorise Curtis à accéder à mon compte Spotify
     Then Curtis importe les titres, artistes et durées de la playlist
     And la tracklist est répartie automatiquement entre les Faces A et B selon la durée du format
+    And je peux ajuster manuellement la répartition via la jauge de durée par face
 
   Scenario: Suggestion de palette de couleurs cohérente avec la tracklist
     Given j'ai une tracklist composée pour mon projet
