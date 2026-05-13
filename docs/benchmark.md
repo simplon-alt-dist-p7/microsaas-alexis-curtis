@@ -50,10 +50,10 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 | Open source | ✗ | ✓ | ✓ | ✗ | ✗ (SaaS) |
 | Focus 100 % cassette audio | ✗ (8 formats) | ✓ | ✓ | ✓ | ✓ |
 | Formats C46 / C60 / C90 | partiel | partiel | ✗ | ✗ | ✓ |
-| Import Spotify / Deezer | ✓ | ✗ | ✗ | ✗ | ✓ (séquence ultérieure) |
-| Import YouTube / .M3U | ✓ | ✗ | ✗ | ✗ | ✓ (séquence ultérieure) |
+| Import playlist Spotify | ✓ | ✗ | ✗ | ✗ | ✓ |
+| Autres imports (Deezer, Bandcamp, YouTube, .M3U…) | ✓ | ✗ | ✗ | ✗ | ✓ (séquence ultérieure) |
 | **Assistance IA générative** | ✗ | ✗ | ✗ | ✗ | **✓** |
-| **Preview 3D avant export** | ✗ | ✗ | ✗ | ✗ | **✓** |
+| **Preview 3D avant export** | ✗ | ✗ | ✗ | ✗ | **✓ (séquence ultérieure)** |
 | Parcours guidé en étapes | ✗ | ✗ | ✗ | ✗ | ✓ |
 | Export PDF pleine qualité | partiel (HD payant) | impression browser | impression browser | impression browser | ✓ |
 | Mobile-first responsive | ✗ | partiel | ✗ | ✗ | ✓ |
@@ -64,9 +64,9 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il apporte cependant trois éléments uniques, qu'aucun concurrent identifié ne propose actuellement :
 
-1. **Une assistance IA générative à partir de la tracklist**, qui produit des éléments visuels et textuels à partir de l'analyse de la musique.
-2. **Une preview 3D interactive avant export**, qui visualise la cassette finie (J-card pliée, stickers collés) avant impression.
-3. **Une direction artistique éditoriale assumée** (Peter Saville, Dieter Rams), pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.
+1. **Une assistance IA générative à partir de la tracklist** *(V1)* — palette et titre suggérés dès la V1 ; cover art, stickers et typographies génératifs en séquences ultérieures.
+2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie (J-card pliée, stickers collés) avant impression. Non livré en V1.
+3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.
 
 À ces différenciants uniques s'ajoutent trois choix structurants qui démarquent Curtis du paysage actuel : un focus radical sur la cassette audio (pas de dilution multi-formats), un parcours guidé en cinq étapes plutôt qu'un formulaire dense, et une interface mobile-first responsive.
 
@@ -76,13 +76,14 @@ En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant
 
 L'analyse comparative permet aussi d'identifier ce qui fonctionne déjà ailleurs et qu'il est logique d'intégrer à Curtis. Plutôt que de réinventer, Curtis adopte :
 
-- l'import de playlist par URL (Spotify, YouTube) — hérité de TaperCraft, prévu pour la séquence Imports musicaux ;
-- le support des fichiers `.M3U / .M3U8` — hérité de TaperCraft, prévu en séquence ultérieure ;
-- l'intégration de Bandcamp pour la recherche et l'import — hérité de TaperCraft, prévu en séquence ultérieure ;
-- la recherche de notes de pochette via Discogs — hérité de TaperCraft, prévu pour les comptes pro ;
-- le mode PWA offline — hérité de ed7n, prévu en séquence ultérieure ;
-- les stickers pré-définis (Parental Advisory, Limited Edition, etc.) — hérité de JCardMaker, intégré dès le MVP ;
-- le save / load JSON pour la persistance des projets — hérité de ed7n, intégré dès le MVP via le compte utilisateur.
+- l'import de playlist Spotify par URL — **intégré dès la V1** ;
+- l'import depuis d'autres services musicaux (Deezer, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube) — prévu pour la séquence Imports musicaux ;
+- le support des fichiers `.M3U / .M3U8` — prévu en séquence ultérieure ;
+- l'intégration de Bandcamp pour la recherche et l'import — prévue en séquence ultérieure ;
+- la recherche de notes de pochette via Discogs — prévue pour les comptes pro ;
+- le mode PWA offline — prévu en séquence ultérieure ;
+- les stickers pré-définis (Parental Advisory, Limited Edition, etc.) — intégrés dès le MVP ;
+- le save / load JSON pour la persistance des projets — intégré dès le MVP via le compte utilisateur.
 
 ## 6. Conclusion
 
