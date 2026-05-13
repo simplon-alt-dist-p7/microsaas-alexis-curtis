@@ -61,7 +61,7 @@ rectangle "curtis." {
   package "Création" {
     usecase "Créer un projet\nde mixtape" as UC4
     usecase "Saisir manuellement\nune tracklist" as UC5
-    usecase "Importer une\ntracklist" as UC6
+    usecase "Importer depuis\nSpotify" as UC6
   }
 
   package "Édition" {
@@ -71,16 +71,15 @@ rectangle "curtis." {
   }
 
   package "Finalisation" {
-    usecase "Prévisualiser\nen 3D" as UC10
-    usecase "Exporter en PDF" as UC11
-    usecase "Sauvegarder /\nreprendre un projet" as UC12
+    usecase "Exporter en PDF" as UC10
+    usecase "Sauvegarder /\nreprendre un projet" as UC11
   }
 }
 
 ' =====================================
 ' ACTEURS EXTERNES — DROITE
 ' =====================================
-:Services musicaux: as MS
+:Spotify: as MS
 :Services IA: as AI
 
 ' =====================================
@@ -101,7 +100,6 @@ U --> UC8
 U --> UC9
 U --> UC10
 U --> UC11
-U --> UC12
 
 ' =====================================
 ' RELATIONS — Services externes
