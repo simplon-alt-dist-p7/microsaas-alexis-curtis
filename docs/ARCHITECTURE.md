@@ -116,7 +116,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 ### Autres mesures
 
-- **HTTPS partout** — Vercel et Render servent en HTTPS par défaut, certificats automatiques.
+- **HTTPS** — Vercel et Render servent en HTTPS par défaut (certificats automatiques), avec enforcement côté client via HSTS (cf. Headers HTTP).
 - **CORS** configuré strictement sur le backend (origines explicitement autorisées).
 - **Rate limiting** sur l'API via NestJS `Throttler` pour limiter les abus et les coûts IA.
 - **Logs sans données sensibles** — pas de mot de passe, pas de token, pas d'URL d'asset privé dans les logs applicatifs.
@@ -146,9 +146,13 @@ Curtis assume une démarche d'éco-conception : minimiser la consommation de res
 
 Le PDF d'export est généré à la demande et place automatiquement le **maximum d'exemplaires sur une seule feuille A4** (J-card + stickers), pour économiser le papier de l'utilisateur final.
 
-## 7. Migrations possibles
+## 7. Évolutivité et migrations
 
-Curtis dépend de plusieurs services tiers en V1. Chaque dépendance a un **chemin de migration documenté** au cas où le fournisseur changerait ses conditions ou cesserait son activité.
+Curtis aborde l'épreuve du temps sur deux faces complémentaires : la capacité à **changer** de fournisseur si on y est forcé (cas subi), et la capacité à **étendre** le périmètre à coût marginal nul dans les séquences ultérieures (cas voulu).
+
+### 7.1 Migrations possibles (cas subi)
+
+Chaque dépendance tierce de la V1 a un chemin de migration documenté au cas où le fournisseur changerait ses conditions ou cesserait son activité.
 
 | Service actuel | Rôle | Alternatives migratoires |
 |---|---|---|
@@ -160,7 +164,7 @@ Curtis dépend de plusieurs services tiers en V1. Chaque dépendance a un **chem
 
 L'architecture multicouche du backend (services / repositories) limite la surface d'impact d'une migration : un changement de fournisseur IA se traduit par la réécriture d'un adapter dans le service `AIService`, sans toucher au reste de l'application.
 
-## 8. Anticipations d'évolution
+### 7.2 Anticipations d'évolution (cas voulu)
 
 L'architecture V1 intègre quelques choix qui ne servent pas immédiatement mais préparent les séquences ultérieures, à coût marginal nul.
 
