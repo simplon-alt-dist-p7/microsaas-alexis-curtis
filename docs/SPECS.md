@@ -50,11 +50,6 @@
 **US-12 — Recommandations d'impression**
 > En tant que créateur de mixtape sans expérience graphique, je veux recevoir des recommandations sur le grammage du papier, le type de papier et les références d'étiquettes du marché compatibles, afin de choisir le bon support sans connaissances techniques préalables.
 
-### Mobile-first
-
-**US-13 — Continuité mobile / desktop**
-> En tant que créateur de mixtape en déplacement, je veux pouvoir commencer un projet sur mobile et le reprendre sur desktop (et inversement), afin de composer un brouillon quand j'ai un moment et de finaliser sur écran large.
-
 ## Scénarios Gherkin
 
 Les scénarios suivants décrivent le comportement métier observable du parcours principal de Curtis V1. Ils sont écrits en mode déclaratif (le « quoi » du métier, pas le « comment » de l'interface).
@@ -77,8 +72,13 @@ Feature: Création d'une J-card de cassette prête à imprimer
     When je fournis l'URL d'une playlist Spotify publique
     And j'autorise Curtis à accéder à mon compte Spotify
     Then Curtis importe les titres, artistes et durées de la playlist
-    And la tracklist est répartie automatiquement entre les Faces A et B selon la durée du format
-    And je peux ajuster manuellement la répartition via la jauge de durée par face
+
+  Scenario: Répartition automatique Face A / Face B avec ajustement manuel
+    Given mon projet contient une tracklist (saisie manuellement ou importée)
+    And j'ai choisi un format de cassette (C46, C60 ou C90)
+    When la tracklist est appliquée au projet
+    Then Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format
+    And une jauge de durée par face me permet d'ajuster manuellement la répartition
 
   Scenario: Suggestion de palette de couleurs cohérente avec la tracklist
     Given j'ai une tracklist composée pour mon projet
@@ -104,3 +104,8 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Then je retrouve mon projet exactement dans l'état où je l'avais laissé
     And je peux reprendre l'édition sans étape intermédiaire
 ```
+
+## Exigences non fonctionnelles
+
+- **Responsive mobile-first** — l'interface s'adapte du téléphone à l'écran large. Brouillon en mobilité, édition fine sur desktop. La continuité cross-device est portée par le compte utilisateur et la sauvegarde cloud (cf. US-02).
+- **Accessibilité RGAA 4.1** — contrastes vérifiés, navigation clavier complète, alternatives textuelles sur les contenus visuels. Détaillé dans les maquettes (étape C).
