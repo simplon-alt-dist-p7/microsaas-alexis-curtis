@@ -51,20 +51,20 @@ Curtis transforme une tracklist en J-card et stickers de cassette prêts à impr
 
 Trois éléments distinguent Curtis de l'offre existante. La V1 livre le premier et le troisième ; le deuxième relève d'une séquence ultérieure.
 
-1. **Une assistance IA générative à partir de la tracklist** *(V1)* — palette de couleurs et titre de mixtape suggérés en V1 ; cover art, stickers et typographies génératifs en séquence ultérieure. Aucun concurrent identifié ne le propose.
+1. **Un outil tout-en-un dédié cassette, droit au but** *(V1)* — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Curtis livre du premier coup ce que les outils existants demandent d'assembler ou de bricoler. Une assistance IA discrète (suggestion de palette et de titre, optionnelle) accompagne le parcours sans jamais l'imposer ; elle s'enrichit en séquences ultérieures sans devenir le cœur de l'outil.
 2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie, J-card pliée et stickers collés. Non livré en V1.
 3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, elle complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
 
 ## 4. Fonctionnalité principale (V1)
 
-**Éditeur visuel de J-card et stickers pour cassette audio, assisté par IA, avec export PDF prêt à imprimer.**
+**Éditeur visuel tout-en-un de J-card et stickers pour cassette audio, avec export PDF prêt à imprimer.**
 
 Le parcours suit cinq étapes linéaires : l'utilisateur saisit ou importe sa tracklist, conçoit la J-card avec l'aide de l'IA, compose les deux stickers (faces A et B), puis exporte le tout en PDF imprimable.
 
 ### Parcours utilisateur
 
 1. **Tracklist** — saisie manuelle (titre, artiste, durée) ou import depuis une playlist Spotify via URL (OAuth utilisateur). Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face. *Les imports depuis d'autres services musicaux (Deezer, Bandcamp, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube, fichiers .M3U…) sont prévus en séquences ultérieures.*
-2. **J-card** — édition visuelle de la jaquette pliée, assistée par IA.
+2. **J-card** — édition visuelle de la jaquette pliée.
 3. **Sticker Face A** — composition de l'étiquette autocollante.
 4. **Sticker Face B** — idem pour la face B.
 5. **Export PDF** — fichier prêt à imprimer (traits de coupe, lignes de pliage, optimisation A4).

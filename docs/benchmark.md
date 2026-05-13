@@ -62,15 +62,15 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 ## 4. Positionnement de Curtis
 
-TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il apporte cependant trois éléments uniques, qu'aucun concurrent identifié ne propose actuellement :
+TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il s'en distingue par trois éléments :
 
-1. **Une assistance IA générative à partir de la tracklist** *(V1)* — palette et titre suggérés dès la V1 ; cover art, stickers et typographies génératifs en séquences ultérieures.
+1. **Un outil tout-en-un dédié cassette, droit au but** *(V1)* — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Une assistance IA discrète (palette et titre, optionnelle) accompagne le parcours sans jamais l'imposer ; elle s'enrichit en séquences ultérieures sans devenir le cœur de l'outil.
 2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie (J-card pliée, stickers collés) avant impression. Non livré en V1.
 3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.
 
-À ces différenciants uniques s'ajoutent trois choix structurants qui démarquent Curtis du paysage actuel : un focus radical sur la cassette audio (pas de dilution multi-formats), un parcours guidé en cinq étapes plutôt qu'un formulaire dense, et une interface mobile-first responsive.
+À ces éléments s'ajoutent deux choix structurants qui démarquent Curtis du paysage actuel : un focus radical sur la cassette audio (pas de dilution multi-formats) et une interface mobile-first responsive.
 
-En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant.**
+En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant tout-en-un.**
 
 ## 5. Ce que Curtis emprunte aux concurrents
 

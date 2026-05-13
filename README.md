@@ -2,7 +2,7 @@
 
 > Tes mixtapes méritent une belle bobine.
 
-Éditeur visuel de J-cards et de stickers pour cassette audio, assisté par IA. Curtis s'adresse aux créateurs de mixtapes et aux artistes autoproduits qui veulent un résultat propre sans passer trois heures sur Photoshop.
+L'éditeur tout-en-un de J-cards et stickers pour cassette audio. Curtis s'adresse aux créateurs de mixtapes et aux artistes autoproduits qui veulent un résultat propre sans passer trois heures sur Photoshop.
 
 ## Stack pressentie
 
