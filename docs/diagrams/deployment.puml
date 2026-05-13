@@ -70,17 +70,17 @@ cloud "Supabase" as Supabase {
 }
 
 ' ===================================================
-' SERVICES MUSICAUX EXTERNES (regroupés)
+' SERVICE MUSICAL EXTERNE (V1 : Spotify uniquement)
 ' ===================================================
-cloud "Services musicaux externes" as Music {
-  artifact "Spotify, Bandcamp,\nSoundCloud, Mixcloud,\nDeezer, Apple Music,\nQobuz, …" as MusicSvc
+cloud "Spotify" as Music {
+  artifact "Web API\n(playlists publiques)" as MusicSvc
 }
 
 ' ===================================================
-' SERVICES IA EXTERNES (regroupés)
+' SERVICE IA EXTERNE (V1 : Gemini Flash uniquement)
 ' ===================================================
-cloud "Services IA externes" as IA {
-  artifact "Gemini Flash (IA texte)\n+ Pollinations /\nCloudflare Workers AI\n(IA image)" as AISvc
+cloud "Google AI" as IA {
+  artifact "Gemini Flash\n(suggestions palette + titre)" as AISvc
 }
 
 ' ===================================================
@@ -89,7 +89,7 @@ cloud "Services IA externes" as IA {
 Client --> Vercel : HTTPS\n(HTML / JS / CSS)
 Vercel --> Render : HTTPS / REST\n(JSON)
 Render --> Supabase : PostgreSQL wire (TLS)\n+ HTTPS Supabase SDK
-Render --> MusicSvc : HTTPS / REST\n(OAuth 2.0 selon service)
+Render --> MusicSvc : HTTPS / REST\n(OAuth 2.0 PKCE)
 Render --> AISvc : HTTPS / REST\n(JSON)
 
 @enduml
