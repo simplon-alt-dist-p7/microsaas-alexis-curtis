@@ -98,14 +98,14 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Then le PDF généré place automatiquement le maximum d'exemplaires de la J-card et des stickers sur une seule feuille A4
     And les zones inutilisées de la feuille sont minimisées
 
-  Scenario: Reprise d'un projet sauvegardé depuis un autre appareil
+  Scenario: Reprise d'un projet sauvegardé
     Given j'ai déjà un projet en cours sauvegardé sur mon compte
-    When je me connecte sur Curtis depuis un autre appareil
+    When je me connecte sur Curtis
     Then je retrouve mon projet exactement dans l'état où je l'avais laissé
     And je peux reprendre l'édition sans étape intermédiaire
 ```
 
 ## Exigences non fonctionnelles
 
-- **Responsive mobile-first** — l'interface s'adapte du téléphone à l'écran large. Brouillon en mobilité, édition fine sur desktop. La continuité cross-device est portée par le compte utilisateur et la sauvegarde cloud (cf. US-02).
+- **Responsive mobile-first** — Curtis est consultable et utilisable sur mobile, tablette et desktop. L'expérience est conçue d'abord pour mobile, puis étendue vers les écrans plus larges.
 - **Accessibilité RGAA 4.1** — contrastes vérifiés, navigation clavier complète, alternatives textuelles sur les contenus visuels. Détaillé dans les maquettes (étape C).
