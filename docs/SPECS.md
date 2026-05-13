@@ -2,54 +2,6 @@
 
 > Spécifications BDD (Behavior-Driven Development) de Curtis V1.
 
-## User Stories
-
-### Compte utilisateur
-
-**US-01 — Création de compte**
-> En tant que créateur de mixtape, je veux créer un compte sur Curtis, afin de pouvoir sauvegarder et reprendre mes projets entre plusieurs sessions.
-
-**US-02 — Reprise d'un projet**
-> En tant qu'utilisateur connecté, je veux retrouver mes projets précédemment sauvegardés, afin de poursuivre un travail entamé sans repartir de zéro.
-
-### Tracklist
-
-**US-03 — Saisie manuelle**
-> En tant que créateur de mixtape, je veux saisir manuellement les titres, artistes et durées de ma tracklist, afin de la composer librement quand mes morceaux ne viennent pas d'un service de streaming.
-
-**US-04 — Import depuis Spotify**
-> En tant que créateur de mixtape, je veux importer une playlist Spotify via son URL, afin de ne pas avoir à ressaisir manuellement les morceaux d'une playlist que j'ai déjà constituée.
-
-**US-05 — Répartition Face A / Face B (auto + ajustement manuel)**
-> En tant que créateur de mixtape, je veux que Curtis répartisse automatiquement ma tracklist sur les Faces A et B en fonction du format de cassette choisi (C46 / C60 / C90) et que je puisse ensuite ajuster cette répartition manuellement à l'aide d'une jauge de durée par face, afin de respecter la durée disponible sans calcul manuel tout en gardant la main sur l'ordre final.
-
-### J-card
-
-**US-06 — Composition visuelle**
-> En tant que créateur de mixtape, je veux composer visuellement la J-card de ma cassette (cover, tracklist, mentions), afin de donner une identité graphique cohérente à mon objet.
-
-**US-07 — Suggestion de palette de couleurs**
-> En tant que créateur de mixtape, je veux recevoir une suggestion de palette de couleurs cohérente avec ma tracklist, afin d'avoir une base d'inspiration sans repartir d'une page blanche.
-
-**US-08 — Proposition de titre de mixtape**
-> En tant que créateur de mixtape, je veux recevoir une proposition optionnelle de titre pour ma mixtape, afin d'être aidé quand l'inspiration manque sans pour autant me sentir contraint.
-
-### Stickers Face A et Face B
-
-**US-09 — Composition des étiquettes autocollantes**
-> En tant que créateur de mixtape, je veux composer les deux étiquettes autocollantes correspondant aux Faces A et B de la cassette, afin que l'objet soit identifiable sur chacune de ses deux faces une fois collé.
-
-### Export PDF
-
-**US-10 — Export imprimable**
-> En tant que créateur de mixtape, je veux exporter ma J-card et mes stickers dans un PDF prêt à imprimer (avec traits de coupe et lignes de pliage), afin de pouvoir produire l'objet final chez moi ou chez un imprimeur.
-
-**US-11 — Optimisation A4**
-> En tant que créateur de mixtape, je veux que le PDF soit optimisé pour le format A4 avec un maximum d'exemplaires par feuille, afin d'économiser le papier et de limiter les chutes.
-
-**US-12 — Recommandations d'impression**
-> En tant que créateur de mixtape sans expérience graphique, je veux recevoir des recommandations sur le grammage du papier, le type de papier et les références d'étiquettes du marché compatibles, afin de choisir le bon support sans connaissances techniques préalables.
-
 ## Scénarios Gherkin
 
 Les scénarios suivants décrivent le comportement métier observable du parcours principal de Curtis V1. Ils sont écrits en mode déclaratif (le « quoi » du métier, pas le « comment » de l'interface).
@@ -104,8 +56,3 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Then je retrouve mon projet exactement dans l'état où je l'avais laissé
     And je peux reprendre l'édition sans étape intermédiaire
 ```
-
-## Exigences non fonctionnelles
-
-- **Responsive mobile-first** — Curtis est consultable et utilisable sur mobile, tablette et desktop. L'expérience est conçue d'abord pour mobile, puis étendue vers les écrans plus larges.
-- **Accessibilité RGAA 4.1** — contrastes vérifiés, navigation clavier complète, alternatives textuelles sur les contenus visuels. Détaillé dans les maquettes (étape C).
