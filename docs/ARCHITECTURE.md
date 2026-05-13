@@ -14,7 +14,6 @@
 | **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions, MFA disponible — évite de réimplémenter un système sensible. |
 | **Stockage fichiers** | Supabase Storage | Upload de cover art et d'assets utilisateur ; permissions par utilisateur via Row Level Security ; intégré au reste de Supabase. |
 | **IA texte** | Gemini Flash (Google AI) | Quota free-tier généreux (1 500 req/jour), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
-| **IA image** | Pollinations.ai + Cloudflare Workers AI | Génération d'images gratuite ; deux fournisseurs pour la dégradation gracieuse. Activée à partir de la séquence d'IA enrichie (cover art, stickers, typographies) — non utilisée en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, edge network, ISR, free-tier suffisant. |
 | **Hébergement back** | Render | Hébergement de services web avec free-tier, déploiement Git, scaling vertical à la demande. |
 
@@ -74,9 +73,31 @@ Toutes les entrées de l'API sont validées strictement :
 
 Aucune donnée utilisateur ne traverse une couche sans avoir été validée et typée.
 
-### Authentification
+### Authentification utilisateur
 
 Curtis délègue l'authentification à **Supabase Auth** : email + mot de passe en V1, plus la possibilité d'ajouter des providers OAuth (Google, GitHub) dans des séquences ultérieures. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les tokens de rafraîchissement permettent une persistance de session sécurisée.
+
+### OAuth Spotify
+
+L'import de playlist (US-04) repose sur l'API Spotify, qui exige une autorisation utilisateur via **OAuth 2.0 Authorization Code Flow avec PKCE** :
+
+- Scope minimum demandé : `playlist-read-private` — strictement ce dont Curtis a besoin pour lire une playlist publique ou privée appartenant à l'utilisateur. Aucun autre scope.
+- L'`access_token` (durée de vie ~1h) est utilisé côté backend pour appeler l'API Spotify ; il n'est jamais exposé au frontend.
+- Le `refresh_token` est stocké chiffré côté backend (colonne dédiée Postgres, chiffrement applicatif) et associé au `user_id` interne Curtis.
+- L'utilisateur peut révoquer l'accès à tout moment depuis son compte Spotify ; Curtis détecte la révocation à la prochaine requête et invite à reconnecter le compte.
+- Le `state` OAuth est généré côté serveur et validé au retour pour prévenir CSRF sur le callback.
+
+### Headers HTTP de sécurité
+
+Le backend NestJS et la couche de hosting Vercel imposent des headers stricts sur toutes les réponses :
+
+- **Content-Security-Policy** — restreint les sources de scripts, styles, images, connexions API ; bloque les inline scripts non hashés.
+- **Strict-Transport-Security** — force HTTPS sur 1 an avec `includeSubDomains` et `preload`.
+- **X-Frame-Options: DENY** — empêche l'embedding de Curtis dans une iframe tierce (anti-clickjacking).
+- **Referrer-Policy: strict-origin-when-cross-origin** — limite la fuite d'URL vers les sites tiers.
+- **X-Content-Type-Options: nosniff** — empêche le navigateur de réinterpréter le type MIME.
+
+Les headers sont configurés via `helmet` côté NestJS et via `next.config.js` côté frontend, avec une CSP cohérente entre les deux applications.
 
 ### Stockage des secrets
 
@@ -104,35 +125,26 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 Curtis assume une démarche d'éco-conception : minimiser la consommation de ressources sans renoncer à l'expérience utilisateur.
 
-### Pagination par défaut
+### Sobriété des échanges API
 
-Toute liste retournée par l'API est paginée (`limit` + `offset` ou cursor). Le dashboard mixtapes, l'historique d'export, les galeries de templates : aucune liste « infinie » sans contrôle.
+- **Pagination par défaut** sur toute liste retournée par l'API (`limit` + cursor). Pas de liste « infinie » sans contrôle.
+- **Payloads ciblés** via Prisma `select` : chaque réponse expose uniquement les champs consommés par l'écran. Pas d'over-fetching, pas d'objets imbriqués profonds par défaut.
+- **Pas de polling automatique côté frontend** : les rafraîchissements sont initiés par l'utilisateur. Pour les opérations longues, une approche événementielle (SSE) est privilégiée plutôt qu'un polling périodique.
 
-### Cache
+### Mise en cache
 
-- **CDN Vercel** sur les assets statiques du front (images de la landing, fonts, bundles JS), avec invalidation versionnée.
-- **Cache HTTP** sur les réponses API qui le permettent (suggestions IA déterministes pour une même tracklist : cache court côté backend pour éviter de re-payer un appel API au moindre rafraîchissement).
-- Pas de cache applicatif lourd (Redis) en V1 — pas nécessaire au volume attendu.
+- **CDN Vercel** sur les assets statiques du front (images, fonts, bundles JS), avec invalidation versionnée.
+- **Cache HTTP backend** sur les réponses API déterministes (par exemple : suggestion de palette IA pour une tracklist identique). Cache court par défaut, ajustable par endpoint.
+- Pas de cache applicatif lourd (Redis) en V1 — non nécessaire au volume attendu.
 
-### Payloads limités
+### Optimisations clients
 
-Les réponses de l'API exposent uniquement les champs nécessaires à l'écran qui les consomme (Prisma `select` ciblé). Pas d'over-fetching, pas de retour d'objets imbriqués profonds par défaut.
-
-### Pas de polling inutile
-
-Aucun polling automatique côté frontend. Les seules actions qui rafraîchissent l'état sont initiées par l'utilisateur. Pour les opérations longues (génération d'images IA notamment), une approche événementielle (Server-Sent Events ou WebSocket si nécessaire) sera évaluée plutôt qu'un polling.
+- **Code splitting Next.js** et lazy loading des composants lourds (éditeur visuel). L'utilisateur ne télécharge que ce dont il a besoin pour l'écran courant.
+- **Dégradation gracieuse de l'IA** : si Gemini Flash atteint son quota free-tier, Curtis ne bloque pas le parcours, l'IA devient temporairement indisponible et l'utilisateur garde la main pour composer manuellement.
 
 ### Sobriété de l'export
 
 Le PDF d'export est généré à la demande et place automatiquement le **maximum d'exemplaires sur une seule feuille A4** (J-card + stickers), pour économiser le papier de l'utilisateur final.
-
-### Dégradation gracieuse de l'IA
-
-Si un fournisseur IA atteint son quota free-tier, Curtis ne bloque pas le parcours : l'IA devient temporairement indisponible, l'utilisateur garde la main et peut composer manuellement. Cela évite des coûts non maîtrisés et une mauvaise expérience.
-
-### Bundle frontend optimisé
-
-Next.js code splitting + lazy loading des composants lourds (éditeur visuel, future preview 3D). L'utilisateur ne télécharge que ce dont il a besoin pour l'écran courant.
 
 ## 7. Migrations possibles
 
@@ -145,6 +157,18 @@ Curtis dépend de plusieurs services tiers en V1. Chaque dépendance a un **chem
 | **Supabase** | PostgreSQL + Auth + Storage | PostgreSQL self-hosted + Lucia Auth ou Auth0 + S3-compatible (MinIO, Cloudflare R2) |
 | **Prisma** | ORM | TypeORM, Drizzle, Kysely (tous typés TypeScript, syntaxe différente mais le schéma de BDD reste portable) |
 | **Gemini Flash** | IA texte | OpenAI, Mistral, Claude, modèles auto-hébergés (Llama, Qwen) |
-| **Pollinations / Cloudflare Workers AI** | IA image | Replicate, Stability AI, Hugging Face Inference API, fal.ai |
 
 L'architecture multicouche du backend (services / repositories) limite la surface d'impact d'une migration : un changement de fournisseur IA se traduit par la réécriture d'un adapter dans le service `AIService`, sans toucher au reste de l'application.
+
+## 8. Anticipations d'évolution
+
+L'architecture V1 intègre quelques choix qui ne servent pas immédiatement mais préparent les séquences ultérieures, à coût marginal nul.
+
+- **Import musical multi-fournisseurs** — la couche d'import est conçue comme un service `MusicImportService` avec un adapter par fournisseur. V1 n'expose que l'adapter Spotify ; ajouter Deezer (V1.5) ou d'autres services revient à écrire un adapter sans toucher au reste.
+- **IA texte multi-fournisseurs** — même pattern d'adapter pour `AIService`. V1 utilise Gemini Flash ; basculer ou ajouter un fournisseur (OpenAI, Mistral, Claude) reste local au service.
+- **IA image (V2)** — non utilisée en V1, mais le point d'extension est prêt dans `AIService`. Les fournisseurs gratuits candidats sont identifiés (Pollinations.ai, Cloudflare Workers AI) avec dégradation gracieuse entre eux.
+- **Preview 3D (V3)** — le code splitting Next.js est déjà actif sur l'éditeur visuel, ce qui permettra de lazy-loader le module 3D (Three.js) sans alourdir le bundle initial de la V1.
+- **PWA offline (V3)** — la séparation front/back via API REST stateless rend la PWA réalisable sans refonte architecturale, en ajoutant un service worker et la stratégie de cache associée.
+- **Schéma BDD portable** — Prisma rend le schéma indépendant du SGBD. Migrer de PostgreSQL à un autre SGBD relationnel (si jamais nécessaire) reste local au schéma Prisma.
+
+Ces choix matérialisent une « V1 ouverte » : pas de feature en avance, mais pas de plafond technique non plus.
