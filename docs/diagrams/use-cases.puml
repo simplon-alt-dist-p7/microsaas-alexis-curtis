@@ -55,24 +55,26 @@ rectangle "curtis." {
   package "Compte" {
     usecase "Découvrir Curtis" as UC1
     usecase "S'inscrire /\nSe connecter" as UC2
-    usecase "Gérer son compte" as UC3
+    usecase "Régler ses préférences\n(langue, thème)" as UC3
   }
 
   package "Création" {
     usecase "Créer un projet\nde mixtape" as UC4
-    usecase "Saisir manuellement\nune tracklist" as UC5
+    usecase "Saisir manuellement\nune liste de titres" as UC5
     usecase "Importer depuis\nSpotify" as UC6
+    usecase "Ajuster la répartition\nFace A / Face B" as UC12
   }
 
   package "Édition" {
     usecase "Éditer la J-card" as UC7
-    usecase "Éditer les stickers\nFace A & B" as UC8
+    usecase "Éditer les étiquettes\nFace A et B" as UC8
     usecase "Utiliser\nl'assistance IA" as UC9
   }
 
   package "Finalisation" {
     usecase "Exporter en PDF" as UC10
-    usecase "Sauvegarder /\nreprendre un projet" as UC11
+    usecase "Consulter les recommandations\nd'impression" as UC13
+    usecase "Reprendre\nun projet" as UC11
   }
 }
 
@@ -95,15 +97,18 @@ U --> UC3
 U --> UC4
 U --> UC5
 U --> UC6
+U --> UC12
 U --> UC7
 U --> UC8
 U --> UC9
 U --> UC10
 U --> UC11
+UC10 ..> UC13 : <<include>>
 
 ' =====================================
 ' RELATIONS — Services externes
 ' =====================================
+UC2 --> MS
 UC6 --> MS
 UC9 --> AI
 
