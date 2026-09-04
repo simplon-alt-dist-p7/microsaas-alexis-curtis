@@ -10,14 +10,16 @@
 | **Style** | SCSS modulaire | Maîtrise fine du design system éditorial (Saville / Rams) ; pas de dépendance à un framework UI lourd. |
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI), lisible pour un jury CDA. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
-| **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature, supporte JSONB pour les structures de projet flexibles, intégrité référentielle, free-tier 500 Mo suffisant pour la V1. |
+| **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature, supporte JSONB pour les structures de projet flexibles, intégrité référentielle, offre gratuite de 500 Mo suffisante pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
-| **Stockage fichiers** | Supabase Storage | Upload de cover art et d'assets utilisateur ; permissions par utilisateur via Row Level Security ; intégré au reste de Supabase. |
-| **IA texte** | Gemini Flash (Google AI) | Quota free-tier généreux (1 500 req/jour), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
-| **Hébergement front** | Vercel | Déploiement natif Next.js, edge network, ISR, free-tier suffisant. |
-| **Hébergement back** | Render | Hébergement de services web avec free-tier, déploiement Git, scaling vertical à la demande. |
+| **Stockage fichiers** | Supabase Storage | Visuels déposés par l'utilisateur, posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement par utilisateur via Row Level Security (CI-01) ; intégré au reste de Supabase. |
+| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur (RG-01), avec repli sur l'en-tête `Accept-Language` au premier accès. |
+| **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
+| **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
+| **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), ISR, offre gratuite suffisante. |
+| **Hébergement back** | Render | Hébergement de services web avec une offre gratuite, reverse-proxy et terminaison TLS gérés, déploiement Git, montée en puissance verticale à la demande. |
 
-**Coût d'opération V1 : 0 €/mois** grâce au cumul de free-tiers (Vercel + Render + Supabase + Gemini Flash).
+**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash).
 
 ## 2. Découplage front / back
 
@@ -34,7 +36,7 @@ Curtis adopte une **architecture multicouche** avec séparation forte des respon
 - **Accès données** — repositories, abstraction sur Prisma
 - **Données** — schéma Prisma, migrations, PostgreSQL
 
-Choix justifié par la testabilité (chaque couche se mocke en isolation), la réutilisabilité (la couche métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation). Une architecture hexagonale plus stricte aurait été overkill pour la V1.
+Choix justifié par la testabilité (chaque couche se mocke en isolation), la réutilisabilité (la couche métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation). Une architecture hexagonale plus stricte aurait été disproportionnée pour la V1.
 
 ## 4. Couches du back
 
@@ -44,7 +46,7 @@ Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`,
 
 ### 4.2 Métier
 
-Les **services** portent la logique applicative : créer un projet, répartir une tracklist sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD.
+Les **services** portent la logique applicative : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD.
 
 ### 4.3 Accès données
 
@@ -52,26 +54,26 @@ Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose d
 
 ### 4.4 Données
 
-PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma**, versionné dans le repo (`prisma/schema.prisma`), et les migrations sont générées et appliquées via `prisma migrate`. Les entités principales : `User`, `Project`, `Tracklist`, `JCard`, `Sticker`, `Asset`.
+PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma**, versionné dans le repo (`prisma/schema.prisma`), et les migrations sont générées et appliquées via `prisma migrate`. Les entités principales : `User`, `Project` (J-card fusionnée), `Track`, `Sticker`, `Element` (blocs libres de composition), `Export`, `Asset` — modèle complet dans [`database/`](./database/README.md) (règles de gestion, dictionnaire, MCD/MLD/MPD).
 
 ## 5. Choix de sécurité (application des bonnes pratiques ANSSI)
 
 ### Validation des entrées
 
 Toutes les entrées de l'API sont validées strictement :
-- côté frontend, via Zod sur les formulaires (feedback utilisateur immédiat) ;
-- côté backend, via `class-validator` sur les DTOs NestJS (filet de sécurité authoritative, jamais contournable depuis le client).
+- côté frontend, via Zod sur les formulaires (retour immédiat à l'utilisateur) ;
+- côté backend, via `class-validator` sur les DTOs NestJS (filet de sécurité qui fait foi, jamais contournable depuis le client).
 
 Aucune donnée utilisateur ne traverse une couche sans avoir été validée et typée.
 
 ### Authentification
 
-Curtis délègue l'authentification à **Supabase Auth** : email + mot de passe en V1. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les tokens de rafraîchissement permettent une persistance de session sécurisée.
+Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail + mot de passe, et Spotify (OAuth) en V1 — le même consentement sert à l'import de playlists. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les tokens de rafraîchissement permettent une persistance de session sécurisée.
 
 ### Stockage des secrets
 
 Aucun secret n'est commité dans le repo. Les variables d'environnement vivent dans :
-- `.env.local` côté Vercel pour le front (jamais versionné, listé dans `.gitignore`) ;
+- variables d'environnement Vercel pour le front, `.env.local` en développement (jamais versionné, listé dans `.gitignore`) ;
 - variables d'environnement Render pour le back ;
 - `.env.example` est versionné pour documenter les clés attendues, sans valeur réelle.
 
@@ -89,3 +91,33 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 - **Cache** — CDN Vercel sur les assets statiques du front (images, fonts, bundles JS) avec invalidation versionnée ; cache HTTP backend sur les réponses API déterministes (cache court par défaut, ajustable par endpoint).
 - **Payloads limités** via Prisma `select` : chaque réponse expose uniquement les champs consommés par l'écran. Pas d'over-fetching, pas d'objets imbriqués profonds par défaut.
 - **Pas de polling inutile** : les rafraîchissements sont initiés par l'utilisateur. Pour les opérations longues, une approche événementielle (SSE) est privilégiée plutôt qu'un polling périodique.
+- **Sauvegarde automatique différée** — l'éditeur enregistre le projet après une courte inactivité, en regroupant les modifications : une requête par salve de changements, pas une par frappe, et aucun bouton « Enregistrer ».
+- **Éditeur de composition côté client** — les blocs libres (texte, image) posés sur les panneaux sont manipulés dans le navigateur et persistés en coordonnées **millimétriques**, jamais en pixels : le rendu PDF serveur reprend ces cotes telles quelles, ce qui garantit qu'un objet placé à 12,5 mm du bord y sera imprimé. La rotation est stockée en degrés. Aucune image n'est rasterisée à l'édition — l'asset d'origine normalisé sert au rendu final.
+- **Visuels déposés normalisés** — chaque image importée est redimensionnée et convertie en WebP côté serveur avant stockage. La définition est bornée à ce qu'exige réellement une impression à 300 dpi, fond perdu de 3 mm compris. La borne dépend du nombre de volets de la J-card : **1 299 × 1 270 px** en 3 volets (110 × 107,5 mm), **2 788 × 1 270 px** en 5 volets (236 × 107,5 mm), qui est la configuration maximale admise sur A4. L'original n'est pas conservé, ce qui limite d'autant le stockage et le volume servi.
+- **Thème sombre : écarté de ce chapitre.** Le gain de consommation est réel sur écran OLED, nul sur écran LCD : il n'est pas comptabilisé comme levier de sobriété. Le thème sombre relève de l'accessibilité (§ 7).
+
+## 7. Choix d'accessibilité
+
+Cible : **WCAG 2.1 niveau AA** (dont le RGAA est la déclinaison française). Les valeurs de contraste et les décisions de charte sont dans [`DESIGN.md`](./DESIGN.md) § 3 ; ce chapitre porte les moyens techniques de les tenir en production.
+
+### Structure et sémantique
+
+Balises natives d'abord (`button`, `nav`, `main`, `label`, `fieldset`), ARIA seulement en complément d'un élément natif insuffisant — jamais en remplacement. Chaque champ de formulaire porte un `label` associé, chaque image un texte alternatif, et les aperçus de J-card une description textuelle de leur contenu (titre, face, nombre de titres) : un aperçu graphique n'est pas lisible par un lecteur d'écran.
+
+### Navigation au clavier
+
+L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre de tabulation conforme à l'ordre de lecture, focus visible sur tout élément interactif (état `Focus` du composant `Button`, anneau de 3 px lié à un token), piège de focus dans les superpositions (suggestion IA, préférences) avec retour au déclencheur à la fermeture, et lien d'évitement vers le contenu principal.
+
+### Préférences du système
+
+`prefers-color-scheme` détermine le thème par défaut ; `prefers-reduced-motion` supprime les transitions non essentielles. L'attribut `lang` du document suit la langue choisie (`fr` / `en`, RG-01) : sans lui, un lecteur d'écran prononce le français avec une voix anglaise.
+
+### Cibles et lisibilité
+
+Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px du critère 2.5.8 de WCAG 2.2, pour tenir compte de la cible 45-65 ans. Aucune information portée par la seule couleur : tout état chromatique est doublé d'un marqueur de forme, de position ou de texte. Le zoom à 200 % ne provoque ni perte de contenu ni défilement horizontal.
+
+### Vérification
+
+- **En intégration continue** : `axe-core` via Playwright sur les écrans clés du parcours, échec du pipeline sur toute violation de niveau A ou AA ; audit Lighthouse (volet accessibilité) sur la landing et l'éditeur.
+- **Manuellement** : parcours complet au clavier seul, puis avec un lecteur d'écran (NVDA sur Windows, VoiceOver sur macOS), sur le chemin critique « liste des titres → export ».
+- Les tests automatisés ne détectent qu'une partie des défauts d'accessibilité : ils évitent les régressions, ils ne remplacent pas la vérification manuelle.
