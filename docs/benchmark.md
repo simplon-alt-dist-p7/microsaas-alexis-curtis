@@ -46,14 +46,13 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 | Critère | TaperCraft | ed7n | unixispower | JCardMaker | **Curtis** |
 |---|:-:|:-:|:-:|:-:|:-:|
-| Gratuit | freemium | ✓ | ✓ | ✓ | freemium |
+| Gratuit | freemium | ✓ | ✓ | ✓ | ✓ |
 | Open source | ✗ | ✓ | ✓ | ✗ | ✗ (SaaS) |
 | Focus 100 % cassette audio | ✗ (8 formats) | ✓ | ✓ | ✓ | ✓ |
 | Formats C46 / C60 / C90 | partiel | partiel | ✗ | ✗ | ✓ |
 | Import playlist Spotify | ✓ | ✗ | ✗ | ✗ | ✓ |
-| Autres imports (Deezer, Bandcamp, YouTube, .M3U…) | ✓ | ✗ | ✗ | ✗ | ✓ (séquence ultérieure) |
+| Autres imports (Deezer, Bandcamp, YouTube, .M3U…) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **Assistance IA générative** | ✗ | ✗ | ✗ | ✗ | **✓** |
-| **Preview 3D avant export** | ✗ | ✗ | ✗ | ✗ | **✓ (séquence ultérieure)** |
 | Parcours guidé en étapes | ✗ | ✗ | ✗ | ✗ | ✓ |
 | Export PDF pleine qualité | partiel (HD payant) | impression browser | impression browser | impression browser | ✓ |
 | Mobile-first responsive | ✗ | partiel | ✗ | ✗ | ✓ |
@@ -62,31 +61,19 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 ## 4. Positionnement de Curtis
 
-TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il s'en distingue par trois éléments :
+TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il s'en distingue par deux éléments :
 
-1. **Un outil tout-en-un dédié cassette, droit au but** *(V1)* — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Une assistance IA discrète (palette et titre, optionnelle) accompagne le parcours sans jamais l'imposer ; elle s'enrichit en séquences ultérieures sans devenir le cœur de l'outil.
-2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie (J-card pliée, étiquettes collées) avant impression. Non livré en V1.
-3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.
+1. **Un outil tout-en-un dédié cassette, droit au but** — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Une assistance IA discrète (palette et titre, optionnelle) accompagne le parcours sans jamais l'imposer.
+2. **Une direction artistique éditoriale assumée** — inspirée de Peter Saville et Dieter Rams, pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.
 
 À ces éléments s'ajoutent deux choix structurants qui démarquent Curtis du paysage actuel : un focus radical sur la cassette audio (pas de dilution multi-formats) et une interface mobile-first responsive.
 
-En une formule : **TaperCraft est une boîte à outils ; Curtis est un assistant tout-en-un.**
-
 ## 5. Ce que Curtis emprunte aux concurrents
 
-L'analyse comparative permet aussi d'identifier ce qui fonctionne déjà ailleurs et qu'il est logique d'intégrer à Curtis. Plutôt que de réinventer, Curtis adopte :
-
-- l'import de playlist Spotify par URL — **intégré dès la V1** ;
-- l'import depuis d'autres services musicaux (Deezer, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube) — prévu pour la séquence Imports musicaux ;
-- le support des fichiers `.M3U / .M3U8` — prévu en séquence ultérieure ;
-- l'intégration de Bandcamp pour la recherche et l'import — prévue en séquence ultérieure ;
-- la recherche de notes de pochette via Discogs — prévue pour les comptes pro ;
-- le mode PWA offline — prévu en séquence ultérieure ;
-- les autocollants prédéfinis (Parental Advisory, Limited Edition…) — prévus en séquence ultérieure ;
-- la persistance des projets — intégrée dès la V1 par le compte utilisateur et la sauvegarde automatique.
+L'analyse comparative identifie aussi ce qui fonctionne déjà ailleurs. Curtis V1 en reprend deux pratiques : l'import de playlist Spotify par URL, et la persistance des projets, assurée par le compte utilisateur et la sauvegarde automatique. Les autres pratiques observées (imports depuis d'autres services musicaux et fichiers `.M3U`, recherche Bandcamp ou Discogs, mode hors ligne, autocollants prédéfinis) ne sont pas retenues dans le périmètre V1.
 
 ## 6. Conclusion
 
 Le marché de la J-card cassette existe — TaperCraft en est la preuve fonctionnelle — mais aucun outil ne propose simultanément un parcours guidé accessible, une assistance créative et des fonctionnalités essentielles sans blocage payant.
 
-Curtis se positionne comme une solution plus tout-en-un, moderne et agréable à utiliser. Droit au but, avec des fonctionnalités essentielles accessibles sans modèle économique qui bloque l'utilisateur. Un assistant de création, pas un éditeur exhaustif.
+Curtis en retient trois choix pour la V1 : un parcours guidé, un export PDF complet sans contrepartie, et une seule fonctionnalité bien exécutée plutôt qu'un éditeur exhaustif.
