@@ -36,14 +36,14 @@ Ces règles fixent les cotes de l'objet et les contraintes d'impression que les 
 
 ### 2.2 Éléments de composition
 
-- **Tout est élément.** Le modèle choisi (Sombre, Blanc ou Vermillon) pose un jeu d'éléments de départ — titre, liste des titres, mentions, durée, formes, image de couverture — et l'utilisateur les déplace, les redimensionne, les fait **pivoter**, règle leur ordre d'empilement ou les supprime, exactement comme ceux qu'il ajoute lui-même : textes, images, formes.
-- Le titre, la liste des titres, les mentions et la durée sont **liés** au projet : leur contenu suit la liste des titres et les réglages, sans ressaisie.
-- **Images** : JPG ou PNG, 5 Mo maximum, 300 dpi conseillé ; un visuel déjà déposé se reprend sans nouveau dépôt. Le fond est une couleur de la palette ; une image de fond est un élément image au bas de la pile, que l'on peut étendre au fond perdu et assombrir pour garder le titre lisible.
-- La typographie est celle du modèle ; le choix de police arrive dans une séquence ultérieure.
+- **Tout est élément.** Le modèle choisi (Sombre, Blanc ou Vermillon) pose un jeu d'éléments de départ — titre, liste des titres de chaque face, mentions, durée, image en façade — et l'utilisateur les déplace, les redimensionne, les fait **pivoter**, règle leur ordre d'empilement ou les supprime, exactement comme ceux qu'il ajoute lui-même, en nombre libre. Trois natures : les **blocs liés**, les **textes**, les **images**.
+- Les **blocs liés** affichent une donnée du projet, titre, mentions, liste des titres ou durée d'une face : leur contenu suit la liste des titres et les réglages, sans ressaisie. Un même bloc peut être posé plusieurs fois.
+- Les **images** viennent des **visuels personnels** de l'utilisateur (JPG ou PNG, 5 Mo maximum, 300 dpi conseillé, réutilisables d'un projet à l'autre) ou de la **bibliothèque commune** fournie avec Curtis (badges, motifs, formes). Une image peut être assombrie pour garder lisible ce qui est posé dessus ; une image de fond est une image posée au rang le plus bas, à la taille de la pièce.
+- La typographie est celle du modèle. Le fond est la couleur primaire de la palette.
 - **Recto et verso** de la J-card se composent et se prévisualisent séparément.
-- **Étiquettes : mêmes éléments que la J-card.** Elles reçoivent les mêmes éléments liés (titre, liste des titres avec ou sans numéros et durées, mentions, durée de la face) et les mêmes éléments libres. Une étiquette peut n'être qu'un visuel, ou porter un logo, une mention manuscrite scannée, rien d'autre qu'un titre.
-- **Une organisation proposée, jamais imposée** — au premier affichage, Curtis place ce qu'une étiquette de cassette porte habituellement : le **titre** et la **face** en haut, la **liste des titres** au centre, les **mentions techniques** et la **durée** en pied. Les deux moyeux occupant une bande de l'étiquette, aucun contenu n'y est placé quand les trous sont activés.
-- **Reprendre le modèle de la J-card** — tant que l'option est cochée, la couleur de fond et le style des éléments de l'étiquette suivent ceux de la J-card ; décochée, l'étiquette devient indépendante.
+- **Liste des titres** : numérotée ou non, avec ou sans durées, le choix vaut pour tous les blocs liste du projet.
+- **Étiquettes : mêmes éléments que la J-card.** Au premier affichage, le modèle y pose le titre et la face en haut, la liste des titres de la face au centre, les mentions et la durée en pied ; les deux moyeux occupant une bande de l'étiquette, rien n'y est posé quand les trous sont activés. L'utilisateur reste libre de tout déplacer.
+- **Reprendre le modèle de la J-card** — tant que l'option est cochée, la couleur de fond de l'étiquette suit celle de la J-card ; décochée, l'étiquette devient indépendante.
 
 ### 2.3 Export et repères
 
@@ -65,7 +65,7 @@ Curtis annonce pour chaque option le nombre de feuilles, le nombre de passages e
 
 - À l'écran d'export, Curtis propose un support et un grammage pour chaque pièce. Le grammage de la J-card est contraint par le nombre de volets : 200 à 250 g/m² jusqu'à 4 volets, 200 g/m² au maximum à 5, parce que le boîtier n'offre que 14 mm intérieurs dont la cassette occupe 12,7 et que chaque pli ajoute de l'épaisseur.
 - Trois supports pour la J-card : papier ordinaire (80 à 120 g/m², le plus simple, moins rigide), cartonné, papier photo ; trois pour les étiquettes : papier ordinaire à coller, vinyle adhésif, papier photo autocollant.
-- **La finition mate ou brillante est un choix de l'utilisateur : Curtis ne la recommande pas.** Curtis ne cite jamais de marque ni de référence produit. La prévisualisation du rendu selon le papier arrivera dans une séquence ultérieure.
+- **La finition mate ou brillante est un choix de l'utilisateur : Curtis ne la recommande pas.** Curtis ne cite jamais de marque ni de référence produit.
 
 ## 3. Scénarios Gherkin
 
@@ -164,11 +164,11 @@ Feature: Création d'une J-card de cassette prête à imprimer
 
   Scenario: Ajout libre d'un élément sur un panneau
     Given je compose un panneau de ma J-card
-    When j'ajoute un bloc de texte, une image ou une forme
+    When j'ajoute un texte ou une image
     Then je peux le déplacer, le redimensionner, le faire pivoter et régler son ordre d'empilement
     And Curtis m'avertit si l'élément déborde de son panneau ou franchit une ligne de pli
 
-  Scenario: Déplacement d'un élément posé par le modèle
+  Scenario: Déplacement d'un bloc lié posé par le modèle
     Given le modèle a posé le titre et la liste des titres sur ma J-card
     When je déplace le titre et je fais pivoter la liste
     Then leur position et leur rotation sont conservées
@@ -182,9 +182,9 @@ Feature: Création d'une J-card de cassette prête à imprimer
 
   Scenario: Organisation de l'étiquette avec les trous activés
     Given je compose l'étiquette d'une face avec les trous des moyeux activés
-    When Curtis met en place le contenu par défaut
-    Then le titre et la face sont en haut, les mentions techniques et la durée en pied
-    And aucun contenu n'occupe la bande centrale des moyeux
+    When le modèle pose les éléments de départ
+    Then le titre et la face sont en haut, les mentions et la durée en pied
+    And aucun élément n'occupe la bande centrale des moyeux
     And je reste libre de déplacer les éléments hors de cette organisation
 
   Scenario: Mise en page économe sur une feuille commune
@@ -208,10 +208,9 @@ Feature: Création d'une J-card de cassette prête à imprimer
 
   Scenario: Composition libre d'une étiquette
     Given je compose l'étiquette d'une face
-    When je remplace la liste des titres par une image de fond et un bloc de texte
-    Then l'étiquette n'affiche plus que ce que j'y ai mis
+    When je remplace la liste des titres par une image de fond et un texte
+    Then l'étiquette n'affiche plus que ce que j'y ai posé
     And je dispose des mêmes outils que sur la J-card : ajout, déplacement, redimensionnement, rotation, ordre d'empilement
-    And l'organisation proposée au départ n'est qu'un point de départ
 
   Scenario: Forme de l'étiquette
     Given je compose l'étiquette d'une face
@@ -227,25 +226,31 @@ Feature: Création d'une J-card de cassette prête à imprimer
     And la finition mate ou brillante m'est proposée sans recommandation
     And aucune marque ni référence produit ne m'est présentée
 
-  Scenario: Import d'une image de fond pour la J-card
+  Scenario: Import d'une image personnelle
     Given je compose la J-card de mon projet
     When je dépose une image au format JPG ou PNG de moins de 5 Mo
-    Then l'image devient le fond de la J-card
+    Then l'image rejoint mes visuels et se pose sur la J-card comme un élément que je déplace et redimensionne
     And Curtis m'avertit si sa définition est insuffisante pour une impression à 300 dpi
-    And je peux l'assombrir pour que le titre reste lisible
+    And je peux l'assombrir pour que le titre reste lisible par-dessus
 
   Scenario: Refus d'une image trop lourde ou de format non pris en charge
     Given je compose la J-card de mon projet
     When je dépose un fichier de plus de 5 Mo ou dans un format non pris en charge
     Then l'image n'est pas appliquée
     And Curtis m'indique la limite et les formats acceptés
-    And le fond précédent est conservé inchangé
+    And la composition reste inchangée
 
   Scenario: Réutilisation d'un visuel déjà déposé
     Given j'ai déjà déposé un visuel sur un précédent projet
     When je compose la J-card d'un nouveau projet
-    Then je peux réutiliser ce visuel sans le déposer à nouveau
-    And le visuel reste accessible à moi seul
+    Then je peux poser ce visuel sans le déposer à nouveau
+    And il reste accessible à moi seul
+
+  Scenario: Badge de la bibliothèque commune
+    Given je compose une étiquette
+    When je choisis un badge dans la bibliothèque commune
+    Then il se pose comme une image que je déplace et redimensionne
+    And il est disponible pour tous les utilisateurs sans dépôt
 
   Scenario: Choix de la langue d'interface
     Given je suis un utilisateur connecté
