@@ -12,7 +12,7 @@
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature, supporte JSONB pour les structures de projet flexibles, intégrité référentielle, offre gratuite de 500 Mo suffisante pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
-| **Stockage fichiers** | Supabase Storage | Visuels déposés par l'utilisateur, posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement par utilisateur via Row Level Security (CI-01) ; intégré au reste de Supabase. |
+| **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur et bibliothèque commune de badges et motifs, posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement des visuels personnels par utilisateur via Row Level Security ; intégré au reste de Supabase. |
 | **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur (RG-01), avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
@@ -54,7 +54,7 @@ Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose d
 
 ### 4.4 Données
 
-PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma**, versionné dans le repo (`prisma/schema.prisma`), et les migrations sont générées et appliquées via `prisma migrate`. Les entités principales : `User`, `Project` (J-card fusionnée), `Track`, `Sticker`, `Element` (blocs libres de composition), `Export`, `Asset` — modèle complet dans [`database/`](./database/README.md) (règles de gestion, dictionnaire, MCD/MLD/MPD).
+PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma**, versionné dans le repo (`prisma/schema.prisma`), et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement), `Export`, `Asset` (visuels personnels et bibliothèque commune) — modèle conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; le script de création de la base rejoindra `db/` en Phase 2.
 
 ## 5. Choix de sécurité (application des bonnes pratiques ANSSI)
 
@@ -92,7 +92,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 - **Payloads limités** via Prisma `select` : chaque réponse expose uniquement les champs consommés par l'écran. Pas d'over-fetching, pas d'objets imbriqués profonds par défaut.
 - **Pas de polling inutile** : les rafraîchissements sont initiés par l'utilisateur. Pour les opérations longues, une approche événementielle (SSE) est privilégiée plutôt qu'un polling périodique.
 - **Sauvegarde automatique différée** — l'éditeur enregistre le projet après une courte inactivité, en regroupant les modifications : une requête par salve de changements, pas une par frappe, et aucun bouton « Enregistrer ».
-- **Éditeur de composition côté client** — les blocs libres (texte, image) posés sur les panneaux sont manipulés dans le navigateur et persistés en coordonnées **millimétriques**, jamais en pixels : le rendu PDF serveur reprend ces cotes telles quelles, ce qui garantit qu'un objet placé à 12,5 mm du bord y sera imprimé. La rotation est stockée en degrés. Aucune image n'est rasterisée à l'édition — l'asset d'origine normalisé sert au rendu final.
+- **Éditeur de composition côté client** — les éléments posés sur les pièces sont manipulés dans le navigateur et persistés en coordonnées **millimétriques**, jamais en pixels : le rendu PDF serveur reprend ces cotes telles quelles, ce qui garantit qu'un élément placé à 12,5 mm du bord y sera imprimé. La rotation est stockée en degrés. Aucune image n'est rasterisée à l'édition : le visuel normalisé sert au rendu final.
 - **Visuels déposés normalisés** — chaque image importée est redimensionnée et convertie en WebP côté serveur avant stockage. La définition est bornée à ce qu'exige réellement une impression à 300 dpi, fond perdu de 3 mm compris. La borne dépend du nombre de volets de la J-card : **1 299 × 1 270 px** en 3 volets (110 × 107,5 mm), **2 788 × 1 270 px** en 5 volets (236 × 107,5 mm), qui est la configuration maximale admise sur A4. L'original n'est pas conservé, ce qui limite d'autant le stockage et le volume servi.
 - **Thème sombre : écarté de ce chapitre.** Le gain de consommation est réel sur écran OLED, nul sur écran LCD : il n'est pas comptabilisé comme levier de sobriété. Le thème sombre relève de l'accessibilité (§ 7).
 
@@ -121,3 +121,19 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 - **En intégration continue** : `axe-core` via Playwright sur les écrans clés du parcours, échec du pipeline sur toute violation de niveau A ou AA ; audit Lighthouse (volet accessibilité) sur la landing et l'éditeur.
 - **Manuellement** : parcours complet au clavier seul, puis avec un lecteur d'écran (NVDA sur Windows, VoiceOver sur macOS), sur le chemin critique « liste des titres → export ».
 - Les tests automatisés ne détectent qu'une partie des défauts d'accessibilité : ils évitent les régressions, ils ne remplacent pas la vérification manuelle.
+
+## 8. Données personnelles et accès à la base
+
+**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface, l'identifiant Spotify quand la connexion passe par Spotify (géré par Supabase Auth, jamais stocké en clair dans les tables applicatives), et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
+
+**Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets ; l'import Spotify repose sur le consentement explicite donné lors de l'autorisation OAuth, révocable depuis le compte Spotify.
+
+**Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés (bonne pratique d'éco-conception n° 10). La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
+
+**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées en Phase 2, à partir des guides de la CNIL.
+
+**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Spotify (import), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte.
+
+**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, limité au DML sur les cinq tables, sans droit de création ni de suppression d'objets ; le rôle Supabase utilisé par le client, confiné par les politiques Row Level Security aux lignes du compte connecté. Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
+
+**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. La connexion par Spotify ne crée aucun mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).
