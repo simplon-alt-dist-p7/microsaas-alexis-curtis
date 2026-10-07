@@ -2,7 +2,7 @@
 
 > Charte, design tokens et maquette de Curtis V1.
 
-**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 28 écrans (17 mobile 390 × 980, 11 desktop 1440 × 1024), 15 composants, 115 variables, prototype cliquable (97 liaisons). Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
+**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 28 écrans (17 mobile 390 × 980, 11 desktop 1440 × 1024), 15 composants, 115 variables, prototype cliquable. L'enchaînement des écrans est formalisé dans [`diagrams/screen-flow.png`](./diagrams/screen-flow.png). Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
 
 ## 1. Direction artistique
 
@@ -11,9 +11,9 @@ Deux références, deux rôles distincts :
 - **Peter Saville / Factory Records** pour les gabarits de J-card et d'étiquettes — composition typographique affirmée, aplats francs, mention technique assumée comme motif graphique (`C60 · TYPE I · DOLBY B`).
 - **Dieter Rams / Vitsœ** pour l'interface — l'outil s'efface derrière l'objet en cours de fabrication. Aucune décoration qui ne porte pas d'information.
 
-Cinq principes en découlent, opposables lors d'une revue :
+Sept principes en découlent, opposables lors d'une revue :
 
-1. **Angles droits stricts.** Aucun rayon d'arrondi dans toute la maquette (`radius/none = 0`). Le token `radius/full` existe pour un usage futur, il n'est employé nulle part.
+1. **Angles droits stricts.** Aucun rayon d'arrondi dans toute la maquette (`radius/none = 0`).
 2. **La monospace porte la donnée**, pas le décor : formats, durées, cotes, références, libellés techniques. Le texte de lecture reste en Inter.
 3. **La moutarde est réservée à l'action** (bouton principal) et à l'accent d'objet imprimé. Elle ne porte jamais seule une information d'état — son contraste sur fond clair est trop faible pour cela.
 4. **L'aperçu d'un objet imprimé ne suit pas le thème de l'interface.** J-card, étiquettes, planche A4 et vignettes de modèle conservent leurs couleurs réelles en thème sombre : ce sont des documents, pas des surfaces applicatives.
@@ -67,7 +67,7 @@ Aucun écran n'utilise une primitive directement : tout passe par un token séma
 
 - **Échelle d'espacement, base 4 px** : `xs 4` · `sm 8` · `md 12` · `lg 16` · `xl 24` · `2xl 32` · `3xl 48` · `4xl 64`. Aucune valeur hors échelle dans la maquette.
 - **Traits** : `hairline 1` · `thick 2`. Aucune autre épaisseur.
-- **Familles** : Inter (titres et texte), JetBrains Mono (données). *Inter Tight, prévu à l'origine, n'existe pas au catalogue Figma : les styles `Display/*` utilisent Inter Extra Bold avec une approche négative — substitution assumée, à confirmer à l'intégration.*
+- **Familles** : Inter (titres et texte), JetBrains Mono (données). Les styles `Display/*` utilisent Inter Extra Bold avec une approche négative : Inter Tight n'existe pas au catalogue Figma, et ce réglage produit le même dessin resserré.
 
 ### 2.4 Styles de texte
 
@@ -91,7 +91,7 @@ Les 13 styles sont liés aux variables `size/*`, `family/*` et `weight/*` : l'é
 
 ## 3. Accessibilité
 
-L'accessibilité est le motif premier du thème sombre, et elle est vérifiée par calcul, pas à l'œil. Toutes les valeurs ci-dessous ont été mesurées sur les 27 écrans.
+L'accessibilité est le motif premier du thème sombre, et elle est vérifiée par calcul, pas à l'œil. Toutes les valeurs ci-dessous ont été mesurées sur les 28 écrans.
 
 Ce chapitre porte les **valeurs** ; les moyens techniques de les tenir en production (sémantique, clavier, tests automatisés) sont dans [`ARCHITECTURE.md`](./ARCHITECTURE.md) § 7. Cible commune : **WCAG 2.1 niveau AA**.
 
@@ -106,7 +106,7 @@ Ce chapitre porte les **valeurs** ; les moyens techniques de les tenir en produc
 | `text/on-accent` sur la moutarde | 14,18:1 | 14,18:1 | 4,5 |
 | `border/subtle` sur les surfaces | 3,04 → 3,53:1 | 3,01 → 3,77:1 | 3,0 (1.4.11) |
 
-**État vérifié : 0 échec de contraste sur les 27 écrans**, texte et éléments non textuels compris.
+**État vérifié : 0 échec de contraste sur les 28 écrans**, texte et éléments non textuels compris.
 
 Deux corrections de fond ont été nécessaires, et elles valent d'être connues :
 
@@ -129,7 +129,7 @@ Tout élément interactif mesure au moins 44 × 44 px sur mobile. La case à coc
 
 ### 3.5 Thème
 
-Trois valeurs : clair, sombre, ou réglage du système — cette dernière étant la valeur par défaut. La préférence est conservée sur le terminal (voir `database/regles-de-gestion.md`, « Hors modèle de données »). Le thème sombre passe AA ou AAA sur toutes les paires mesurées.
+Trois valeurs : clair, sombre, ou réglage du système — cette dernière étant la valeur par défaut. La préférence est conservée sur le terminal, pas sur le compte : elle n'a pas de sens hors du poste consulté. Le thème sombre passe AA ou AAA sur toutes les paires mesurées.
 
 Sur écran OLED, il réduit la consommation d'affichage ; ce gain étant nul sur un écran LCD, **il n'est pas revendiqué comme levier d'éco-conception** — l'argument retenu est l'accessibilité et le confort en usage prolongé.
 
@@ -153,11 +153,13 @@ L'interface existe en français et en anglais (`interface_language`, RG-01). Le 
 
 ## 5. Écrans
 
+**Deux formats, le mobile en premier.** La liste des titres naît le plus souvent sur le téléphone, là où se trouve la playlist : c'est là que le projet démarre. Le compte et la sauvegarde automatique permettent de le reprendre sur un ordinateur pour la composition fine, puis de l'imprimer depuis l'un ou l'autre, une imprimante domestique se pilotant depuis le téléphone en Wi-Fi. Concevoir d'abord pour 390 px impose aussi la contrainte la plus forte à chaque écran : ce qui tient sur mobile tient sur desktop, l'inverse n'est pas vrai.
+
 **Mobile (390 × 980)** — `M01` Accueil · `M02` Connexion · `M03` Mes projets (`M03a` vide) · `M04` Nouveau projet · `M05` à `M09` Étapes 1 à 5 (`M05a` saisie manuelle, `M05b` échec d'import Spotify, `M06a` fond et image, `M06b` suggestion IA, `M06c` élément sélectionné) · `M10` Terminé · `M11` Préférences. La maquette montre le contenu, pas le viewport : l'accueil fait 1 058 px de haut, l'étape 2 1 451 px et l'export 1 794 px, parce qu'ils portent le plus de contenu.
 
 **Desktop (1440 × 1024)** — `D01` Accueil · `D02` Mes projets · `D03` à `D07` Étapes 1 à 5 · `D08` Terminé · `D04a` Fond et image, plus deux écrans témoins : `D04b` en thème sombre et `D04c` en anglais. Les quatre écrans de l'étape 2 font 1 320 px de haut.
 
-Gabarit desktop : barre de 72 px (projet · fil d'étapes · préférences · action principale) puis corps à trois colonnes (composition 300 px / objet / réglages 320 px). La colonne de gauche porte la liste des éléments et les propriétés de l'élément sélectionné ; la colonne de droite, les réglages de l'objet. Sur mobile, le parcours reste linéaire, avec une barre de projet permettant de sortir du tunnel à toute étape ; les propriétés d'un élément s'ouvrent dans une feuille basse.
+Gabarit desktop : barre de 72 px (projet · fil d'étapes · préférences · action principale) puis corps à trois colonnes (contenu 300 px / objet / réglages 320 px). La colonne de gauche porte la liste des éléments et les propriétés de l'élément sélectionné ; la colonne de droite, les réglages de l'objet. Sur mobile, le parcours reste linéaire, avec une barre de projet permettant de sortir du tunnel à toute étape ; les propriétés d'un élément s'ouvrent dans une feuille basse.
 
 **Sauvegarde automatique.** Aucun bouton « Enregistrer », sur aucun format : le projet est sauvegardé à chaque modification, et l'utilisateur le retrouve dans l'état exact où il l'a laissé.
 
@@ -165,16 +167,8 @@ Gabarit desktop : barre de 72 px (projet · fil d'étapes · préférences · ac
 
 - Accueil : le slogan, les deux actions, le visuel, puis « Comment ça marche » avec les cinq étapes décrites.
 - Mes projets : les filtres Toutes / Brouillons / Prêtes et les cartes de projet.
-- Étape 2 : la J-card dépliée en aperçu, la bascule recto / verso, les outils « + Texte », « + Image », « + Forme », les onglets Modèle / Fond, l'insert, le rabat, les volets, les trois modèles en vignettes (**Sombre**, **Blanc**, **Vermillon**, noms non traduits) et le bouton « Suggérer un titre ». La liste des éléments nomme chacun par son type (Titre, Forme, Image, Mentions, Liste des titres, Durée, Texte). La suggestion de titre propose trois titres, un champ d'affinage et les actions Ignorer / Utiliser ce titre ; elle s'affiche dans le panneau sur desktop, dans une feuille sur mobile. L'onglet Fond porte la couleur, le bouton « Suggérer une palette » et l'image de fond avec ses deux options. La typographie est celle du modèle : pas d'onglet Typo en V1.
-- Étapes 3 et 4 : la même étiquette en aperçu, les mêmes outils plus « Fond », et les options à plat (reprendre le modèle, numéroter, afficher les durées, coins arrondis, trous). Le texte de l'étiquette est un élément titre, pas un champ.
+- Étape 2 : la J-card dépliée en aperçu, la bascule recto / verso, les outils « + Texte » et « + Image » (mes visuels ou la bibliothèque commune de badges et motifs), les champs titre imprimé et mentions, les onglets Modèle / Fond, l'insert, le rabat, les volets, les trois modèles en vignettes (**Sombre**, **Blanc**, **Vermillon**, noms non traduits), les options de la liste (numéros, durées) et le bouton « Suggérer un titre ». La liste des éléments nomme chaque bloc lié par sa donnée (Titre, Liste des titres face A, Mentions, Durée) et chaque élément libre par sa nature (Texte, Image). La suggestion de titre propose trois titres, un champ d'affinage et les actions Ignorer / Utiliser ce titre ; elle s'affiche dans le panneau sur desktop, dans une feuille sur mobile. L'onglet Fond porte la couleur et le bouton « Suggérer une palette » ; une image de fond est un élément image posé au rang le plus bas, avec son option d'assombrissement. La typographie est celle du modèle : pas d'onglet Typo en V1.
+- Étapes 3 et 4 : la même étiquette en aperçu, les mêmes outils que la J-card, et les options à plat (reprendre le modèle, coins arrondis, trous). Le titre de l'étiquette est un bloc lié, pas un champ.
 - Étape 5 : les pièces à exporter, le support en trois choix par pièce (ordinaire, cartonné ou photo pour la J-card ; ordinaire, vinyle ou photo pour les étiquettes) et sa finition, les trois repères imprimés (découpe, pliage, contrôle 100 mm), la mise en page (serrer ou répartir), la manière d'obtenir le verso (retourner ou deux couches) et le résumé « Ce que tu vas obtenir ».
 - Mes projets : cartes datées, badge Prêt / Brouillon ; une carte prête ouvre l'écran Terminé, un brouillon l'étape 1. « Voir un exemple » ouvre l'étape J-card du projet témoin.
 - Terminé : les pages du PDF en aperçu (le même dessin qu'à l'étape 5), le nom du fichier avec ses caractéristiques et les trois consignes avant d'imprimer, réduites à leur intitulé.
-
-## 6. Reste à faire
-
-- Renommer le fichier Figma, encore intitulé « Maquette mobile-first V1 » alors qu'il porte les deux formats.
-- Fusionner la collection `Color Dark` dans un second mode de `Color` dès le passage au plan Figma Education (le plan Starter est limité à un mode de variable, d'où la collection séparée).
-- États restants à dessiner : échec de génération du PDF, états de chargement (import Spotify en cours, génération du PDF en cours — le composant `Button` n'a pas encore d'état `Loading`), et états vides / erreurs côté desktop.
-- Écran de compte (nom, adresse e-mail, mot de passe) : non dessiné, l'entrée « Paramètres » a été retirée de la navigation desktop en attendant.
-- Le résultat de « Suggérer une palette » n'est pas dessiné : le bouton existe dans l'onglet Fond, la feuille ou le bloc de propositions reste à faire sur le modèle de la suggestion de titre.
