@@ -21,7 +21,7 @@ Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 - [`docs/SPECS.md`](./docs/SPECS.md) — user stories, règles de mise en page, scénarios Gherkin
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — direction artistique, design tokens, accessibilité, écrans
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — stack, couches, sécurité, sobriété, accessibilité technique
-- [`docs/database/`](./docs/database/README.md) — règles de gestion, dictionnaire, MCD, MLD, MPD
+- [`docs/diagrams/`](./docs/diagrams/) — diagrammes UML (cas d'utilisation, déploiement, séquence) et MERISE (MCD, MLD, MPD)
 - [`docs/benchmark.md`](./docs/benchmark.md) et [`docs/recherche-jtbd.md`](./docs/recherche-jtbd.md) — concurrence et sources du besoin
 
 ## Licence
