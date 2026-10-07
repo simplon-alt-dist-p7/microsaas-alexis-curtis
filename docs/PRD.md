@@ -45,11 +45,10 @@ Curtis reste utilisable par d'autres profils — labels cassette indépendants, 
 
 Curtis transforme une liste de titres en J-card et étiquettes de cassette prêtes à imprimer en quelques minutes, sans formation graphique, par un éditeur visuel guidé qui s'appuie sur la musique elle-même.
 
-Trois éléments distinguent Curtis de l'offre existante.
+Deux éléments distinguent Curtis de l'offre existante.
 
-1. **Un outil tout-en-un dédié cassette, droit au but** *(V1)* — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Curtis livre du premier coup ce que les outils existants demandent d'assembler ou de bricoler. Une assistance IA discrète et optionnelle (palette, titre) accompagne le parcours sans jamais s'imposer.
-2. **Une preview 3D interactive avant export** *(séquence ultérieure)* — visualisation de la cassette finie, J-card pliée et étiquettes collées.
-3. **Une direction artistique éditoriale assumée** *(V1)* — inspirée de Peter Saville et Dieter Rams, elle complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
+1. **Un outil tout-en-un dédié cassette, droit au but** — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Curtis livre du premier coup ce que les outils existants demandent d'assembler ou de bricoler. Une assistance IA discrète et optionnelle (palette, titre) accompagne le parcours sans jamais s'imposer.
+2. **Une direction artistique éditoriale assumée** — inspirée de Peter Saville et Dieter Rams, elle complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
 
 ## 4. Fonctionnalité principale (V1)
 
@@ -59,9 +58,9 @@ Trois éléments distinguent Curtis de l'offre existante.
 
 Le parcours suit cinq étapes linéaires.
 
-1. **Liste des titres** — saisie manuelle (titre, artiste, durée) ou import depuis une playlist Spotify via URL (OAuth utilisateur). Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face. *Les imports depuis d'autres services musicaux (Deezer, Bandcamp, SoundCloud, Mixcloud, Apple Music, Qobuz, YouTube, fichiers .M3U…) sont prévus en séquences ultérieures.*
-2. **J-card** — édition visuelle de la jaquette pliée : 3 à 5 volets, rabat arrière standard ou court, variante U-card pour les boîtiers sans ergots, recto et verso composés séparément. **Tout est élément** : le modèle choisi (Sombre, Blanc ou Vermillon) pose un jeu d'éléments de départ liés au projet — titre, liste des titres, mentions, durée — que l'utilisateur déplace, redimensionne, fait pivoter ou supprime, comme ceux qu'il ajoute lui-même : textes, images, formes. La typographie est celle du modèle ; les images sont celles que l'utilisateur fournit.
-3. **Étiquette Face A** — composition de l'étiquette autocollante, avec les mêmes éléments et les mêmes outils que la J-card. Forme au choix (coins arrondis, trous des moyeux), organisation proposée au premier affichage et jamais imposée, style repris de la J-card tant que l'option est cochée.
+1. **Liste des titres** — saisie manuelle (titre, artiste, durée) ou import depuis une playlist Spotify via URL (OAuth utilisateur). Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face.
+2. **J-card** — composition de la jaquette pliée : 3 à 5 volets, rabat arrière standard ou court, variante U-card pour les boîtiers sans ergots, recto et verso composés séparément. **Tout est élément** : le modèle choisi (Sombre, Blanc ou Vermillon) pose un jeu d'éléments de départ liés au projet — titre, liste des titres, mentions, durée — que l'utilisateur déplace, redimensionne, fait pivoter ou supprime, comme ceux qu'il ajoute lui-même : textes libres, images personnelles, badges et motifs de la bibliothèque commune. La typographie est celle du modèle ; l'utilisateur renseigne le titre imprimé et les mentions, choisit la palette et règle l'affichage de la liste (numéros, durées).
+3. **Étiquette Face A** — composition de l'étiquette autocollante, avec les mêmes éléments et les mêmes outils que la J-card. Forme au choix (coins arrondis, trous des moyeux), organisation de départ posée par le modèle et jamais imposée, couleur de fond reprise de la J-card tant que l'option est cochée.
 4. **Étiquette Face B** — idem pour la face B.
 5. **Export PDF** — fichier prêt à imprimer. L'utilisateur choisit les **pièces** à exporter et les **repères** imprimés (traits de découpe, lignes de pliage, repère de contrôle de 100 mm). Curtis **propose une mise en page A4** en fonction des supports choisis, annonce le nombre de feuilles, le nombre de passages dans l'imprimante et le risque de décalage, et recommande un support et un grammage pour chaque pièce.
 
@@ -69,7 +68,8 @@ Les cotes de l'objet, les règles de composition, la mise en page A4 et les supp
 
 ### Caractéristiques transverses
 
-- Interface mobile-first responsive : les mêmes fonctions et les mêmes contrôles sur mobile et sur desktop, seule la disposition change.
+- Interface mobile-first responsive : les mêmes fonctions et les mêmes contrôles sur mobile et sur desktop, seule la disposition change. Le projet démarre souvent sur le téléphone, où se trouve la playlist ; il se reprend sur ordinateur grâce au compte et à la sauvegarde automatique, et s'imprime depuis l'un ou l'autre sur une imprimante Wi-Fi domestique.
+- **Visuels** : les images déposées (JPG ou PNG, 5 Mo au plus) restent dans les visuels de l'utilisateur et se réutilisent d'un projet à l'autre ; une bibliothèque commune de badges et de motifs est fournie à tous.
 - **Interface bilingue français / anglais.** La langue est un réglage du compte : elle suit l'utilisateur d'un appareil à l'autre et s'applique aux communications qui lui sont adressées. Au premier accès, Curtis retient celle du navigateur. Le contenu saisi (titres, artistes, mentions) n'est jamais traduit.
 - **Thème clair, sombre ou réglage du système.** Le thème sombre relève du confort de lecture et de l'accessibilité, pas de l'éco-conception : le gain de consommation, réel sur écran OLED, est nul sur LCD. Par défaut, Curtis suit le système d'exploitation ; la préférence est conservée sur le terminal, pas sur le compte. **Les aperçus de la J-card et des étiquettes ne suivent pas le thème** : ils représentent un objet imprimé et conservent leurs couleurs réelles.
 - Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec l'offre gratuite de l'hébergeur (calibrage en Phase 2). Connexion par adresse e-mail et mot de passe, ou par Spotify : l'autorisation Spotify sert aussi à l'import de playlists.
@@ -84,11 +84,11 @@ L'IA propose en V1 deux interventions, chacune déclenchée par l'utilisateur :
 - une suggestion de palette de couleurs cohérente avec la liste des titres ;
 - une suggestion de titre de mixtape, à l'étape J-card : trois propositions de registres différents, affinables en une phrase.
 
-L'utilisateur accepte, ajuste ou refuse chaque proposition : l'IA accélère, elle ne décide pas. Visuels générés, étiquettes générées et suggestions typographiques viendront dans des séquences ultérieures.
+L'utilisateur accepte, ajuste ou refuse chaque proposition : l'IA accélère, elle ne décide pas.
 
-### Modèle économique
+### Gratuité
 
-Curtis V1 est entièrement gratuit. Le modèle premium qui s'ajoutera dans une séquence ultérieure ne facturera que ce qui a un coût marginal réel — typiquement les appels API d'IA générative et le stockage cloud étendu — et jamais une qualité ou une fonctionnalité artificiellement bridée. L'export PDF, l'éditeur et le parcours guidé restent complets dans le gratuit. Curtis monétise ce qui coûte, pas ce qui pourrait psychologiquement justifier un paiement.
+Curtis V1 est entièrement gratuit, sans filigrane ni fonctionnalité bridée : l'éditeur, le parcours guidé et l'export PDF complet sont servis à tous.
 
 ## 5. Métriques de succès
 
@@ -116,22 +116,15 @@ Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrich
 
 1. **La scène cassette restera active.** Les signaux convergent — rapport mensuel Bandcamp Daily, presse culturelle, fils Reddit sur la J-card — mais la dynamique de cette niche reste à confirmer dans la durée.
 2. **La cible privilégiera la simplicité au pouvoir d'expression.** Un outil guidé, limité mais qui livre du premier coup, l'emporte sur un outil exhaustif mais complexe.
-3. **Le modèle freemium sera accepté.** Reste à vérifier que les utilisateurs paieront pour lever les quotas sur les ressources coûteuses, alors que l'essentiel de l'expérience reste gratuit.
-4. **Une niche profitable à petite échelle est viable.** En V1, Curtis vit intégralement sur les offres gratuites (Vercel, Render, Supabase, fournisseur IA) : aucun volume critique n'est requis pour exister.
+3. **Curtis V1 tient dans les offres gratuites.** Vercel, Render, Supabase et le fournisseur IA sont utilisés dans leurs limites gratuites ; aucun volume critique n'est requis pour exister.
 
 ### Risques et mitigations
 
 1. **API Spotify.** Le seul import musical de la V1 dépend de l'API Spotify : limites de débit (fenêtre glissante de 30 secondes, seuil non publié et dépendant du mode de l'application), conditions d'utilisation, OAuth utilisateur obligatoire. Un changement de conditions ou une suspension d'accès rompraient l'import.
-   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue dès la V1 pour accueillir les autres fournisseurs listés à l'étape 1 du parcours.
+   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
 
-2. **Coûts et quotas IA.** Gemini Flash en V1, puis Pollinations et Cloudflare Workers AI en séquences ultérieures, fonctionnent sur des offres gratuites ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
+2. **Coûts et quotas IA.** Gemini Flash fonctionne sur une offre gratuite ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
    - *Mitigation* — architecture découplée permettant de changer de fournisseur ; dégradation gracieuse si quota atteint (l'IA devient temporairement indisponible, le parcours n'est pas bloqué).
 
-3. **Pivot d'un concurrent.** Un concurrent établi pourrait introduire de l'IA, un parcours guidé ou une preview 3D, et neutraliser les différenciants techniques.
-   - *Mitigation* — exécution rapide pour occuper le territoire ; la direction artistique éditoriale reste difficile à copier, parce qu'elle relève d'une identité et pas seulement d'une fonctionnalité.
-
-4. **Taille effective de la niche.** Le marché cassette pourrait s'avérer plus petit ou plus fragmenté que les signaux extérieurs ne le laissent penser.
-   - *Mitigation* — la stratégie « niche profitable à petite échelle » (hypothèse 4) permet à Curtis d'exister sans volume critique ; les métriques de la section 5 donnent le cadre d'ajustement.
-
-5. **Dépendance technique aux services tiers.** Vercel, Render, Supabase et les fournisseurs IA peuvent changer de conditions, augmenter leurs prix ou cesser leur activité.
+3. **Dépendance technique aux services tiers.** Vercel, Render, Supabase et les fournisseurs IA peuvent changer de conditions, augmenter leurs prix ou cesser leur activité.
    - *Mitigation* — fournisseurs établis, aux offres gratuites durables et aux alternatives connues ; l'ORM Prisma rend la base de données portable.
