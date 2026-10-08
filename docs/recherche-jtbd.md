@@ -4,7 +4,7 @@
 
 ## Formulation JTBD
 
-> *Quand je finalise une mixtape cassette, je veux concevoir J-card et stickers en quelques minutes, pour que l'objet reflète le soin que j'ai mis à la tracklist.*
+> *Quand je finalise une mixtape cassette, je veux concevoir la J-card et les étiquettes en quelques minutes, pour que l'objet reflète le soin que j'ai mis à la liste des titres.*
 
 ## Sources
 
@@ -34,9 +34,9 @@ L'article documente le revival cassette chez la Gen Z et le caractérise par deu
 >
 > *Trad. : « Il faut la retourner. Il faut la rembobiner. »*
 
-Le cadeau personnel et le rituel physique de la cassette sont valorisés explicitement par la cible jeune. C'est la matière sur laquelle s'appuie le second ressort du JTBD — *« pour que l'objet reflète le soin que j'ai mis à la tracklist »*.
+Le cadeau personnel et le rituel physique de la cassette sont valorisés explicitement par la cible jeune. C'est la matière sur laquelle s'appuie le second ressort du JTBD — *« pour que l'objet reflète le soin que j'ai mis à la liste des titres »*.
 
-### 3. Reddit r/cassetteculture — *DIY J-Card* (thread d'il y a deux ans)
+### 3. Reddit r/cassetteculture — *DIY J-Card* (fil ouvert en 2024)
 
 **Lien :** https://www.reddit.com/r/cassetteculture/comments/1cdy28t/diy_jcard/
 
@@ -52,11 +52,11 @@ Trois éléments reviennent dans le fil : la barrière d'entrée des outils prof
 >
 > *Trad. : « Peut-être que certains d'entre nous adoreraient faire ça mais n'ont pas le temps. »*
 
-### 4. Reddit r/cassetteculture — *j-card printing 4 dummies?* (thread d'il y a dix ans)
+### 4. Reddit r/cassetteculture — *j-card printing 4 dummies?* (fil ouvert en 2016)
 
 **Lien :** https://www.reddit.com/r/cassetteculture/comments/56416z/jcard_printing_4_dummies/
 
-Thread bien plus ancien, formulant exactement la même frustration — et toujours actif, avec 13 upvotes accumulés sur un sous-reddit de niche, témoignant d'une consultation continue :
+Fil bien plus ancien, formulant exactement la même frustration — et toujours actif, avec 13 votes positifs accumulés sur un sous-reddit de niche, témoignant d'une consultation continue :
 
 > *« Turns out i literally can't make and print j-cards right cuz i always get the dimensions off or something. i'm a total noob when it comes to photoshop and gimp as well. Is there like a completely basic and easy way to make and print j-cards? »*
 >
@@ -74,7 +74,7 @@ La même barrière (outils professionnels inaccessibles, repli sur des outils g�
 
 **Lien :** https://www.reddit.com/r/cassetteculture/comments/1jwg8bt/i_made_a_jcard_maker_website_called_jcardmakercom/
 
-Le créateur de JCardMaker.com présente son outil à la communauté. Le thread recueille **624 upvotes** et **93 commentaires** — un ordre de grandeur sans commune mesure avec les threads précédents. Sur un sous-reddit de niche, un tel engagement sur l'annonce d'un outil traduit une attente réelle du marché.
+Le créateur de JCardMaker.com présente son outil à la communauté. Le fil recueille **624 votes positifs** et **93 commentaires** — un ordre de grandeur sans commune mesure avec les fils précédents. Sur un sous-reddit de niche, un tel engagement sur l'annonce d'un outil traduit une attente réelle du marché.
 
 Le fait qu'un outil au design ostensiblement daté ait rencontré ce succès indique deux choses : la demande existe en quantité, et la barre d'entrée actuelle reste basse.
 
