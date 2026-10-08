@@ -18,7 +18,7 @@ Sept principes en découlent, opposables lors d'une revue :
 3. **La moutarde est réservée à l'action** (bouton principal) et à l'accent d'objet imprimé. Elle ne porte jamais seule une information d'état — son contraste sur fond clair est trop faible pour cela.
 4. **L'aperçu d'un objet imprimé ne suit pas le thème de l'interface.** J-card, étiquettes, planche A4 et vignettes de modèle conservent leurs couleurs réelles en thème sombre : ce sont des documents, pas des surfaces applicatives.
 5. **Pas d'ornement.** Ni soulignement sous un élément inactif, ni filet coloré épais, ni intitulé décoratif au-dessus d'un titre.
-6. **Pas de phrase d'aide sans action.** Un texte d'interface est un libellé, une valeur ou une instruction. Les explications de confort (« un élément qui franchit un pli est signalé : il serait coupé en deux ») chargent la lecture sans rien permettre : elles sont supprimées, sur les deux formats.
+6. **Pas de phrase d'aide sans action.** Un texte d'interface est un libellé, une valeur ou une instruction. Les explications de confort (« un élément qui franchit un pli est signalé : il serait coupé en deux ») chargent la lecture sans rien permettre : aucun texte de ce type dans l'interface, sur les deux formats.
 7. **Un écran mobile et son écran desktop offrent les mêmes contrôles et les mêmes objets.** Seule la disposition change : panneau contre feuille, onglets contre blocs à plat. Les aperçus imprimés (J-card dépliée, étiquettes) sont le même dessin mis à l'échelle, jamais une version simplifiée.
 
 ## 2. Design tokens
@@ -67,7 +67,7 @@ Aucun écran n'utilise une primitive directement : tout passe par un token séma
 
 - **Échelle d'espacement, base 4 px** : `xs 4` · `sm 8` · `md 12` · `lg 16` · `xl 24` · `2xl 32` · `3xl 48` · `4xl 64`. Aucune valeur hors échelle dans la maquette.
 - **Traits** : `hairline 1` · `thick 2`. Aucune autre épaisseur.
-- **Familles** : Inter (titres et texte), JetBrains Mono (données). Les styles `Display/*` utilisent Inter Extra Bold avec une approche négative : Inter Tight n'existe pas au catalogue Figma, et ce réglage produit le même dessin resserré.
+- **Familles** : Inter (titres et texte), JetBrains Mono (données). Les styles `Display/*` utilisent Inter Extra Bold avec une approche négative, qui donne le dessin resserré voulu.
 
 ### 2.4 Styles de texte
 
@@ -108,10 +108,10 @@ Ce chapitre porte les **valeurs** ; les moyens techniques de les tenir en produc
 
 **État vérifié : 0 échec de contraste sur les 28 écrans**, texte et éléments non textuels compris.
 
-Deux corrections de fond ont été nécessaires, et elles valent d'être connues :
+Deux valeurs sont fixées par le calcul plutôt qu'à l'œil :
 
-- `ink/500` est passé de `#7C785F` à **`#706C56`**. L'ancienne valeur plafonnait à 4,23:1 sur le fond, sous le seuil AA, et elle alimente `text/muted`, `border/default` et `icon/muted` — soit les artistes, les métadonnées et tous les contours.
-- `ink/400 = #888571` a été créée pour `border/subtle`, qui était à **1,62:1** : les filets structurant l'interface étaient à peine visibles alors qu'ils portent toute la hiérarchie de la direction artistique.
+- `ink/500 = #706C56` alimente `text/muted`, `border/default` et `icon/muted`, soit les artistes, les métadonnées et tous les contours : la nuance est assez foncée pour tenir 4,5:1 sur le fond (5,03:1 mesuré).
+- `ink/400 = #888571` est réservée à `border/subtle` : les filets qui structurent l'interface portent toute la hiérarchie de la direction artistique, ils tiennent le seuil de 3,0:1 des éléments non textuels (3,01:1 au plus faible).
 
 ### 3.2 Cibles tactiles
 
@@ -135,7 +135,7 @@ Sur écran OLED, il réduit la consommation d'affichage ; ce gain étant nul sur
 
 ### 3.6 Langue
 
-L'interface existe en français et en anglais (`interface_language`, RG-01). Le contenu créé par l'utilisateur n'est jamais traduit. Mesure faite sur l'écran témoin `D09` : **l'anglais est globalement plus court que le français** — concevoir en français est donc le cas défavorable, et une maquette française qui tient garantit que l'anglais tient.
+L'interface existe en français et en anglais ; la langue est un réglage du compte (`interface_language`). Le contenu créé par l'utilisateur n'est jamais traduit. Mesure faite sur l'écran témoin `D09` : **l'anglais est globalement plus court que le français** — concevoir en français est donc le cas défavorable, et une maquette française qui tient garantit que l'anglais tient.
 
 ## 4. Composants
 

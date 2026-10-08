@@ -1,7 +1,7 @@
 -- Curtis V1 : schéma PostgreSQL (Supabase).
--- Dérivé du MLD final (mld.md § 6). Clef de substitution id sur chaque table,
+-- Dérivé du MLD (docs/diagrams/mld.png). Clef de substitution id sur chaque table,
 -- clefs naturelles conservées en UNIQUE. Aucun DEFAULT : les valeurs initiales
--- viennent de l'API. Justifications : mpd.md.
+-- viennent de l'API.
 
 CREATE TABLE t_users (
     id                 integer GENERATED ALWAYS AS IDENTITY,

@@ -59,7 +59,7 @@ Le placement sur la feuille n'est pas un détail technique : il décide du papie
 - **Recto-verso par retournement** — une seule feuille, imprimée des deux côtés. Curtis n'y place les pièces que **symétriquement par rapport à l'axe de retournement**, pour que le verso tombe exactement sur le recto, et impose le repère de contrôle sur les deux faces. C'est le plus économe en papier, mais le calage dépend de l'imprimante.
 - **Recto-verso en deux couches** — recto et verso imprimés sur deux feuilles, découpés puis collés dos à dos. Deux fois plus de papier, mais aucun risque de décalage, et cela reste la seule voie sur une imprimante sans passage manuel fiable.
 
-Curtis annonce pour chaque option le nombre de feuilles, le nombre de passages et le risque de décalage, puis laisse choisir. Sur une même feuille, Curtis place le maximum d'exemplaires — 4 J-cards de 3 volets, 2 de 4 volets, 1 de 5 volets — et n'ajoute une page que si nécessaire, pour économiser le papier et limiter les chutes. Principe d'éco-conception assumé.
+Curtis annonce pour chaque option le nombre de feuilles, le nombre de passages et le risque de décalage, puis laisse choisir. Sur une même feuille, Curtis place le maximum d'exemplaires — 4 J-cards de 3 volets, 2 de 4 volets, 1 de 5 volets — et n'ajoute une page que si nécessaire, pour économiser le papier et limiter les chutes.
 
 ### 2.5 Supports et grammages
 

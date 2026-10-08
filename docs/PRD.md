@@ -1,6 +1,6 @@
 # PRD — Curtis
 
-> Product Requirements Document (lean).
+> Problème, cible, périmètre et caractéristiques de Curtis V1.
 
 ## 1. Problème
 
@@ -72,7 +72,7 @@ Les cotes de l'objet, les règles de composition, la mise en page A4 et les supp
 - **Visuels** : les images déposées (JPG ou PNG, 5 Mo au plus) restent dans les visuels de l'utilisateur et se réutilisent d'un projet à l'autre ; une bibliothèque commune de badges et de motifs est fournie à tous.
 - **Interface bilingue français / anglais.** La langue est un réglage du compte : elle suit l'utilisateur d'un appareil à l'autre et s'applique aux communications qui lui sont adressées. Au premier accès, Curtis retient celle du navigateur. Le contenu saisi (titres, artistes, mentions) n'est jamais traduit.
 - **Thème clair, sombre ou réglage du système.** Le thème sombre relève du confort de lecture et de l'accessibilité, pas de l'éco-conception : le gain de consommation, réel sur écran OLED, est nul sur LCD. Par défaut, Curtis suit le système d'exploitation ; la préférence est conservée sur le terminal, pas sur le compte. **Les aperçus de la J-card et des étiquettes ne suivent pas le thème** : ils représentent un objet imprimé et conservent leurs couleurs réelles.
-- Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec l'offre gratuite de l'hébergeur (calibrage en Phase 2). Connexion par adresse e-mail et mot de passe, ou par Spotify : l'autorisation Spotify sert aussi à l'import de playlists.
+- Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec l'offre gratuite de l'hébergeur (calibré après les premières mesures d'usage). Connexion par adresse e-mail et mot de passe, ou par Spotify : l'autorisation Spotify sert aussi à l'import de playlists.
 - **Sauvegarde automatique** : chaque modification est enregistrée sans action de l'utilisateur ; l'interface n'a pas de bouton « Enregistrer ».
 - **Mes projets** : liste filtrable (toutes, brouillons, prêtes). Un projet est *prêt* dès qu'il a au moins un export ; l'ouvrir donne accès à son dernier PDF, retéléchargeable sans rien regénérer.
 - **Voir un exemple**, sur l'accueil, ouvre le projet témoin « Nuit blanche » à l'étape J-card, en lecture seule et sans compte.
