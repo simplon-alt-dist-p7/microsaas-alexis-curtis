@@ -2,9 +2,9 @@
 
 > Tes mixtapes méritent une belle bobine.
 
-L'éditeur tout-en-un de J-cards et stickers pour cassette audio. Curtis s'adresse aux créateurs de mixtapes et aux artistes autoproduits qui veulent un résultat propre sans passer trois heures sur Photoshop.
+L'éditeur tout-en-un de J-cards et d'étiquettes pour cassette audio. Curtis s'adresse aux créateurs de mixtapes et aux artistes autoproduits qui veulent un résultat propre sans passer trois heures sur Photoshop.
 
-## Stack pressentie
+## Stack
 
 Front et back explicitement découplés (contrainte CDA non négociable).
 
@@ -13,7 +13,17 @@ Front et back explicitement découplés (contrainte CDA non négociable).
 - **BDD** : PostgreSQL (Supabase)
 - **Déploiement** : Vercel (front) · Render (back) · Supabase (BDD/Auth/Storage)
 
-Justification détaillée à venir dans `docs/ARCHITECTURE.md` (Étape B).
+Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
+
+## Documentation
+
+- [`docs/PRD.md`](./docs/PRD.md) — problème, cible, périmètre V1, caractéristiques techniques
+- [`docs/SPECS.md`](./docs/SPECS.md) — user stories, règles de mise en page, scénarios Gherkin
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — direction artistique, design tokens, accessibilité, écrans
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — stack, couches, sécurité, sobriété, accessibilité technique
+- [`docs/diagrams/`](./docs/diagrams/) — diagrammes UML (cas d'utilisation, déploiement, enchaînement des écrans) et MERISE (MCD, MLD, schéma physique)
+- [`db/mpd.sql`](./db/mpd.sql) — script de création de la base PostgreSQL
+- [`docs/benchmark.md`](./docs/benchmark.md) et [`docs/recherche-jtbd.md`](./docs/recherche-jtbd.md) — concurrence et sources du besoin
 
 ## Licence
 
