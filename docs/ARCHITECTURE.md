@@ -1,6 +1,6 @@
 # ARCHITECTURE — Curtis
 
-> Architecture logicielle de Curtis : stack, patron de conception, couches du back, choix de sécurité (ANSSI) et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
+> Architecture logicielle de Curtis : stack, patron de conception, couches du back, choix de sécurité et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
 
 ## 1. Stack technique
 
@@ -8,12 +8,12 @@
 |---|---|---|
 | **Frontend** | Next.js (TypeScript, App Router, Server Components) | Rendu hybride SSR / SSG / CSR adapté au parcours guidé ; SEO de la landing ; expérience instantanée sur l'éditeur ; écosystème React mature. |
 | **Style** | SCSS modulaire | Maîtrise fine du design system éditorial (Saville / Rams) ; pas de dépendance à un framework UI lourd. |
-| **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI), lisible pour un jury CDA. |
+| **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
 | **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement des fichiers personnels par utilisateur via Row Level Security ; intégré au reste de Supabase. |
-| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur (RG-01), avec repli sur l'en-tête `Accept-Language` au premier accès. |
+| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. |
@@ -23,7 +23,7 @@
 
 ## 2. Découplage front / back
 
-Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. C'est la **contrainte CDA non négociable**.
+Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
 
 Aucun appel direct du frontend vers les services tiers (IA, musique) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
 
@@ -54,9 +54,9 @@ Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose d
 
 ### 4.4 Données
 
-PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma**, versionné dans le repo (`prisma/schema.prisma`), et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
+PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`prisma/schema.prisma`) et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
 
-## 5. Choix de sécurité (application des bonnes pratiques ANSSI)
+## 5. Choix de sécurité
 
 ### Validation des entrées
 
@@ -110,7 +110,7 @@ L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre
 
 ### Préférences du système
 
-`prefers-color-scheme` détermine le thème par défaut ; `prefers-reduced-motion` supprime les transitions non essentielles. L'attribut `lang` du document suit la langue choisie (`fr` / `en`, RG-01) : sans lui, un lecteur d'écran prononce le français avec une voix anglaise.
+`prefers-color-scheme` détermine le thème par défaut ; `prefers-reduced-motion` supprime les transitions non essentielles. L'attribut `lang` du document suit la langue choisie (`fr` / `en`) : sans lui, un lecteur d'écran prononce le français avec une voix anglaise.
 
 ### Cibles et lisibilité
 
@@ -128,9 +128,9 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 **Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets ; l'import Spotify repose sur le consentement explicite donné lors de l'autorisation OAuth, révocable depuis le compte Spotify.
 
-**Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés (bonne pratique d'éco-conception n° 10). La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
+**Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
 
-**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées en Phase 2, à partir des guides de la CNIL.
+**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
 
 **Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Spotify (import), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte.
 

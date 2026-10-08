@@ -16,7 +16,7 @@ Le concurrent le plus sérieux et le plus abouti. Parti pris : un outil multi-fo
 
 **Points forts.** Couverture multi-formats (cassette, CD, VHS, Betamax, slipcovers, MiniDisc, Blu-Ray). Import playlist Spotify / YouTube par URL. Support `.M3U / .M3U8`. Recherche d'albums intégrée. Division automatique Face A / Face B avec calcul des totaux. J-card pliable de 3 à 8 panneaux. Onglets riches (texte, illustration, autocollants, superposition, fond). Recherche paroles et notes pochette via Discogs. Markdown pour les blocs paroles. Intégration Spotify et Bandcamp. Interface française native. Modèle freemium éprouvé sur la niche.
 
-**Points faibles.** Limitations qui empêchent de créer une J-card sereinement sans la version premium (export HD bridé). UX complexe : formulaire géant, pas de parcours guidé. Pas d'accompagnement à la prise en main ni de découverte progressive. Multi-formats = dilution, aucun format n'est traité avec excellence. Pas mobile-first. Pas d'assistance IA générative. Pas de preview 3D avant impression.
+**Points faibles.** Limitations qui empêchent de créer une J-card sereinement sans la version premium (export HD bridé). UX complexe : formulaire géant, pas de parcours guidé. Pas d'accompagnement à la prise en main ni de découverte progressive. Multi-formats = dilution, aucun format n'est traité avec excellence. Pas mobile-first. Pas d'assistance IA générative.
 
 ### 2.2 J-Card Template — ed7n.github.io/jcard-template
 
@@ -40,7 +40,7 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 **Points forts.** Gratuit. Gestion de projets (save / load). Autocollants prédéfinis (Parental Advisory et autres). Intégration d'images. Éditeur de texte avec formatage basique.
 
-**Points faibles.** Pas d'export PDF pro (impression browser uniquement). Polices limitées (Arial, Courier New, Times New Roman uniquement). Pas mobile. Pas d'import playlist. Pas d'assistance IA générative. Pas de preview 3D.
+**Points faibles.** Pas d'export PDF pro (impression browser uniquement). Polices limitées (Arial, Courier New, Times New Roman uniquement). Pas mobile. Pas d'import playlist. Pas d'assistance IA générative.
 
 ## 3. Tableau comparatif
 
@@ -61,7 +61,7 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 
 ## 4. Positionnement de Curtis
 
-TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis assume cet héritage sans prétendre réinventer la roue. Il s'en distingue par deux éléments :
+TaperCraft a prouvé que le marché existe et qu'un outil web de génération de J-cards a une vraie place. Curtis part de ce constat et s'en distingue par deux éléments :
 
 1. **Un outil tout-en-un dédié cassette, droit au but** — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Une assistance IA discrète (palette et titre, optionnelle) accompagne le parcours sans jamais l'imposer.
 2. **Une direction artistique éditoriale assumée** — inspirée de Peter Saville et Dieter Rams, pensée comme un complément à l'esprit DIY de la culture cassette plutôt qu'une opposition à celui-ci.

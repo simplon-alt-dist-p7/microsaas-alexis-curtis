@@ -6,7 +6,7 @@ L'éditeur tout-en-un de J-cards et d'étiquettes pour cassette audio. Curtis s'
 
 ## Stack
 
-Front et back explicitement découplés (contrainte CDA non négociable).
+Front et back sont deux applications séparées qui communiquent par une API REST.
 
 - **Front** : Next.js + TypeScript + SCSS
 - **Back** : NestJS + Prisma
