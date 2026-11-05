@@ -23,6 +23,7 @@ Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — stack, couches, sécurité, sobriété, accessibilité technique
 - [`docs/diagrams/`](./docs/diagrams/) — diagrammes UML (cas d'utilisation, déploiement, enchaînement des écrans) et MERISE (MCD, MLD, schéma physique)
 - [`db/mpd.sql`](./db/mpd.sql) — script de création de la base PostgreSQL
+- [`db/roles.sql`](./db/roles.sql) — rôle du back, droits d'accès et RLS
 - [`docs/benchmark.md`](./docs/benchmark.md) et [`docs/recherche-jtbd.md`](./docs/recherche-jtbd.md) — concurrence et sources du besoin
 
 ## Licence

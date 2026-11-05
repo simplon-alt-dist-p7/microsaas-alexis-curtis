@@ -85,7 +85,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 ### Permissions et cloisonnement
 
 - Côté backend, chaque route protégée vérifie l'identité de l'appelant et que la ressource demandée lui appartient (vérification `project.userId === request.userId`).
-- Côté base de données, Supabase **Row Level Security (RLS)** ajoute une couche de défense en profondeur : même en cas de bug dans une requête backend, un utilisateur ne peut pas lire ou modifier les projets d'un autre.
+- Côté base de données, **Row Level Security (RLS)** est activé sur toutes les tables : l'API REST que Supabase génère automatiquement n'accède à aucune ligne. Seul le back lit et écrit les données, avec un rôle dédié (§ 8).
 - Les permissions sont volontairement minimales en V1 (un seul rôle utilisateur).
 
 ## 6. Choix de sobriété (éco-conception)
@@ -137,6 +137,6 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 **Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
 
-**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, limité au DML sur les sept tables, sans droit de création ni de suppression d'objets ; le rôle Supabase utilisé par le client, confiné par les politiques Row Level Security aux lignes du compte connecté. Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
+**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, `curtis_api`, qui lit et écrit les lignes des sept tables (en lecture seule pour les formats) sans droit de création ni de suppression d'objets ; les rôles de l'API automatique de Supabase, à qui RLS ne laisse voir aucune ligne, puisque le front ne lit jamais la base directement. Le rôle applicatif, ses droits et RLS sont définis dans [`db/roles.sql`](../db/roles.sql). Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
 
 **Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).
