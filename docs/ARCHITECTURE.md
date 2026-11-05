@@ -1,6 +1,6 @@
 # ARCHITECTURE — Curtis
 
-> Architecture logicielle de Curtis : stack, patron de conception, couches du back, choix de sécurité et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
+> Architecture logicielle de Curtis : stack, trois couches, découpage du back, choix de sécurité et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
 
 ## 1. Stack technique
 
@@ -26,38 +26,37 @@
 
 Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
 
-Le navigateur appelle l'API directement, en joignant le jeton de session à chaque requête ; l'API n'accepte que les requêtes venant du domaine du front (CORS). Il ne s'adresse à Supabase que pour se connecter (Auth) et pour lire un fichier par un lien signé que le back lui a délivré (Storage).
+Le navigateur appelle l'API directement, en joignant le jeton de session à chaque requête ; l'API n'accepte que les requêtes venant du domaine du front (CORS). Il ne s'adresse à Supabase que pour se connecter (Auth) et pour lire un fichier (Storage) : un fichier personnel par un lien signé que le back lui a délivré, un badge ou un motif dans la bibliothèque commune, publique.
 
 Aucun appel direct du frontend vers les services tiers (IA, musique) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
 
 ## 3. Patron de conception
 
-Curtis adopte une **architecture multicouche** avec séparation forte des responsabilités, héritée du modèle natif NestJS :
+Curtis adopte une **architecture en trois couches**, chacune dans son propre projet :
 
-- **Présentation** — controllers, DTOs, validation des entrées HTTP
-- **Métier** — services, logique applicative pure
-- **Accès données** — repositories, abstraction sur Prisma
-- **Données** — schéma Prisma, migrations, PostgreSQL
+- **Présentation** — le front Next.js, servi par Vercel et exécuté dans le navigateur ;
+- **Métier** — le back NestJS sur Render, découpé en controllers, services et repositories (§ 4) ;
+- **Données** — PostgreSQL et le stockage des fichiers, sur Supabase.
 
-Choix justifié par la testabilité (chaque couche se mocke en isolation), la réutilisabilité (la couche métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation).
+La présentation n'accède jamais à la base : tout passe par le métier, et un fichier n'est lu que par le lien que le métier délivre. Choix justifié par la testabilité (chaque partie se teste isolément), la réutilisabilité (la logique métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation).
 
-## 4. Couches du back
+## 4. Découpage du back
 
-### 4.1 Présentation
+### 4.1 Controllers
 
-Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`, `GET /projects/:id`). Ils valident les entrées via des **DTOs** annotés avec `class-validator` et `class-transformer`. Aucune logique métier dans cette couche.
+Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`, `GET /projects/:id`). Un guard d'authentification vérifie le jeton de session avant chaque route protégée, et les entrées sont validées par des **DTOs** annotés avec `class-validator` et `class-transformer`. Aucune logique métier dans les controllers.
 
-### 4.2 Métier
+### 4.2 Services
 
-Les **services** portent la logique applicative : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'export du PDF, fonctionnalité principale, est détaillé par un extrait du diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) et par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
+Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur du jeton (`project.belongsTo(user)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
 
-### 4.3 Accès données
+### 4.3 Repositories
 
 Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose des méthodes orientées métier (`findProjectsByUser`, `saveProject`) plutôt que des requêtes brutes. Cela garde les services indépendants du choix d'ORM.
 
 Deux appareils peuvent enregistrer le même projet. Chaque sauvegarde transmet la date de modification qu'elle a lue, et le back refuse celle qui part d'une version dépassée (code HTTP 409, conflit) : l'éditeur recharge alors le projet.
 
-### 4.4 Données
+### 4.4 Base de données
 
 PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`prisma/schema.prisma`) et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
 
@@ -86,7 +85,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 ### Permissions et cloisonnement
 
-- Côté backend, chaque route protégée vérifie l'identité de l'appelant et que la ressource demandée lui appartient (vérification `project.userId === request.userId`).
+- Côté back, le guard vérifie l'identité de l'appelant sur chaque route protégée, puis le service vérifie que la ressource lui appartient (`project.belongsTo(user)`, 403 sinon).
 - Côté base de données, **Row Level Security (RLS)** est activé sur toutes les tables : l'API REST que Supabase génère automatiquement n'accède à aucune ligne. Seul le back lit et écrit les données, avec un rôle dédié (§ 8).
 - Les permissions sont volontairement minimales en V1 (un seul rôle utilisateur).
 
