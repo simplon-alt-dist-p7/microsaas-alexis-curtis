@@ -53,6 +53,8 @@ Les **services** portent la logique applicative : créer un projet, répartir un
 
 Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose des méthodes orientées métier (`findProjectsByUser`, `saveProject`) plutôt que des requêtes brutes. Cela garde les services indépendants du choix d'ORM.
 
+Deux appareils peuvent enregistrer le même projet. Chaque sauvegarde transmet la date de modification qu'elle a lue, et le back refuse celle qui part d'une version dépassée (code HTTP 409, conflit) : l'éditeur recharge alors le projet.
+
 ### 4.4 Données
 
 PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`prisma/schema.prisma`) et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
@@ -69,7 +71,7 @@ Aucune donnée utilisateur ne traverse une couche sans avoir été validée et t
 
 ### Authentification
 
-Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail et mot de passe. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les jetons de rafraîchissement permettent une persistance de session sécurisée.
+Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail et mot de passe. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Le jeton porte l'identifiant du compte Supabase Auth, conservé dans `t_users` (colonne `auth_user_id`) : c'est par lui que le back retrouve l'utilisateur. Les jetons de rafraîchissement permettent une persistance de session sécurisée.
 
 ### Stockage des secrets
 

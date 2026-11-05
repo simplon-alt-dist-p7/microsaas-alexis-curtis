@@ -287,6 +287,14 @@ Feature: Création d'une J-card de cassette prête à imprimer
     When je quitte l'éditeur sans action d'enregistrement
     Then mes modifications sont conservées
 
+  Scenario: Projet modifié sur un autre appareil
+    Given mon projet est ouvert sur mon téléphone et sur mon ordinateur
+    And je viens de le modifier sur mon ordinateur
+    When je le modifie sur mon téléphone
+    Then cette modification n'est pas enregistrée
+    And Curtis m'indique que le projet a changé sur un autre appareil
+    And il m'affiche la dernière version enregistrée
+
   Scenario: Reprise d'un projet sauvegardé
     Given j'ai déjà un projet en cours sauvegardé sur mon compte
     When je me connecte sur Curtis
