@@ -45,7 +45,7 @@ Ces règles fixent les cotes de l'objet et les contraintes d'impression. Le PRD 
 - **Recto et verso** de la J-card se composent et se prévisualisent séparément.
 - **Liste des titres** : numérotée ou non, avec ou sans durées, le choix vaut pour tous les blocs liste du projet.
 - **Étiquettes : mêmes éléments que la J-card.** Au premier affichage, le modèle y pose le titre et la face en haut, la liste des titres de la face au centre, les mentions et la durée en pied ; les deux moyeux occupant une bande de l'étiquette, rien n'y est posé quand les trous sont activés. L'utilisateur reste libre de tout déplacer.
-- **Couleur de fond de l'étiquette** — initialisée par le modèle, puis propre à chaque étiquette ; le bouton « Reprendre la couleur de la J-card » y recopie la couleur primaire du projet, sans lien persistant.
+- **Couleur de fond de l'étiquette** — initialisée par le modèle, puis propre à chaque étiquette ; le bouton « Même couleur que la J-card » y recopie la couleur primaire du projet, sans lien persistant.
 
 ### 2.3 Export et repères
 
