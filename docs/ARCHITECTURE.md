@@ -1,58 +1,62 @@
 # ARCHITECTURE — Curtis
 
-> Architecture logicielle de Curtis : stack, patron de conception, couches du back, choix de sécurité et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
+> Architecture logicielle de Curtis : stack, trois couches, découpage du back, choix de sécurité et de sobriété (éco-conception). Complète le diagramme de déploiement (`diagrams/deployment.png`) avec les décisions et leurs justifications.
 
 ## 1. Stack technique
 
 | Brique | Choix | Justification |
 |---|---|---|
-| **Frontend** | Next.js (TypeScript, App Router, Server Components) | Rendu hybride SSR / SSG / CSR adapté au parcours guidé ; SEO de la landing ; expérience instantanée sur l'éditeur ; écosystème React mature. |
+| **Frontend** | Next.js (TypeScript, App Router) | Rendu hybride : les pages publiques (accueil, projet exemple) sont générées au déploiement et servies par le CDN (SSG), donc rapides, sobres et bien référencées ; les écrans de l'application sont rendus dans le navigateur (CSR), qui appelle l'API. Pas de SSR : aucune page n'a besoin d'être recalculée sur le serveur à chaque visite. Composants serveur par défaut, composants client (`use client`) pour les seuls écrans interactifs (§ 6). Écosystème React mature. |
 | **Style** | SCSS modulaire | Maîtrise fine du design system éditorial (Saville / Rams) ; pas de dépendance à un framework UI lourd. |
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
-| **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
-| **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement des fichiers personnels par utilisateur via Row Level Security ; intégré au reste de Supabase. |
-| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
+| **Authentification** | Supabase Auth | Délégation de l'authentification (adresse e-mail et mot de passe), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
+| **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP). Seul le back écrit dans le stockage : il range chaque fichier personnel sous l'identifiant de son propriétaire et ne le sert au navigateur que par un lien signé, valable quelques minutes. La bibliothèque commune est publique. Intégré au reste de Supabase. |
+| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`) ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
+| **Import de playlists** | API publique de Deezer | Lecture d'une playlist publique à partir de son URL : titre, artiste et durée de chaque morceau, sans clé, sans compte à relier et sans coût. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. |
 | **Hébergement back** | Render | Hébergement de services web avec une offre gratuite, reverse-proxy et terminaison TLS gérés, déploiement Git, montée en puissance verticale à la demande. |
 
-**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash).
+**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash) et à la gratuité de l'API publique de Deezer.
 
 ## 2. Découplage front / back
 
 Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
 
+Le navigateur appelle l'API directement, en joignant le jeton de session à chaque requête ; l'API n'accepte que les requêtes venant du domaine du front (CORS). Il ne s'adresse à Supabase que pour se connecter (Auth) et pour lire un fichier (Storage) : un fichier personnel par un lien signé que le back lui a délivré, un badge ou un motif dans la bibliothèque commune, publique.
+
 Aucun appel direct du frontend vers les services tiers (IA, musique) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
 
 ## 3. Patron de conception
 
-Curtis adopte une **architecture multicouche** avec séparation forte des responsabilités, héritée du modèle natif NestJS :
+Curtis adopte une **architecture en trois couches**, chacune dans son propre projet :
 
-- **Présentation** — controllers, DTOs, validation des entrées HTTP
-- **Métier** — services, logique applicative pure
-- **Accès données** — repositories, abstraction sur Prisma
-- **Données** — schéma Prisma, migrations, PostgreSQL
+- **Présentation** — le front Next.js, servi par Vercel et exécuté dans le navigateur ;
+- **Métier** — le back NestJS sur Render, découpé en controllers, services et repositories (§ 4) ;
+- **Données** — PostgreSQL et le stockage des fichiers, sur Supabase.
 
-Choix justifié par la testabilité (chaque couche se mocke en isolation), la réutilisabilité (la couche métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation).
+La présentation n'accède jamais à la base : tout passe par le métier, et un fichier n'est lu que par le lien que le métier délivre. Choix justifié par la testabilité (chaque partie se teste isolément), la réutilisabilité (la logique métier ne dépend pas d'HTTP) et la lisibilité (une seule place pour chaque préoccupation).
 
-## 4. Couches du back
+## 4. Découpage du back
 
-### 4.1 Présentation
+### 4.1 Controllers
 
-Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`, `GET /projects/:id`). Ils valident les entrées via des **DTOs** annotés avec `class-validator` et `class-transformer`. Aucune logique métier dans cette couche.
+Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`, `GET /projects/:id`). Un guard d'authentification vérifie le jeton de session avant chaque route protégée, et les entrées sont validées par des **DTOs** annotés avec `class-validator` et `class-transformer`. Aucune logique métier dans les controllers.
 
-### 4.2 Métier
+### 4.2 Services
 
-Les **services** portent la logique applicative : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD.
+Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur du jeton (`project.belongsTo(user)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
 
-### 4.3 Accès données
+### 4.3 Repositories
 
 Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose des méthodes orientées métier (`findProjectsByUser`, `saveProject`) plutôt que des requêtes brutes. Cela garde les services indépendants du choix d'ORM.
 
-### 4.4 Données
+Deux appareils peuvent enregistrer le même projet. Chaque sauvegarde transmet la date de modification qu'elle a lue, et le back refuse celle qui part d'une version dépassée (code HTTP 409, conflit) : l'éditeur recharge alors le projet.
+
+### 4.4 Base de données
 
 PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`prisma/schema.prisma`) et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
 
@@ -68,7 +72,7 @@ Aucune donnée utilisateur ne traverse une couche sans avoir été validée et t
 
 ### Authentification
 
-Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail + mot de passe, et Spotify (OAuth) en V1 — le même consentement sert à l'import de playlists. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les tokens de rafraîchissement permettent une persistance de session sécurisée.
+Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail et mot de passe. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Le jeton porte l'identifiant du compte Supabase Auth, conservé dans `t_users` (colonne `auth_user_id`) : c'est par lui que le back retrouve l'utilisateur. Les jetons de rafraîchissement permettent une persistance de session sécurisée.
 
 ### Stockage des secrets
 
@@ -81,8 +85,8 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 ### Permissions et cloisonnement
 
-- Côté backend, chaque route protégée vérifie l'identité de l'appelant et que la ressource demandée lui appartient (vérification `project.userId === request.userId`).
-- Côté base de données, Supabase **Row Level Security (RLS)** ajoute une couche de défense en profondeur : même en cas de bug dans une requête backend, un utilisateur ne peut pas lire ou modifier les projets d'un autre.
+- Côté back, le guard vérifie l'identité de l'appelant sur chaque route protégée, puis le service vérifie que la ressource lui appartient (`project.belongsTo(user)`, 403 sinon).
+- Côté base de données, **Row Level Security (RLS)** est activé sur toutes les tables : l'API REST que Supabase génère automatiquement n'accède à aucune ligne. Seul le back lit et écrit les données, avec un rôle dédié (§ 8).
 - Les permissions sont volontairement minimales en V1 (un seul rôle utilisateur).
 
 ## 6. Choix de sobriété (éco-conception)
@@ -90,6 +94,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 - **Pagination par défaut** sur toute liste retournée par l'API, avec une taille de page bornée. Pas de liste « infinie » sans contrôle.
 - **Cache** — CDN Vercel sur les assets statiques du front (images, fonts, bundles JS) avec invalidation versionnée ; cache HTTP backend sur les réponses API déterministes (cache court par défaut, ajustable par endpoint).
 - **Payloads limités** via Prisma `select` : chaque réponse expose uniquement les champs consommés par l'écran. Pas d'over-fetching, pas d'objets imbriqués profonds par défaut.
+- **Moins de JavaScript envoyé** : avec l'App Router, les composants sont rendus sur le serveur par défaut ; seuls les écrans interactifs (éditeur, formulaires) envoient leur code au navigateur (`use client`).
 - **Pas de polling inutile** : les rafraîchissements sont initiés par l'utilisateur, aucune requête périodique en arrière-plan.
 - **Sauvegarde automatique différée** — l'éditeur enregistre le projet après une courte inactivité, en regroupant les modifications : une requête par salve de changements, pas une par frappe, et aucun bouton « Enregistrer ».
 - **Éditeur de composition côté client** — les éléments posés sur les pièces sont manipulés dans le navigateur et persistés en coordonnées **millimétriques**, jamais en pixels : le rendu PDF serveur reprend ces cotes telles quelles, ce qui garantit qu'un élément placé à 12,5 mm du bord y sera imprimé. La rotation est stockée en degrés. Aucune image n'est rasterisée à l'édition : le visuel normalisé sert au rendu final.
@@ -98,7 +103,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 ## 7. Choix d'accessibilité
 
-Cible : **WCAG 2.1 niveau AA** (dont le RGAA est la déclinaison française). Les valeurs de contraste et les décisions de charte sont dans [`DESIGN.md`](./DESIGN.md) § 3 ; ce chapitre porte les moyens techniques de les tenir en production.
+Cible : **WCAG 2.1 niveau AA** (dont le RGAA est la déclinaison française). Les valeurs de contraste sont dans [`DESIGN.md`](./DESIGN.md) § 1 ; ce chapitre porte les moyens techniques de les tenir en production.
 
 ### Structure et sémantique
 
@@ -106,7 +111,7 @@ Balises natives d'abord (`button`, `nav`, `main`, `label`, `fieldset`), ARIA seu
 
 ### Navigation au clavier
 
-L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre de tabulation conforme à l'ordre de lecture, focus visible sur tout élément interactif (état `Focus` du composant `Button`, anneau de 3 px lié à un token), piège de focus dans les superpositions (suggestion IA, préférences) avec retour au déclencheur à la fermeture, et lien d'évitement vers le contenu principal.
+L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre de tabulation conforme à l'ordre de lecture, focus visible sur tout élément interactif (anneau de 3 px), piège de focus dans les superpositions (suggestion IA, préférences) avec retour au déclencheur à la fermeture, et lien d'évitement vers le contenu principal.
 
 ### Préférences du système
 
@@ -124,16 +129,16 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 ## 8. Données personnelles et accès à la base
 
-**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface, l'identifiant Spotify quand la connexion passe par Spotify (géré par Supabase Auth, jamais stocké en clair dans les tables applicatives), et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
+**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
 
-**Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets ; l'import Spotify repose sur le consentement explicite donné lors de l'autorisation OAuth, révocable depuis le compte Spotify.
+**Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets.
 
 **Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
 
-**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
+**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse, sa langue et son mot de passe, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
 
-**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Spotify (import), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte.
+**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
 
-**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, limité au DML sur les sept tables, sans droit de création ni de suppression d'objets ; le rôle Supabase utilisé par le client, confiné par les politiques Row Level Security aux lignes du compte connecté. Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
+**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, `curtis_api`, qui lit et écrit les lignes des sept tables (en lecture seule pour les formats) sans droit de création ni de suppression d'objets ; les rôles de l'API automatique de Supabase, à qui RLS ne laisse voir aucune ligne, puisque le front ne lit jamais la base directement. Le rôle applicatif, ses droits et RLS sont définis dans [`db/roles.sql`](../db/roles.sql). Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
 
-**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. La connexion par Spotify ne crée aucun mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).
+**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).

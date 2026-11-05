@@ -50,8 +50,8 @@ Parti pris ludique et accessible, esthétique assumée années 2000 qui parle à
 | Open source | ✗ | ✓ | ✓ | ✗ | ✗ (SaaS) |
 | Focus 100 % cassette audio | ✗ (8 formats) | ✓ | ✓ | ✓ | ✓ |
 | Formats C46 / C60 / C90 | partiel | partiel | ✗ | ✗ | ✓ |
-| Import playlist Spotify | ✓ | ✗ | ✗ | ✗ | ✓ |
-| Autres imports (Deezer, Bandcamp, YouTube, .M3U…) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Import de playlist par URL | ✓ (Spotify, YouTube) | ✗ | ✗ | ✗ | ✓ (Deezer) |
+| Autres imports (Bandcamp, .M3U…) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **Assistance IA générative** | ✗ | ✗ | ✗ | ✗ | **✓** |
 | Parcours guidé en étapes | ✗ | ✗ | ✗ | ✗ | ✓ |
 | Export PDF pleine qualité | partiel (HD payant) | impression browser | impression browser | impression browser | ✓ |
@@ -70,7 +70,7 @@ TaperCraft a prouvé que le marché existe et qu'un outil web de génération de
 
 ## 5. Ce que Curtis emprunte aux concurrents
 
-L'analyse comparative identifie aussi ce qui fonctionne déjà ailleurs. Curtis V1 en reprend deux pratiques : l'import de playlist Spotify par URL, et la persistance des projets, assurée par le compte utilisateur et la sauvegarde automatique. Les autres pratiques observées (imports depuis d'autres services musicaux et fichiers `.M3U`, recherche Bandcamp ou Discogs, mode hors ligne, autocollants prédéfinis) ne sont pas retenues dans le périmètre V1.
+L'analyse comparative identifie aussi ce qui fonctionne déjà ailleurs. Curtis V1 en reprend deux pratiques : l'import d'une playlist par son URL, depuis Deezer, et la persistance des projets, assurée par le compte utilisateur et la sauvegarde automatique. Les autres pratiques observées (imports depuis d'autres services musicaux et fichiers `.M3U`, recherche Bandcamp ou Discogs, mode hors ligne, autocollants prédéfinis) ne sont pas retenues dans le périmètre V1.
 
 ## 6. Conclusion
 

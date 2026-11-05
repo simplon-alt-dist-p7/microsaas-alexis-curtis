@@ -5,10 +5,13 @@
 
 CREATE TABLE t_users (
     id                 integer GENERATED ALWAYS AS IDENTITY,
+    -- identifiant du compte Supabase Auth, porté par le jeton de session
+    auth_user_id       uuid         NOT NULL,
     email_address      varchar(250) NOT NULL,
     user_name          varchar(50)  NOT NULL,
     interface_language char(2)      NOT NULL,
     CONSTRAINT t_users_pk PRIMARY KEY (id),
+    CONSTRAINT t_users_auth_user_id_uk UNIQUE (auth_user_id),
     CONSTRAINT t_users_interface_language_ck CHECK (interface_language IN ('fr', 'en'))
 );
 -- deux adresses qui ne diffèrent que par la casse sont la même adresse
@@ -29,6 +32,7 @@ CREATE TABLE t_projects (
     id_format          integer      NOT NULL,
     project_title      varchar(100) NOT NULL,
     creation_date      timestamptz  NOT NULL,
+    modification_date  timestamptz  NOT NULL,
     jcard_title        varchar(100) NOT NULL,
     jcard_notes        text,
     primary_color      char(7)      NOT NULL,
