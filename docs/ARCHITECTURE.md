@@ -12,7 +12,7 @@
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (adresse e-mail et mot de passe), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
-| **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement des fichiers personnels par utilisateur via Row Level Security ; intégré au reste de Supabase. |
+| **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP). Seul le back écrit dans le stockage : il range chaque fichier personnel sous l'identifiant de son propriétaire et ne le sert au navigateur que par un lien signé, valable quelques minutes. La bibliothèque commune est publique. Intégré au reste de Supabase. |
 | **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
 | **Import de playlists** | API publique de Deezer | Lecture d'une playlist publique à partir de son URL : titre, artiste et durée de chaque morceau, sans clé, sans compte à relier et sans coût. |
@@ -25,6 +25,8 @@
 ## 2. Découplage front / back
 
 Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
+
+Le navigateur appelle l'API directement, en joignant le jeton de session à chaque requête ; l'API n'accepte que les requêtes venant du domaine du front (CORS). Il ne s'adresse à Supabase que pour se connecter (Auth) et pour lire un fichier par un lien signé que le back lui a délivré (Storage).
 
 Aucun appel direct du frontend vers les services tiers (IA, musique) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
 
