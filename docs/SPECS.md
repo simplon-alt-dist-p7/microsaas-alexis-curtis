@@ -4,7 +4,7 @@
 
 ## 1. User stories
 
-Chaque user story est suivie dans GitHub (issues #17 à #28) avec ses critères d'acceptation ; les scénarios de la section 3 en décrivent le comportement observable.
+Chaque user story est suivie dans GitHub par une issue, avec ses critères d'acceptation ; les scénarios de la section 3 en décrivent le comportement observable.
 
 - **US-01 — Création de compte.** En tant que créateur de mixtape, je veux créer un compte sur Curtis, afin de pouvoir sauvegarder et reprendre mes projets entre plusieurs sessions.
 - **US-02 — Reprise d'un projet.** En tant qu'utilisateur connecté, je veux retrouver mes projets précédemment sauvegardés, afin de poursuivre un travail entamé sans repartir de zéro.
@@ -18,6 +18,8 @@ Chaque user story est suivie dans GitHub (issues #17 à #28) avec ses critères 
 - **US-10 — Export PDF imprimable.** En tant que créateur de mixtape, je veux exporter ma J-card et mes étiquettes dans un PDF prêt à imprimer, avec traits de coupe et lignes de pliage, afin de produire l'objet chez moi ou chez un imprimeur.
 - **US-11 — Optimisation A4.** En tant que créateur de mixtape, je veux que le PDF soit optimisé pour le format A4 avec un maximum d'exemplaires par feuille, afin d'économiser le papier et de limiter les chutes.
 - **US-12 — Recommandations d'impression.** En tant que créateur de mixtape sans expérience graphique, je veux recevoir une recommandation de support et de grammage pour chaque pièce, afin de choisir le bon papier sans connaissances techniques préalables.
+- **US-13 — Gestion du compte.** En tant qu'utilisateur connecté, je veux modifier mon nom, mon adresse e-mail, ma langue et mon mot de passe, ou supprimer mon compte, afin de garder la maîtrise de mes informations.
+- **US-14 — Suppression d'un projet.** En tant qu'utilisateur connecté, je veux supprimer un projet dont je n'ai plus besoin, afin de garder une liste de projets à jour.
 
 ## 2. Règles de composition et de mise en page
 
@@ -300,4 +302,28 @@ Feature: Création d'une J-card de cassette prête à imprimer
     When je me connecte sur Curtis
     Then je retrouve mon projet exactement dans l'état où je l'avais laissé
     And je peux reprendre l'édition sans étape intermédiaire
+
+  Scenario: Suppression d'un projet
+    Given j'ai plusieurs projets dans Mes projets
+    When je supprime l'un d'eux et je confirme
+    Then il disparaît de Mes projets avec ses exports
+    And mes visuels restent disponibles pour mes autres projets
+
+  Scenario: Modification du compte
+    Given je suis un utilisateur connecté
+    When je modifie mon nom, mon adresse e-mail ou mon mot de passe
+    Then la modification est enregistrée
+    And un changement d'adresse ne prend effet qu'après confirmation par un lien envoyé à la nouvelle adresse
+
+  Scenario: Mot de passe oublié
+    Given j'ai un compte mais j'ai oublié mon mot de passe
+    When je demande à le réinitialiser depuis l'écran de connexion
+    Then je reçois un lien par e-mail
+    And je choisis un nouveau mot de passe d'au moins 12 caractères
+
+  Scenario: Suppression du compte
+    Given je suis un utilisateur connecté
+    When je supprime mon compte et je confirme
+    Then mon compte, mes projets, mes visuels et mes PDF sont effacés
+    And je ne peux plus me connecter avec ce compte
 ```

@@ -135,7 +135,7 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 **Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
 
-**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
+**Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse, sa langue et son mot de passe, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
 
 **Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
 
