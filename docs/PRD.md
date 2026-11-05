@@ -121,7 +121,7 @@ Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrich
 ### Risques et mitigations
 
 1. **API Deezer.** Le seul import musical de la V1 repose sur l'API publique de Deezer, qui ne lit que les playlists publiques. Ses conditions d'utilisation réservent l'accès à un usage personnel et non commercial et soumettent tout autre usage à l'accord préalable de Deezer, qui peut aussi modifier ou retirer l'accès sans préavis.
-   - *Mitigation* — l'accord de Deezer est demandé avant la mise en ligne ; la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
+   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
 
 2. **Coûts et quotas IA.** Gemini Flash fonctionne sur une offre gratuite ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
    - *Mitigation* — architecture découplée permettant de changer de fournisseur ; dégradation gracieuse si quota atteint (l'IA devient temporairement indisponible, le parcours n'est pas bloqué).
