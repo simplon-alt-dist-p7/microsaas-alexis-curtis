@@ -6,7 +6,7 @@
 
 | Brique | Choix | Justification |
 |---|---|---|
-| **Frontend** | Next.js (TypeScript, App Router) | Rendu hybride : les pages publiques (accueil, projet exemple) sont générées au déploiement et servies par le CDN (SSG), donc rapides, sobres et bien référencées ; les écrans de l'application sont rendus dans le navigateur (CSR), qui appelle l'API. Pas de SSR : aucune page n'a besoin d'être recalculée sur le serveur à chaque visite. Écosystème React mature. |
+| **Frontend** | Next.js (TypeScript, App Router) | Rendu hybride : les pages publiques (accueil, projet exemple) sont générées au déploiement et servies par le CDN (SSG), donc rapides, sobres et bien référencées ; les écrans de l'application sont rendus dans le navigateur (CSR), qui appelle l'API. Pas de SSR : aucune page n'a besoin d'être recalculée sur le serveur à chaque visite. Composants serveur par défaut, composants client (`use client`) pour les seuls écrans interactifs (§ 6). Écosystème React mature. |
 | **Style** | SCSS modulaire | Maîtrise fine du design system éditorial (Saville / Rams) ; pas de dépendance à un framework UI lourd. |
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
@@ -94,6 +94,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 - **Pagination par défaut** sur toute liste retournée par l'API, avec une taille de page bornée. Pas de liste « infinie » sans contrôle.
 - **Cache** — CDN Vercel sur les assets statiques du front (images, fonts, bundles JS) avec invalidation versionnée ; cache HTTP backend sur les réponses API déterministes (cache court par défaut, ajustable par endpoint).
 - **Payloads limités** via Prisma `select` : chaque réponse expose uniquement les champs consommés par l'écran. Pas d'over-fetching, pas d'objets imbriqués profonds par défaut.
+- **Moins de JavaScript envoyé** : avec l'App Router, les composants sont rendus sur le serveur par défaut ; seuls les écrans interactifs (éditeur, formulaires) envoient leur code au navigateur (`use client`).
 - **Pas de polling inutile** : les rafraîchissements sont initiés par l'utilisateur, aucune requête périodique en arrière-plan.
 - **Sauvegarde automatique différée** — l'éditeur enregistre le projet après une courte inactivité, en regroupant les modifications : une requête par salve de changements, pas une par frappe, et aucun bouton « Enregistrer ».
 - **Éditeur de composition côté client** — les éléments posés sur les pièces sont manipulés dans le navigateur et persistés en coordonnées **millimétriques**, jamais en pixels : le rendu PDF serveur reprend ces cotes telles quelles, ce qui garantit qu'un élément placé à 12,5 mm du bord y sera imprimé. La rotation est stockée en degrés. Aucune image n'est rasterisée à l'édition : le visuel normalisé sert au rendu final.
