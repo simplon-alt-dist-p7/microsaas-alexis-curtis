@@ -6,14 +6,14 @@
 
 | Brique | Choix | Justification |
 |---|---|---|
-| **Frontend** | Next.js (TypeScript, App Router, Server Components) | Rendu hybride SSR / SSG / CSR adapté au parcours guidé ; SEO de la landing ; expérience instantanée sur l'éditeur ; écosystème React mature. |
+| **Frontend** | Next.js (TypeScript, App Router) | Rendu hybride : les pages publiques (accueil, projet exemple) sont générées au déploiement et servies par le CDN (SSG), donc rapides, sobres et bien référencées ; les écrans de l'application sont rendus dans le navigateur (CSR), qui appelle l'API. Pas de SSR : aucune page n'a besoin d'être recalculée sur le serveur à chaque visite. Écosystème React mature. |
 | **Style** | SCSS modulaire | Maîtrise fine du design system éditorial (Saville / Rams) ; pas de dépendance à un framework UI lourd. |
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
 | **Authentification** | Supabase Auth | Délégation de l'authentification (adresse e-mail et mot de passe), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
 | **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP). Seul le back écrit dans le stockage : il range chaque fichier personnel sous l'identifiant de son propriétaire et ne le sert au navigateur que par un lien signé, valable quelques minutes. La bibliothèque commune est publique. Intégré au reste de Supabase. |
-| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
+| **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`) ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
 | **Import de playlists** | API publique de Deezer | Lecture d'une playlist publique à partir de son URL : titre, artiste et durée de chaque morceau, sans clé, sans compte à relier et sans coût. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
