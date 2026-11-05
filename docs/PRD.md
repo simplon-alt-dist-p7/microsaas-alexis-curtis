@@ -1,6 +1,6 @@
 # PRD — Curtis
 
-> Besoin, cible, fonctionnalité, limites, contraintes et risques de Curtis V1.
+> Problème, cible, périmètre et caractéristiques de Curtis V1.
 
 ## 1. Problème
 
@@ -12,7 +12,7 @@ Sur le sous-reddit r/cassetteculture, un utilisateur résume :
 >
 > *Trad. : « Je n'arrive littéralement pas à concevoir et imprimer des J-cards correctement, je me trompe toujours sur les dimensions. Je suis complètement débutant avec Photoshop et GIMP. »*
 
-**Le besoin :**
+**Jobs To Be Done :**
 
 > *Quand je finalise une mixtape cassette, je veux concevoir la J-card et les étiquettes en quelques minutes, pour que l'objet reflète le soin que j'ai mis à la liste des titres.*
 
@@ -35,13 +35,22 @@ Sorties cassette en tirages limités, diffusées sur Bandcamp et en concert. Les
 
 ### Le trait commun
 
-Toute la cible partage un attachement aux supports physiques, la valorisation du geste et du temps investi, et la recherche d'un outil qui livre du premier coup.
+Toute la cible partage un attachement aux supports physiques, la valorisation du geste et du temps investi, et la recherche d'un outil qui livre du premier coup. *The Cassette Tape Comeback* (80sBaby, 2026) résume ce rapport à l'objet — *« It says: I spent actual time on this, for you. »* — citation complète et traduction dans [`recherche-jtbd.md`](./recherche-jtbd.md), source 2.
 
 ### Public élargi
 
 Curtis reste utilisable par d'autres profils — labels cassette indépendants, pédagogues, animateurs radio, collectifs culturels, collectionneurs et archivistes. Ces usages ne sont pas au centre de la conception V1, mais ils n'en sont pas exclus.
 
-## 3. Fonctionnalité principale (V1)
+## 3. Proposition de valeur unique
+
+Curtis transforme une liste de titres en J-card et étiquettes de cassette prêtes à imprimer en quelques minutes, sans formation graphique, par un éditeur visuel guidé qui s'appuie sur la musique elle-même.
+
+Deux éléments distinguent Curtis de l'offre existante.
+
+1. **Un outil tout-en-un dédié cassette, droit au but** — parcours guidé en 5 étapes, formats C46/C60/C90 nativement, export PDF A4 prêt à imprimer. Curtis livre du premier coup ce que les outils existants demandent d'assembler ou de bricoler. Une assistance IA discrète et optionnelle (palette, titre) accompagne le parcours sans jamais s'imposer.
+2. **Une direction artistique éditoriale assumée** — inspirée de Peter Saville et Dieter Rams, elle complète l'esprit DIY de la culture cassette d'une identité graphique forte plutôt que de s'y opposer.
+
+## 4. Fonctionnalité principale (V1)
 
 **Éditeur visuel tout-en-un de J-card et d'étiquettes pour cassette audio, avec export PDF prêt à imprimer.**
 
@@ -81,17 +90,35 @@ L'utilisateur accepte, ajuste ou refuse chaque proposition : l'IA accélère, el
 
 Curtis V1 est entièrement gratuit, sans filigrane ni fonctionnalité bridée : l'éditeur, le parcours guidé et l'export PDF complet sont servis à tous.
 
-## 4. Hors-périmètre
+## 5. Métriques de succès
 
-Trois cas d'usage sortent du périmètre de Curtis :
+Trois métriques observables suffisent à valider Curtis V1 :
+
+1. **Taux de complétion du parcours** — la proportion des projets démarrés (étape « Liste des titres » initiée) qui aboutissent à un export PDF. C'est la métrique cœur de l'utilité produit : un taux faible signale une friction dans le parcours guidé.
+2. **PDF exportés par utilisateur actif mensuel** — un usage répété montre que Curtis s'intègre aux rituels de la cible, au lieu de rester un essai sans suite.
+3. **Délai jusqu'au premier export** — le délai médian entre la création du compte et le premier export PDF ; il vérifie que la promesse de rapidité du JTBD se traduit en pratique.
+
+Les seuils cibles seront calibrés après une période d'observation ; aucune projection chiffrée n'est posée en amont.
+
+## 6. Hors-périmètre
+
+Trois cas d'usage sortent durablement du périmètre Curtis, dans toutes les séquences planifiées :
 
 - **Génération de musique.** Curtis travaille à partir d'une liste de titres existante. Aucune fonctionnalité de composition, de mixage ou de mastering.
 - **Autres formats supports.** Curtis est strictement cassette audio : ni vinyle, ni CD, ni MiniDisc, ni K7 vidéo, ni DAT.
 - **Collaboration multi-utilisateur en temps réel.** Pas de mode atelier (classes, groupes pédagogiques) où plusieurs personnes éditeraient simultanément un même projet.
 
-## 5. Contraintes et risques
+Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrichie, imports musicaux additionnels, preview 3D, dashboard et partage, archivage, impression et livraison) ne sont pas hors-périmètre : elles relèvent de séquences ultérieures de développement.
 
-Curtis V1 fonctionne sans coût : Vercel, Render, Supabase, le fournisseur d'IA et l'API de Deezer sont utilisés dans leurs offres gratuites.
+## 7. Hypothèses et risques
+
+### Hypothèses à valider
+
+1. **La scène cassette restera active.** Les signaux convergent — rapport mensuel Bandcamp Daily, presse culturelle, fils Reddit sur la J-card — mais la dynamique de cette niche reste à confirmer dans la durée.
+2. **La cible privilégiera la simplicité au pouvoir d'expression.** Un outil guidé, limité mais qui livre du premier coup, l'emporte sur un outil exhaustif mais complexe.
+3. **Curtis V1 tient dans les offres gratuites.** Vercel, Render, Supabase et le fournisseur IA sont utilisés dans leurs limites gratuites ; aucun volume critique n'est requis pour exister.
+
+### Risques et mitigations
 
 1. **API Deezer.** Le seul import musical de la V1 repose sur l'API publique de Deezer, qui ne lit que les playlists publiques. Ses conditions d'utilisation réservent l'accès à un usage personnel et non commercial et soumettent tout autre usage à l'accord préalable de Deezer, qui peut aussi modifier ou retirer l'accès sans préavis.
    - *Mitigation* — l'accord de Deezer est demandé avant la mise en ligne ; la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
