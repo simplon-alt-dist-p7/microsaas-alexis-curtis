@@ -102,7 +102,7 @@ Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur
 
 ## 7. Choix d'accessibilité
 
-Cible : **WCAG 2.1 niveau AA** (dont le RGAA est la déclinaison française). Les valeurs de contraste et les décisions de charte sont dans [`DESIGN.md`](./DESIGN.md) § 3 ; ce chapitre porte les moyens techniques de les tenir en production.
+Cible : **WCAG 2.1 niveau AA** (dont le RGAA est la déclinaison française). Les valeurs de contraste sont dans [`DESIGN.md`](./DESIGN.md) § 1 ; ce chapitre porte les moyens techniques de les tenir en production.
 
 ### Structure et sémantique
 
@@ -110,7 +110,7 @@ Balises natives d'abord (`button`, `nav`, `main`, `label`, `fieldset`), ARIA seu
 
 ### Navigation au clavier
 
-L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre de tabulation conforme à l'ordre de lecture, focus visible sur tout élément interactif (état `Focus` du composant `Button`, anneau de 3 px lié à un token), piège de focus dans les superpositions (suggestion IA, préférences) avec retour au déclencheur à la fermeture, et lien d'évitement vers le contenu principal.
+L'intégralité du parcours en cinq étapes est franchissable sans souris. Ordre de tabulation conforme à l'ordre de lecture, focus visible sur tout élément interactif (anneau de 3 px), piège de focus dans les superpositions (suggestion IA, préférences) avec retour au déclencheur à la fermeture, et lien d'évitement vers le contenu principal.
 
 ### Préférences du système
 
