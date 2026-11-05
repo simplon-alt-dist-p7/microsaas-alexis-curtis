@@ -2,7 +2,7 @@
 
 > Maquette de Curtis V1 : écrans, enchaînement et accessibilité.
 
-**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 28 écrans (17 mobile 390 × 980, 11 desktop 1440 × 1024), prototype cliquable. L'enchaînement des écrans est formalisé par un diagramme d'états-transitions UML : [`diagrams/screen-flow.png`](./diagrams/screen-flow.png). Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
+**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 28 écrans (17 mobile 390 × 980, 11 desktop 1440 × 1024), prototype cliquable. L'enchaînement des écrans est formalisé par un diagramme d'états-transitions UML : [`diagrams/screen-flow.png`](./diagrams/screen-flow.png). Les préférences (`M11`), qui s'ouvrent depuis la barre de n'importe quel écran sans en changer, n'y figurent pas. Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
 
 ## 1. Accessibilité
 
