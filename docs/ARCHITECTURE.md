@@ -49,7 +49,7 @@ Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`,
 
 ### 4.2 Métier
 
-Les **services** portent la logique applicative : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD.
+Les **services** portent la logique applicative : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'export du PDF, fonctionnalité principale, est détaillé par un extrait du diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) et par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
 
 ### 4.3 Accès données
 
