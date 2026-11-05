@@ -11,15 +11,16 @@
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
-| **Authentification** | Supabase Auth | Délégation de l'authentification (email/password, providers OAuth), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
+| **Authentification** | Supabase Auth | Délégation de l'authentification (adresse e-mail et mot de passe), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
 | **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP) ; cloisonnement des fichiers personnels par utilisateur via Row Level Security ; intégré au reste de Supabase. |
 | **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`), compatible Server Components ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
+| **Import de playlists** | API publique de Deezer | Lecture d'une playlist publique à partir de son URL : titre, artiste et durée de chaque morceau, sans clé, sans compte à relier et sans coût. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. |
 | **Hébergement back** | Render | Hébergement de services web avec une offre gratuite, reverse-proxy et terminaison TLS gérés, déploiement Git, montée en puissance verticale à la demande. |
 
-**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash).
+**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash) et à la gratuité de l'API publique de Deezer.
 
 ## 2. Découplage front / back
 
@@ -68,7 +69,7 @@ Aucune donnée utilisateur ne traverse une couche sans avoir été validée et t
 
 ### Authentification
 
-Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail + mot de passe, et Spotify (OAuth) en V1 — le même consentement sert à l'import de playlists. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les tokens de rafraîchissement permettent une persistance de session sécurisée.
+Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail et mot de passe. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Les jetons de rafraîchissement permettent une persistance de session sécurisée.
 
 ### Stockage des secrets
 
@@ -124,16 +125,16 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 ## 8. Données personnelles et accès à la base
 
-**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface, l'identifiant Spotify quand la connexion passe par Spotify (géré par Supabase Auth, jamais stocké en clair dans les tables applicatives), et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
+**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
 
-**Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets ; l'import Spotify repose sur le consentement explicite donné lors de l'autorisation OAuth, révocable depuis le compte Spotify.
+**Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets.
 
 **Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
 
 **Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse et sa langue, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
 
-**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Spotify (import), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte.
+**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
 
 **Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, limité au DML sur les sept tables, sans droit de création ni de suppression d'objets ; le rôle Supabase utilisé par le client, confiné par les politiques Row Level Security aux lignes du compte connecté. Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
 
-**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. La connexion par Spotify ne crée aucun mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).
+**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).

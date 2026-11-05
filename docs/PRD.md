@@ -58,7 +58,7 @@ Deux éléments distinguent Curtis de l'offre existante.
 
 Le parcours suit cinq étapes linéaires.
 
-1. **Liste des titres** — saisie manuelle (titre, artiste, durée) ou import depuis une playlist Spotify via URL (OAuth utilisateur). Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face.
+1. **Liste des titres** — saisie manuelle (titre, artiste, durée) ou import d'une playlist Deezer publique à partir de son URL. Curtis répartit automatiquement les morceaux entre les Faces A et B selon la durée du format choisi ; l'utilisateur peut ajuster cette répartition manuellement via une jauge de durée par face.
 2. **J-card** — composition de la jaquette pliée : 3 à 5 volets, rabat arrière standard ou court, variante U-card pour les boîtiers sans ergots, recto et verso composés séparément. **Tout est élément** : le modèle choisi (Sombre, Blanc ou Vermillon) pose un jeu d'éléments de départ liés au projet — titre, liste des titres, mentions, durée — que l'utilisateur déplace, redimensionne, fait pivoter ou supprime, comme ceux qu'il ajoute lui-même : textes libres, images personnelles, badges et motifs de la bibliothèque commune. Le modèle est un point de départ, jamais une contrainte : l'utilisateur renseigne le titre imprimé et les mentions, choisit la palette et la typographie, et règle l'affichage de la liste (numéros, durées).
 3. **Étiquette Face A** — composition de l'étiquette autocollante, avec les mêmes éléments et les mêmes outils que la J-card. Forme au choix (coins arrondis, trous des moyeux), organisation de départ posée par le modèle et jamais imposée, couleur de fond propre à l'étiquette, réassortie à la J-card d'un clic.
 4. **Étiquette Face B** — idem pour la face B.
@@ -72,7 +72,7 @@ Les cotes de l'objet, les règles de composition, la mise en page A4 et les supp
 - **Visuels** : les images déposées (JPG ou PNG, 5 Mo au plus) restent dans les visuels de l'utilisateur et se réutilisent d'un projet à l'autre ; une bibliothèque commune de badges et de motifs est fournie à tous.
 - **Interface bilingue français / anglais.** La langue est un réglage du compte : elle suit l'utilisateur d'un appareil à l'autre et s'applique aux communications qui lui sont adressées. Au premier accès, Curtis retient celle du navigateur. Le contenu saisi (titres, artistes, mentions) n'est jamais traduit.
 - **Thème clair, sombre ou réglage du système.** Le thème sombre relève du confort de lecture et de l'accessibilité, pas de l'éco-conception : le gain de consommation, réel sur écran OLED, est nul sur LCD. Par défaut, Curtis suit le système d'exploitation ; la préférence est conservée sur le terminal, pas sur le compte. **Les aperçus de la J-card et des étiquettes ne suivent pas le thème** : ils représentent un objet imprimé et conservent leurs couleurs réelles.
-- Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec l'offre gratuite de l'hébergeur (calibré après les premières mesures d'usage). Connexion par adresse e-mail et mot de passe, ou par Spotify : l'autorisation Spotify sert aussi à l'import de playlists.
+- Compte utilisateur et sauvegarde cloud des projets, dans la limite d'un quota compatible avec l'offre gratuite de l'hébergeur (calibré après les premières mesures d'usage). Connexion par adresse e-mail et mot de passe.
 - **Sauvegarde automatique** : chaque modification est enregistrée sans action de l'utilisateur ; l'interface n'a pas de bouton « Enregistrer ».
 - **Mes projets** : liste filtrable (toutes, brouillons, prêtes). Un projet est *prêt* dès qu'il a au moins un export ; l'ouvrir donne accès à son dernier PDF, retéléchargeable sans rien regénérer.
 - **Voir un exemple**, sur l'accueil, ouvre le projet témoin « Nuit blanche » à l'étape J-card, en lecture seule et sans compte.
@@ -120,8 +120,8 @@ Les fonctionnalités prévues mais non livrées dans la V1 (assistance IA enrich
 
 ### Risques et mitigations
 
-1. **API Spotify.** Le seul import musical de la V1 dépend de l'API Spotify : limites de débit (fenêtre glissante de 30 secondes, seuil non publié et dépendant du mode de l'application), conditions d'utilisation, OAuth utilisateur obligatoire. Un changement de conditions ou une suspension d'accès rompraient l'import.
-   - *Mitigation* — la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
+1. **API Deezer.** Le seul import musical de la V1 repose sur l'API publique de Deezer, qui ne lit que les playlists publiques. Ses conditions d'utilisation réservent l'accès à un usage personnel et non commercial et soumettent tout autre usage à l'accord préalable de Deezer, qui peut aussi modifier ou retirer l'accès sans préavis.
+   - *Mitigation* — l'accord de Deezer est demandé avant la mise en ligne ; la saisie manuelle reste le filet de sécurité ; l'architecture d'import est conçue pour accueillir d'autres fournisseurs.
 
 2. **Coûts et quotas IA.** Gemini Flash fonctionne sur une offre gratuite ; une montée en charge ou une évolution des conditions pourrait basculer Curtis hors gratuité.
    - *Mitigation* — architecture découplée permettant de changer de fournisseur ; dégradation gracieuse si quota atteint (l'IA devient temporairement indisponible, le parcours n'est pas bloqué).

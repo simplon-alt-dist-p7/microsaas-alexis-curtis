@@ -9,7 +9,7 @@ Chaque user story est suivie dans GitHub (issues #17 à #28) avec ses critères 
 - **US-01 — Création de compte.** En tant que créateur de mixtape, je veux créer un compte sur Curtis, afin de pouvoir sauvegarder et reprendre mes projets entre plusieurs sessions.
 - **US-02 — Reprise d'un projet.** En tant qu'utilisateur connecté, je veux retrouver mes projets précédemment sauvegardés, afin de poursuivre un travail entamé sans repartir de zéro.
 - **US-03 — Saisie manuelle de la liste des titres.** En tant que créateur de mixtape, je veux saisir manuellement les titres, artistes et durées de ma liste de titres, afin de la composer librement quand mes morceaux ne viennent pas d'un service en ligne.
-- **US-04 — Import depuis Spotify.** En tant que créateur de mixtape, je veux importer une playlist Spotify via son URL, afin de ne pas ressaisir les morceaux d'une playlist que j'ai déjà constituée.
+- **US-04 — Import depuis Deezer.** En tant que créateur de mixtape, je veux importer une de mes playlists Deezer à partir de son URL, afin de ne pas ressaisir les morceaux d'une playlist que j'ai déjà constituée.
 - **US-05 — Répartition Face A / Face B.** En tant que créateur de mixtape, je veux que Curtis répartisse automatiquement ma liste de titres sur les faces A et B selon le format de cassette choisi (C46, C60, C90) et que je puisse ensuite ajuster cette répartition avec une jauge de durée par face, afin de respecter la durée disponible sans calcul tout en gardant la main sur l'ordre final.
 - **US-06 — Composition visuelle de la J-card.** En tant que créateur de mixtape, je veux composer visuellement la J-card de ma cassette (image de couverture, liste des titres, mentions), afin de donner une identité graphique cohérente à mon objet.
 - **US-07 — Suggestion de palette de couleurs.** En tant que créateur de mixtape, je veux recevoir une suggestion de palette de couleurs cohérente avec ma liste de titres, afin d'avoir une base d'inspiration sans partir d'une page blanche.
@@ -83,12 +83,18 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Then je reçois un PDF prêt à imprimer avec traits de coupe et lignes de pliage
     And le PDF est optimisé pour le format A4
 
-  Scenario: Import d'une playlist Spotify
+  Scenario: Import d'une playlist Deezer
     Given je suis un utilisateur connecté
     And j'ai créé un nouveau projet pour une cassette C90
-    When je fournis l'URL d'une playlist Spotify publique
-    And j'autorise Curtis à accéder à mon compte Spotify
+    When je fournis l'URL d'une playlist Deezer publique
     Then Curtis importe les titres, artistes et durées de la playlist
+
+  Scenario: Échec de l'import d'une playlist
+    Given j'ai créé un nouveau projet
+    When je fournis l'URL d'une playlist Deezer privée ou inexistante
+    Then aucun morceau n'est importé
+    And Curtis m'indique qu'il ne trouve aucune playlist publique à cette adresse
+    And la saisie manuelle reste disponible
 
   Scenario: Répartition automatique Face A / Face B avec ajustement manuel
     Given mon projet contient une liste de titres (saisie manuellement ou importée)
@@ -275,12 +281,6 @@ Feature: Création d'une J-card de cassette prête à imprimer
     Given je découvre Curtis sans être connecté
     When je choisis « Voir un exemple »
     Then j'ouvre le projet témoin à l'étape J-card, en lecture seule
-
-  Scenario: Connexion par Spotify
-    Given j'ai un compte Spotify
-    When je me connecte à Curtis avec Spotify
-    Then mon compte Curtis est créé ou retrouvé
-    And l'autorisation donnée sert aussi à importer mes playlists
 
   Scenario: Sauvegarde automatique
     Given je modifie mon projet à n'importe quelle étape
