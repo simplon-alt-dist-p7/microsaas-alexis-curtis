@@ -20,7 +20,7 @@
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
 | **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. Relaie aussi les appels `/api/…` vers le back (§ 2). |
 | **Hébergement back** | Render | Hébergement de services web avec une offre gratuite, reverse-proxy et terminaison TLS gérés, déploiement Git, montée en puissance verticale à la demande. |
-| **Tests** | Jest, Playwright et axe-core | Jest, fourni avec NestJS, sert aux tests unitaires du front comme du back : un seul outil à maîtriser. Playwright parcourt l'application dans de vrais navigateurs, et axe-core y contrôle l'accessibilité (§ 7). |
+| **Tests** | Jest, Playwright et axe-core | Jest, fourni avec NestJS, sert au front comme au back : tests unitaires de la logique pure, tests d'intégration sur un vrai PostgreSQL. Playwright joue les parcours critiques dans de vrais navigateurs, et axe-core y contrôle l'accessibilité (§ 7). Stratégie et plan de test : [`TESTS.md`](./TESTS.md). |
 
 **Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash + un service SMTP) et à la gratuité de l'API publique de Deezer.
 

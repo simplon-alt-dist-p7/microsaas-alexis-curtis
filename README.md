@@ -21,9 +21,10 @@ Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 - [`docs/SPECS.md`](./docs/SPECS.md) — user stories, règles de composition et de mise en page
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — maquette Figma, écrans, accessibilité
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — stack, couches, sécurité, sobriété, accessibilité technique
+- [`docs/TESTS.md`](./docs/TESTS.md) — plan de test : stratégie, environnements, cas de test, campagnes
 - [`docs/diagrams/`](./docs/diagrams/) — diagrammes UML (cas d'utilisation, classes, séquence, déploiement, enchaînement des écrans) et MERISE (MCD, MLD, schéma physique)
 - [`docs/benchmark.md`](./docs/benchmark.md) et [`docs/recherche-jtbd.md`](./docs/recherche-jtbd.md) — concurrence et sources du besoin
-- [`db/`](./db/) — scripts PostgreSQL : création de la base, rôle du back et RLS, jeu d'essai, sauvegarde et restauration
+- [`db/`](./db/) — scripts PostgreSQL : création de la base, rôle du back et RLS, jeu d'essai, tests, sauvegarde et restauration
 
 ## Licence
 
