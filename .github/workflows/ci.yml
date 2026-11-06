@@ -1,0 +1,85 @@
+# Intégration continue de Curtis : à chaque pull request, et à chaque push sur dev, staging et main.
+# Règle du projet : une pull request ne se fusionne que si tous les jobs passent.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, staging, main]
+
+# Une nouvelle poussée sur la même branche annule l'exécution en cours (sobriété).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Le jeton de la CI ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: Conventional Commits
+    # les commits se vérifient quand une pull request les apporte
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Vérifier le message de chaque commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # type(portée facultative)!: description ; les commits de fusion ne sont pas vérifiés
+          convention='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: .+'
+          invalid=$(git log --no-merges --format='%s' "$BASE_SHA..$HEAD_SHA" | grep -v -E "$convention" || true)
+          if [ -n "$invalid" ]; then
+            echo "Ces commits ne suivent pas les Conventional Commits :"
+            echo "$invalid"
+            exit 1
+          fi
+          echo "Tous les commits suivent les Conventional Commits."
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # tout l'historique : un secret effacé reste lisible dans les anciens commits
+          fetch-depth: 0
+      - name: Chercher des secrets dans tout l'historique (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  database:
+    name: Base de données
+    runs-on: ubuntu-latest
+    services:
+      # base jetable en mémoire vive (tmpfs), sans mot de passe : elle ne vit que le temps du job
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: curtis_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: curtis_test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Créer la base (schema.sql, roles.sql, seed.sql)
+        run: |
+          for script in schema roles seed; do
+            psql -v ON_ERROR_STOP=1 --quiet -f "db/$script.sql"
+          done
+      - name: Tester la base (tests.sql)
+        run: psql -v ON_ERROR_STOP=1 --quiet -f db/tests.sql
