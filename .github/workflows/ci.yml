@@ -1,5 +1,5 @@
 # Intégration continue de Curtis : à chaque pull request, et à chaque push sur dev, staging et main.
-# Une pull request ne se fusionne que si tous les jobs passent (protection des branches).
+# Règle du projet : une pull request ne se fusionne que si tous les jobs passent.
 name: CI
 
 on:
