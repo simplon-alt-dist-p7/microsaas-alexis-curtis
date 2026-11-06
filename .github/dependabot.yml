@@ -1,0 +1,8 @@
+# Veille de sécurité : Dependabot propose chaque mois la mise à jour des actions de la CI.
+# Les paquets npm du front et du back s'ajouteront ici quand leurs projets existeront.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
