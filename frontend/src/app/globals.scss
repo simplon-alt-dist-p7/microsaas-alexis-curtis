@@ -1,0 +1,12 @@
+// Styles communs à tout le site. Les tokens de la charte (docs/DESIGN.md)
+// arriveront avec les premiers écrans.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
