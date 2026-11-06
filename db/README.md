@@ -2,7 +2,7 @@
 
 Ordre d'exécution sur une base vide :
 
-1. [`mpd.sql`](./mpd.sql) — tables, contraintes et formats de cassette
+1. [`schema.sql`](./schema.sql) — tables, contraintes et formats de cassette
 2. [`roles.sql`](./roles.sql) — rôle du back, droits d'accès et RLS
 3. [`seed.sql`](./seed.sql) — jeu d'essai, sur la base de test uniquement
 

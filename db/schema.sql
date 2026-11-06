@@ -4,18 +4,53 @@
 -- viennent de l'API.
 
 CREATE TABLE t_users (
-    id                 integer GENERATED ALWAYS AS IDENTITY,
-    -- identifiant du compte Supabase Auth, porté par le jeton de session
-    auth_user_id       uuid         NOT NULL,
-    email_address      varchar(250) NOT NULL,
-    user_name          varchar(50)  NOT NULL,
-    interface_language char(2)      NOT NULL,
+    id                      integer GENERATED ALWAYS AS IDENTITY,
+    email_address           varchar(250) NOT NULL,
+    user_name               varchar(50)  NOT NULL,
+    interface_language      char(2)      NOT NULL,
+    -- empreinte Argon2id du mot de passe (format PHC) : jamais le mot de passe lui-même
+    password_hash           varchar(255) NOT NULL,
+    -- vide tant que l'adresse n'est pas confirmée
+    email_confirmation_date timestamptz,
+    -- nouvelle adresse en attente de confirmation ; l'adresse actuelle reste valable jusque-là
+    pending_email_address   varchar(250),
     CONSTRAINT t_users_pk PRIMARY KEY (id),
-    CONSTRAINT t_users_auth_user_id_uk UNIQUE (auth_user_id),
     CONSTRAINT t_users_interface_language_ck CHECK (interface_language IN ('fr', 'en'))
 );
 -- deux adresses qui ne diffèrent que par la casse sont la même adresse
 CREATE UNIQUE INDEX t_users_email_address_uk ON t_users (upper(email_address));
+
+-- Une session par appareil connecté. Le navigateur garde le jeton dans un cookie
+-- httpOnly ; la base n'en garde que l'empreinte (SHA-256), jamais le jeton lui-même.
+CREATE TABLE t_sessions (
+    id              integer GENERATED ALWAYS AS IDENTITY,
+    id_user         integer     NOT NULL,
+    token_hash      char(64)    NOT NULL,
+    creation_date   timestamptz NOT NULL,
+    expiration_date timestamptz NOT NULL,
+    CONSTRAINT t_sessions_pk PRIMARY KEY (id),
+    CONSTRAINT t_sessions_id_user_fk FOREIGN KEY (id_user) REFERENCES t_users (id) ON DELETE CASCADE,
+    CONSTRAINT t_sessions_token_hash_uk UNIQUE (token_hash),
+    CONSTRAINT t_sessions_expiration_date_ck CHECK (expiration_date > creation_date)
+);
+-- retrouver ou fermer toutes les sessions d'un utilisateur (nouveau mot de passe, suppression du compte)
+CREATE INDEX t_sessions_id_user_ix ON t_sessions (id_user);
+
+-- Jetons à usage unique envoyés par e-mail : confirmation de l'adresse, réinitialisation
+-- du mot de passe, changement d'adresse. Seule l'empreinte (SHA-256) est stockée ;
+-- un jeton est supprimé dès qu'il a servi.
+CREATE TABLE t_account_tokens (
+    id              integer GENERATED ALWAYS AS IDENTITY,
+    id_user         integer     NOT NULL,
+    token_purpose   varchar(18) NOT NULL,
+    token_hash      char(64)    NOT NULL,
+    expiration_date timestamptz NOT NULL,
+    CONSTRAINT t_account_tokens_pk PRIMARY KEY (id),
+    CONSTRAINT t_account_tokens_id_user_fk FOREIGN KEY (id_user) REFERENCES t_users (id) ON DELETE CASCADE,
+    CONSTRAINT t_account_tokens_token_hash_uk UNIQUE (token_hash),
+    CONSTRAINT t_account_tokens_token_purpose_ck CHECK (token_purpose IN ('email_confirmation', 'password_reset', 'email_change'))
+);
+CREATE INDEX t_account_tokens_id_user_ix ON t_account_tokens (id_user);
 
 CREATE TABLE t_formats (
     id                    integer GENERATED ALWAYS AS IDENTITY,
