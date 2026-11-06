@@ -15,6 +15,19 @@ Front et back sont deux applications séparées qui communiquent par une API RES
 
 Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
+## Démarrer en local
+
+Prérequis : Node.js dans la version du fichier [`.nvmrc`](./.nvmrc), à sélectionner avec `nvm use` depuis la racine du dépôt.
+
+| | Front (`frontend/`) | Back (`backend/`) |
+|---|---|---|
+| Installer | `npm install` | `npm install` |
+| Lancer | `npm run dev` → http://localhost:3000 | `npm run start:dev` → http://localhost:3001/health |
+| Tester | `npm test` | `npm test` (unitaires), `npm run test:e2e` (routes) |
+| Vérifier | `npm run lint`, `npm run format:check` | `npm run lint`, `npm run format:check` |
+
+Les variables d'environnement attendues par le back sont listées dans [`backend/.env.example`](./backend/.env.example).
+
 ## Documentation
 
 - [`docs/PRD.md`](./docs/PRD.md) — problème, cible, périmètre V1, caractéristiques techniques
