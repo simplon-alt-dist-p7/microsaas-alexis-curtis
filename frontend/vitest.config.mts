@@ -1,0 +1,15 @@
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [react()],
+  // Résout l'alias @/* déclaré dans tsconfig.json.
+  resolve: { tsconfigPaths: true },
+  test: {
+    // jsdom simule un navigateur : les composants s'affichent comme dans une vraie page.
+    environment: 'jsdom',
+    // Testing Library s'appuie sur ces fonctions globales pour vider la page entre deux tests.
+    globals: true,
+    setupFiles: ['./vitest.setup.ts'],
+  },
+});

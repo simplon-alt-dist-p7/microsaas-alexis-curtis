@@ -8,8 +8,8 @@ Tester, c'est comparer un résultat attendu à un résultat obtenu ; un refus at
 
 | Niveau | Ce qui est testé | Outil | Repère |
 |---|---|---|---|
-| Unitaire | La logique pure : classes du domaine (`belongsTo`, `distributeTracks`, `isExpired`…), validation des entrées | Jest | ≈ 20 % |
-| Intégration | Repositories, services et routes de l'API sur une vraie base PostgreSQL ; composants de l'interface | Jest, Testing Library | ≈ 70 % |
+| Unitaire | La logique pure : classes du domaine (`belongsTo`, `distributeTracks`, `isExpired`…), validation des entrées | Vitest | ≈ 20 % |
+| Intégration | Repositories, services et routes de l'API sur une vraie base PostgreSQL ; composants de l'interface | Vitest, Testing Library | ≈ 70 % |
 | Base de données | Jeu d'essai, contraintes, droits (RLS) et cascades des scripts de `db/` | SQL ([`db/tests.sql`](../db/tests.sql)) | — |
 | Acceptation | Les parcours critiques, de bout en bout, dans de vrais navigateurs | Playwright | ≈ 10 % |
 
