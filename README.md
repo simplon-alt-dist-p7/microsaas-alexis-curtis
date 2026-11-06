@@ -11,7 +11,7 @@ Front et back sont deux applications séparées qui communiquent par une API RES
 - **Front** : Next.js + TypeScript + SCSS
 - **Back** : NestJS + Prisma
 - **BDD** : PostgreSQL (Supabase)
-- **Déploiement** : Vercel (front) · Render (back) · Supabase (BDD/Auth/Storage)
+- **Déploiement** : Vercel (front) · Render (back) · Supabase (BDD/Storage)
 
 Justification détaillée dans [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
