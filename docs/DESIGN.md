@@ -2,11 +2,11 @@
 
 > Maquette de Curtis V1 : écrans, enchaînement et accessibilité.
 
-**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 28 écrans (17 mobile 390 × 980, 11 desktop 1440 × 1024), prototype cliquable. L'enchaînement des écrans est formalisé par un diagramme d'états-transitions UML : [`diagrams/screen-flow.png`](./diagrams/screen-flow.png). Les préférences (`M11`), qui s'ouvrent depuis la barre de n'importe quel écran sans en changer, n'y figurent pas. Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
+**Maquette Figma** — [Curtis, maquette V1](https://www.figma.com/design/iqR7UtRxSqbWJTzMIxK4LD) · 32 écrans (21 mobile 390 × 980, 11 desktop 1440 × 1024), prototype cliquable. L'enchaînement des écrans est formalisé par un diagramme d'états-transitions UML : [`diagrams/screen-flow.png`](./diagrams/screen-flow.png). Les préférences (`M11`), qui s'ouvrent depuis la barre de n'importe quel écran sans en changer, n'y figurent pas. Chaque écran existe à trois niveaux de finition, du plus abstrait au plus fini : zoning (gabarits), wireframe, maquette.
 
 ## 1. Accessibilité
 
-L'accessibilité est le motif premier du thème sombre, et elle est vérifiée par calcul, pas à l'œil. Toutes les valeurs ci-dessous ont été mesurées sur les 28 écrans.
+L'accessibilité est le motif premier du thème sombre, et elle est vérifiée par calcul, pas à l'œil. Toutes les valeurs ci-dessous ont été mesurées sur les 32 écrans.
 
 Ce chapitre porte les **valeurs** ; les moyens techniques de les tenir en production (sémantique, clavier, tests automatisés) sont dans [`ARCHITECTURE.md`](./ARCHITECTURE.md) § 7. Cible commune : **WCAG 2.1 niveau AA**.
 
@@ -21,7 +21,7 @@ Ce chapitre porte les **valeurs** ; les moyens techniques de les tenir en produc
 | Texte sur le bouton moutarde | 14,18:1 | 14,18:1 | 4,5 |
 | Filets sur les surfaces | 3,04 → 3,53:1 | 3,01 → 3,77:1 | 3,0 (1.4.11) |
 
-**État vérifié : 0 échec de contraste sur les 28 écrans**, texte et éléments non textuels compris.
+**État vérifié : 0 échec de contraste sur les 32 écrans**, texte et éléments non textuels compris.
 
 Deux valeurs sont fixées par le calcul plutôt qu'à l'œil :
 
@@ -56,7 +56,7 @@ L'interface existe en français et en anglais ; la langue est un réglage du com
 
 **Deux formats, le mobile en premier.** La liste des titres naît le plus souvent sur le téléphone, là où se trouve la playlist : c'est là que le projet démarre. Le compte et la sauvegarde automatique permettent de le reprendre sur un ordinateur pour la composition fine, puis de l'imprimer depuis l'un ou l'autre, une imprimante domestique se pilotant depuis le téléphone en Wi-Fi. Concevoir d'abord pour 390 px impose aussi la contrainte la plus forte à chaque écran : ce qui tient sur mobile tient sur desktop, l'inverse n'est pas vrai.
 
-**Mobile (390 × 980)** — `M01` Accueil · `M02` Connexion · `M03` Mes projets (`M03a` vide) · `M04` Nouveau projet · `M05` à `M09` Étapes 1 à 5 (`M05a` saisie manuelle, `M05b` échec d'import, `M06a` fond, `M06b` suggestion IA, `M06c` élément sélectionné) · `M10` Terminé · `M11` Préférences. La maquette montre le contenu, pas le viewport : l'accueil fait 1 058 px de haut, l'étape 2 1 579 px et l'export 1 794 px, parce qu'ils portent le plus de contenu.
+**Mobile (390 × 980)** — `M01` Accueil · `M02` Connexion (`M02a` création de compte, `M02b` e-mail envoyé, `M02c` mot de passe oublié, `M02d` nouveau mot de passe) · `M03` Mes projets (`M03a` vide) · `M04` Nouveau projet · `M05` à `M09` Étapes 1 à 5 (`M05a` saisie manuelle, `M05b` échec d'import, `M06a` fond, `M06b` suggestion IA, `M06c` élément sélectionné) · `M10` Terminé · `M11` Préférences. La maquette montre le contenu, pas le viewport : l'accueil fait 1 058 px de haut, l'étape 2 1 579 px et l'export 1 794 px, parce qu'ils portent le plus de contenu.
 
 **Desktop (1440 × 1024)** — `D01` Accueil · `D02` Mes projets · `D03` à `D07` Étapes 1 à 5 · `D08` Terminé · `D04a` Fond et image, plus deux écrans témoins : `D04b` en thème sombre et `D04c` en anglais. Les quatre écrans de l'étape 2 font 1 400 px de haut.
 
