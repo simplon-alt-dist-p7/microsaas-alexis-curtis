@@ -1,10 +1,24 @@
--- Curtis V1 : jeu d'essai de la base de test, à exécuter après mpd.sql sur une base vide.
+-- Curtis V1 : jeu d'essai de la base de test, à exécuter après schema.sql sur une base vide.
 -- Les identifiants valent 1, 2, 3… dans l'ordre d'insertion (formats : 1 = C46, 2 = C60, 3 = C90).
--- Deux comptes pour vérifier le cloisonnement ; trois projets, dont un exporté. Données fictives.
+-- Deux comptes confirmés pour vérifier le cloisonnement, un compte en attente de confirmation ;
+-- trois projets, dont un exporté. Données fictives.
 
-INSERT INTO t_users (auth_user_id, email_address, user_name, interface_language) VALUES
-    ('3f6c2a1e-8b4d-4c2a-9e1f-5a7b9c0d1e2f', 'marie.dubois@example.com', 'Marie Dubois', 'fr'),
-    ('9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d', 'sam.carter@example.org',   'Sam Carter',   'en');
+-- mot de passe des comptes d'essai : essai-curtis-2026 (base de test uniquement)
+INSERT INTO t_users (email_address, user_name, interface_language, password_hash, email_confirmation_date) VALUES
+    ('marie.dubois@example.com', 'Marie Dubois', 'fr',
+     '$argon2id$v=19$m=19456,t=2,p=1$LewuO2dPcFYi4tgCRQONiA$6fovW2v7lIAtYZy74XmFGClIjNpXC1HDB+vPKY7F5/Q', '2026-10-02 20:41+02'),
+    ('sam.carter@example.org',   'Sam Carter',   'en',
+     '$argon2id$v=19$m=19456,t=2,p=1$WnhlYMBVog58NiGm2QlSaw$L3bGkxiz5IgoXbpb+S+5O9xLdns1Ht7HRW6xjpdljjk', '2026-11-01 09:58+01'),
+    ('lea.martin@example.net',   'Léa Martin',   'fr',
+     '$argon2id$v=19$m=19456,t=2,p=1$7AIzwrV9967iPQoNCMOCNQ$kheO3exffYOWs6qWCLWJ3q87yLsJGy6/2UBxVhhmq1w', NULL);
+
+-- Marie est connectée sur un appareil ; Léa n'a pas encore ouvert son lien de confirmation.
+-- Les empreintes sont le SHA-256 de jetons d'essai fixes, jamais de vrais jetons.
+INSERT INTO t_sessions (id_user, token_hash, creation_date, expiration_date) VALUES
+    (1, 'fbcbc25f75996d2d4bd9769fa8ee2e06f02e239ef24dd19b6acac51f14b18890', '2026-11-03 19:05+01', '2026-12-03 19:05+01');
+
+INSERT INTO t_account_tokens (id_user, token_purpose, token_hash, expiration_date) VALUES
+    (3, 'email_confirmation', '7511a4af52ad045970a0f673d92367a165f733ec5db6784b262b47b689329375', '2026-11-06 18:20+01');
 
 -- projets 1 et 2 à Marie, projet 3 à Sam
 INSERT INTO t_projects (id_user, id_format, project_title, creation_date, modification_date,
@@ -44,7 +58,7 @@ INSERT INTO t_stickers (id_project, sticker_side, background_color, rounded_corn
 INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x_mm, pos_y_mm,
                         width_mm, height_mm, rotation_degrees, stack_rank,
                         displayed_data, text_content, visual_file, darkened) VALUES
-    (1,  1, 'image',        'jcard_front', 0,  0,  104, 101.5, 0,     1, NULL, NULL, 'users/3f6c2a1e-8b4d-4c2a-9e1f-5a7b9c0d1e2f/visuals/neons.webp', true),
+    (1,  1, 'image',        'jcard_front', 0,  0,  104, 101.5, 0,     1, NULL, NULL, 'users/1/visuals/neons.webp', true),
     (1,  2, 'linked_block', 'jcard_front', 6,  62, 53,  18,    0,     2, 'title', NULL, NULL, NULL),
     (1,  3, 'text',         'jcard_front', 6,  84, 40,  8,     -4.5,  3, NULL, 'Pour Théo', NULL, NULL),
     (1,  4, 'linked_block', 'jcard_back',  6,  8,  53,  40,    0,     4, 'tracklist_a', NULL, NULL, NULL),
@@ -62,4 +76,4 @@ INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x
 
 -- Nuit blanche a un export : c'est le projet « prêt » du jeu d'essai
 INSERT INTO t_exports (id_project, export_number, export_date, pdf_file) VALUES
-    (1, 1, '2026-10-03 22:20+02', 'users/3f6c2a1e-8b4d-4c2a-9e1f-5a7b9c0d1e2f/exports/nuit-blanche-1.pdf');
+    (1, 1, '2026-10-03 22:20+02', 'users/1/exports/nuit-blanche-1.pdf');

@@ -11,24 +11,28 @@
 | **Backend** | NestJS (TypeScript) | Architecture modulaire native (modules, controllers, services, providers), injection de dépendances, écosystème riche (validation, throttling, OpenAPI) ; structure de projet normalisée, lisible par tout développeur qui connaît le framework. |
 | **ORM** | Prisma | Typage TypeScript bout-en-bout, migrations versionnées, requêtes type-safe, portabilité de la BDD (un seul changement de provider pour migrer). |
 | **Base de données** | PostgreSQL (via Supabase) | SGBD relationnel mature : intégrité référentielle, contraintes CHECK, index sur expression ; offre gratuite de 500 Mo suffisante pour la V1. |
-| **Authentification** | Supabase Auth | Délégation de l'authentification (adresse e-mail et mot de passe), JWT signés, gestion des sessions — évite de réimplémenter un système sensible. |
+| **Authentification** | Module `auth` du backend | Comptes gérés par l'API : adresse e-mail et mot de passe haché avec Argon2id, adresse confirmée par e-mail, session côté serveur portée par un cookie `httpOnly`. Détail au § 5. |
+| **Envoi des e-mails** | Serveur SMTP | Messages du compte envoyés par le backend : confirmation de l'adresse, mot de passe oublié, changement d'adresse. Un service SMTP gratuit suffit au volume de la V1. |
 | **Stockage fichiers** | Supabase Storage | Visuels personnels déposés par l'utilisateur, bibliothèque commune de badges et motifs, et PDF exportés. Les visuels sont posés en éléments image sur la J-card et les étiquettes (JPG/PNG en entrée, 5 Mo maximum, normalisés en WebP). Seul le back écrit dans le stockage : il range chaque fichier personnel sous l'identifiant de son propriétaire et ne le sert au navigateur que par un lien signé, valable quelques minutes. La bibliothèque commune est publique. Intégré au reste de Supabase. |
 | **Internationalisation** | `next-intl` | Messages typés, routage localisé (`/fr`, `/en`) ; la langue retenue vient du compte utilisateur, avec repli sur l'en-tête `Accept-Language` au premier accès. |
 | **Traitement d'image** | `sharp` (côté serveur) | Redimensionnement et conversion WebP des visuels déposés avant stockage ; contrôle de la définition réellement utile à une impression 300 dpi. |
 | **Import de playlists** | API publique de Deezer | Lecture d'une playlist publique à partir de son URL : titre, artiste et durée de chaque morceau, sans clé, sans compte à relier et sans coût. |
 | **IA texte** | Gemini Flash (Google AI) | Offre gratuite avec quota journalier (limites publiées dans AI Studio, variables selon le modèle), latence faible, qualité suffisante pour les suggestions de palette et de titre en V1. |
-| **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. |
+| **Hébergement front** | Vercel | Déploiement natif Next.js, réseau de périphérie (CDN et reverse-proxy inclus), offre gratuite suffisante. Relaie aussi les appels `/api/…` vers le back (§ 2). |
 | **Hébergement back** | Render | Hébergement de services web avec une offre gratuite, reverse-proxy et terminaison TLS gérés, déploiement Git, montée en puissance verticale à la demande. |
+| **Tests** | Jest, Playwright et axe-core | Jest, fourni avec NestJS, sert aux tests unitaires du front comme du back : un seul outil à maîtriser. Playwright parcourt l'application dans de vrais navigateurs, et axe-core y contrôle l'accessibilité (§ 7). |
 
-**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash) et à la gratuité de l'API publique de Deezer.
+**Coût d'opération V1 : 0 €/mois** grâce au cumul des offres gratuites (Vercel + Render + Supabase + Gemini Flash + un service SMTP) et à la gratuité de l'API publique de Deezer.
+
+**Dépendance à Supabase.** Curtis n'utilise que deux services de Supabase : la base PostgreSQL et le stockage des fichiers. La base est un PostgreSQL standard : une sauvegarde et une restauration ([`db/README.md`](../db/README.md)) suffisent pour changer d'hébergeur. Le stockage tient dans un seul service du back. Aucune règle métier ne vit chez Supabase : elles sont toutes dans le back NestJS.
 
 ## 2. Découplage front / back
 
-Le frontend (Next.js sur Vercel) et le backend (NestJS sur Render) sont **deux applications distinctes**, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
+Le frontend (Next.js sur Vercel, dossier `frontend/`) et le backend (NestJS sur Render, dossier `backend/`) sont **deux applications distinctes** du même dépôt, déployées séparément, qui communiquent par une API REST HTTPS JSON. Chaque partie se déploie, se teste et évolue indépendamment de l'autre ; le contrat d'API est leur seul point de couplage.
 
-Le navigateur appelle l'API directement, en joignant le jeton de session à chaque requête ; l'API n'accepte que les requêtes venant du domaine du front (CORS). Il ne s'adresse à Supabase que pour se connecter (Auth) et pour lire un fichier (Storage) : un fichier personnel par un lien signé que le back lui a délivré, un badge ou un motif dans la bibliothèque commune, publique.
+Le navigateur appelle l'API à l'adresse du front (`/api/…`) : Vercel relaie ces requêtes vers le back. Le navigateur ne voit ainsi qu'un seul site, et le cookie de session (§ 5) n'est jamais un cookie tiers, que Safari bloque par défaut. L'API applique en plus une politique CORS stricte : elle n'autorise que l'origine du front. Le navigateur ne s'adresse à Supabase que pour lire un fichier (Storage) : un fichier personnel par un lien signé que le back lui a délivré, un badge ou un motif dans la bibliothèque commune, publique.
 
-Aucun appel direct du frontend vers les services tiers (IA, musique) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
+Aucun appel direct du frontend vers les services tiers (IA, musique, envoi d'e-mails) : tout transite par le backend. Cela centralise l'authentification aux APIs externes, contrôle les quotas et évite de fuiter les clés d'API côté client.
 
 ## 3. Patron de conception
 
@@ -48,7 +52,7 @@ Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`,
 
 ### 4.2 Services
 
-Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Ils manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur du jeton (`project.belongsTo(user)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
+Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Le module `auth` suit le même découpage : son service hache et vérifie les mots de passe, ouvre et ferme les sessions, émet et consomme les jetons envoyés par e-mail. Les services manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur de la session (`project.belongsTo(user)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
 
 ### 4.3 Repositories
 
@@ -58,7 +62,7 @@ Deux appareils peuvent enregistrer le même projet. Chaque sauvegarde transmet l
 
 ### 4.4 Base de données
 
-PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`prisma/schema.prisma`) et les migrations sont générées et appliquées via `prisma migrate`. Les entités : `User`, `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; script de création de la base : [`db/mpd.sql`](../db/mpd.sql), que le schéma Prisma reflète à l'identique.
+PostgreSQL hébergé sur Supabase. Le schéma est défini via **Prisma** (`backend/prisma/schema.prisma`) ; le script [`db/schema.sql`](../db/schema.sql) sert de première migration, puis chaque évolution passe par une migration Prisma, appliquée par `prisma migrate`. Les entités : `User`, `Session` (une session ouverte par appareil connecté), `AccountToken` (les jetons à usage unique envoyés par e-mail), `Project` (J-card fusionnée), `Format` (référence : les trois formats et leur capacité par face), `Track`, `Sticker`, `Element` (blocs liés, textes et images posés librement, une seule table pour les trois natures), `Export` (le PDF conservé). Les visuels et les PDF sont des fichiers du Storage, la base n'en garde que le chemin. Modèles conceptuel, logique et physique dans [`diagrams/`](./diagrams/) ; le schéma Prisma reflète `db/schema.sql` à l'identique.
 
 ## 5. Choix de sécurité
 
@@ -72,7 +76,16 @@ Aucune donnée utilisateur ne traverse une couche sans avoir été validée et t
 
 ### Authentification
 
-Curtis délègue l'authentification à **Supabase Auth** : adresse e-mail et mot de passe. Les sessions sont matérialisées par des **JWT signés** vérifiés côté backend NestJS via un guard d'authentification (`@UseGuards(AuthGuard)`). Le jeton porte l'identifiant du compte Supabase Auth, conservé dans `t_users` (colonne `auth_user_id`) : c'est par lui que le back retrouve l'utilisateur. Les jetons de rafraîchissement permettent une persistance de session sécurisée.
+Curtis gère ses comptes dans le module `auth` du back : adresse e-mail et mot de passe.
+
+- **Mots de passe** : hachés avec Argon2id, la fonction que l'OWASP recommande en premier, jamais stockés ni journalisés en clair ; 12 caractères au minimum.
+- **Adresse confirmée** : un compte ne permet de se connecter qu'une fois son adresse confirmée, par un lien envoyé par e-mail. Un changement d'adresse ne prend effet qu'une fois la nouvelle adresse confirmée.
+- **Session côté serveur** : à la connexion, le back tire un jeton aléatoire et le pose dans un cookie `httpOnly`, `Secure` et `SameSite=Lax` ; la base n'en garde que l'empreinte (SHA-256) et la date d'expiration, 30 jours plus tard. Le guard retrouve la session à chaque requête protégée (401 sinon) ; la déconnexion la supprime. Illisible par le JavaScript de la page, le cookie échappe à une faille XSS.
+- **Jetons envoyés par e-mail** (confirmation, mot de passe oublié, changement d'adresse) : aléatoires, stockés sous forme d'empreinte, supprimés dès qu'ils ont servi ; valables 24 heures, 1 heure pour une réinitialisation. Une réinitialisation ferme toutes les sessions du compte.
+- **Essais répétés** : le nombre de tentatives est limité sur les routes du compte, et aucune réponse ne révèle si une adresse est inscrite.
+- **Requêtes forgées (CSRF)** : en plus de `SameSite=Lax`, le back refuse toute requête d'écriture dont l'en-tête `Origin` n'est pas celui du front.
+
+Pourquoi une session côté serveur plutôt qu'un JWT : Curtis n'a qu'un front et qu'une API. Une session se révoque à l'instant (déconnexion, nouveau mot de passe, suppression du compte) et ne demande aucun secret de signature, alors qu'un JWT reste valable jusqu'à son expiration, sauf à tenir une liste en base.
 
 ### Stockage des secrets
 
@@ -81,11 +94,12 @@ Aucun secret n'est commité dans le repo. Les variables d'environnement vivent d
 - variables d'environnement Render pour le back ;
 - `.env.example` est versionné pour documenter les clés attendues, sans valeur réelle.
 
-Les secrets critiques (clés d'API IA, JWT secrets) sont stockés côté serveur uniquement, jamais exposés au client. Aucune clé n'est compilée dans le bundle frontend.
+Les secrets critiques (clés d'API IA, identifiants SMTP, mot de passe de la base) sont stockés côté serveur uniquement, jamais exposés au client. Aucune clé n'est compilée dans le bundle frontend.
 
 ### Permissions et cloisonnement
 
-- Côté back, le guard vérifie l'identité de l'appelant sur chaque route protégée, puis le service vérifie que la ressource lui appartient (`project.belongsTo(user)`, 403 sinon).
+- Côté back, le guard vérifie la session de l'appelant sur chaque route protégée (401 sinon), puis le service vérifie que la ressource lui appartient (`project.belongsTo(user)`, 403 sinon).
+- **CORS** : l'API n'autorise que l'origine du front (§ 2).
 - Côté base de données, **Row Level Security (RLS)** est activé sur toutes les tables : l'API REST que Supabase génère automatiquement n'accède à aucune ligne. Seul le back lit et écrit les données, avec un rôle dédié (§ 8).
 - Les permissions sont volontairement minimales en V1 (un seul rôle utilisateur).
 
@@ -129,16 +143,16 @@ Zone interactive d'au moins 44 × 44 px sur mobile — au-delà des 24 × 24 px 
 
 ## 8. Données personnelles et accès à la base
 
-**Données personnelles traitées.** L'adresse e-mail et le nom du compte, la langue d'interface et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
+**Données personnelles traitées.** L'adresse e-mail, le nom, la langue d'interface et l'empreinte du mot de passe du compte, ses sessions ouvertes, et les contenus créés par l'utilisateur : projets, morceaux, visuels déposés, PDF exportés. Aucune donnée sensible au sens du RGPD, aucun profilage.
 
 **Finalité et base légale.** Fournir le service demandé : composer et exporter des J-cards et des étiquettes, et retrouver ses projets. La base légale est l'exécution du service pour les données du compte et des projets.
 
-**Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
+**Durée de conservation.** Les données vivent tant que le compte est actif. Les projets inactifs depuis plus de 12 mois et leurs exports sont purgés : la base et le Storage ne gardent pas ce que personne ne consulte plus. Une session expire au bout de 30 jours, un jeton envoyé par e-mail au bout de 24 heures au plus ; les lignes expirées sont supprimées. La suppression du compte efface tout en cascade, tables et fichiers du Storage compris : c'est le droit à l'effacement, porté par la structure de la base (clefs étrangères `ON DELETE CASCADE`).
 
 **Droits des personnes.** Accès, rectification et effacement s'exercent depuis le compte, sans intermédiaire : l'utilisateur modifie son nom, son adresse, sa langue et son mot de passe, supprime ses projets ou son compte. La politique de confidentialité et les mentions légales sont rédigées avant la mise en ligne, à partir des guides de la CNIL.
 
-**Sous-traitants et transferts.** Supabase (base, authentification, stockage), Vercel et Render (hébergement), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
+**Sous-traitants et transferts.** Supabase (base, stockage), Vercel et Render (hébergement), le service d'envoi des e-mails (messages du compte : il ne reçoit que l'adresse et le message), Google Gemini (suggestions). Seule la liste des titres est transmise au fournisseur IA, jamais les données du compte. L'import Deezer ne transmet aucune donnée personnelle : le back demande la playlist par son identifiant.
 
-**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, `curtis_api`, qui lit et écrit les lignes des sept tables (en lecture seule pour les formats) sans droit de création ni de suppression d'objets ; les rôles de l'API automatique de Supabase, à qui RLS ne laisse voir aucune ligne, puisque le front ne lit jamais la base directement. Le rôle applicatif, ses droits et RLS sont définis dans [`db/roles.sql`](../db/roles.sql). Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
+**Comptes et droits d'accès PostgreSQL.** Trois rôles, aucun partagé : un rôle de migration, seul à exécuter le DDL (`prisma migrate`), utilisé par la CI uniquement ; un rôle applicatif pour NestJS, `curtis_api`, qui lit et écrit les lignes des neuf tables (en lecture seule pour les formats) sans droit de création ni de suppression d'objets ; les rôles de l'API automatique de Supabase, à qui RLS ne laisse voir aucune ligne, puisque le front ne lit jamais la base directement. Le rôle applicatif, ses droits et RLS sont définis dans [`db/roles.sql`](../db/roles.sql). Les identifiants de ces rôles sont des secrets d'environnement (§ 5).
 
-**Mots de passe.** Supabase Auth les hache (bcrypt) et impose la longueur minimale configurée, fixée à 12 caractères ; Curtis ne stocke ni ne journalise jamais un mot de passe. Les sessions sont des JWT à durée limitée avec jeton de rafraîchissement (§ 5).
+**Mots de passe.** Le back les hache avec Argon2id avant tout enregistrement et impose 12 caractères au minimum ; la base n'en garde que l'empreinte, et aucun mot de passe n'est jamais journalisé (§ 5).
