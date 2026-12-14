@@ -7,7 +7,5 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
-    // Pas encore de logique métier, donc pas encore de test unitaire : la commande ne doit pas échouer pour autant.
-    passWithNoTests: true,
   },
 });
