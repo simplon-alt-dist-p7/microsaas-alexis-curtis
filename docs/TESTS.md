@@ -40,6 +40,15 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 
 | Réf. | User story | Préconditions | Étapes et données | Résultat attendu | Résultat obtenu |
 |---|---|---|---|---|---|
+| US01-01 | US-01 | Aucun compte pour l'adresse | Inscription : nom, adresse, mot de passe de 12 caractères au moins, langue | 201 ; compte non confirmé, adresse en minuscules, mot de passe gardé en empreinte Argon2id | Conforme |
+| US01-02 | US-01 | Aucun compte pour l'adresse | Inscription valide | Un e-mail part vers l'adresse inscrite, avec un lien vers la page de confirmation du front, valable 24 heures ; la base ne garde que l'empreinte du jeton | Conforme |
+| US01-03 | US-01 | Aucun compte pour l'adresse | Inscription avec l'anglais comme langue | E-mail en anglais | Conforme |
+| US01-04 | US-01 | Un compte existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules | Même réponse qu'une inscription réussie ; ni second compte, ni second e-mail | Conforme |
+| US01-05 | US-01 | — | Adresse mal formée ou absente ; mot de passe de 11 caractères ou nul ; nom vide, fait d'espaces ou de 51 caractères ; langue inconnue ; champ inconnu | 400, avec le champ en cause ; aucun compte, aucun e-mail | Conforme |
+| US01-06 | US-01 | — | Valeurs limites : mot de passe de 12 caractères, nom de 50 caractères, nom avec accents, apostrophe et esperluette | Inscription acceptée, nom gardé tel quel | Conforme |
+| US01-07 | US-01 | Resend refuse l'envoi (doublure) | Inscription valide | 500 | Conforme |
+
+Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) (route et base) et [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
