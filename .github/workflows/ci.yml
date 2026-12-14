@@ -132,6 +132,21 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
+    services:
+      # base des tests d'intégration, sur le même port qu'en local (compose.yaml, service db-test)
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: curtis_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -142,7 +157,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      # installe les versions exactes du package-lock.json, puis génère le client Prisma
       - run: npm ci
+      - name: Créer les rôles de la base de test
+        run: psql -h localhost -p 5433 -U postgres -d curtis_test -v ON_ERROR_STOP=1 --quiet -f ../db/roles.sql
       - name: Lint
         run: npm run lint
       - name: Formatage
@@ -151,7 +169,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Tests unitaires
         run: npm test
-      - name: Tests d'intégration des routes
+      # les migrations sont appliquées à la base de test avant les tests (test/global-setup.ts)
+      - name: Tests d'intégration (routes et base de données)
         run: npm run test:e2e
       - name: Build
         run: npm run build
