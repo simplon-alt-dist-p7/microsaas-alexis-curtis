@@ -116,6 +116,24 @@ SELECT pg_temp.expect_rejected('un rang d''empilement déjà pris dans le projet
 SELECT pg_temp.expect_rejected('la suppression d''un format encore visé par un projet (RG-04)',
     $sql$DELETE FROM t_formats WHERE format_code = 'C60'$sql$,
     't_projects_id_format_fk');
+SELECT pg_temp.expect_rejected('une couleur écrite en minuscules (RG-05)',
+    $sql$UPDATE t_projects SET primary_color = '#1a1c1b' WHERE project_title = 'Nuit blanche'$sql$,
+    't_projects_primary_color_ck');
+SELECT pg_temp.expect_rejected('un morceau en position 0 (RG-17)',
+    $sql$UPDATE t_tracks SET track_position = 0 WHERE track_title = 'Dernier métro'$sql$,
+    't_tracks_track_position_ck');
+SELECT pg_temp.expect_rejected('un élément de largeur nulle (RG-26)',
+    $sql$UPDATE t_elements SET width_mm = 0 WHERE id_project = 1 AND element_number = 2$sql$,
+    't_elements_width_mm_ck');
+SELECT pg_temp.expect_rejected('un élément qui commence avant le bord de son emplacement (RG-26)',
+    $sql$UPDATE t_elements SET pos_x_mm = -1 WHERE id_project = 1 AND element_number = 2$sql$,
+    't_elements_pos_x_mm_ck');
+SELECT pg_temp.expect_rejected('une rotation de 360° au lieu de 0° (RG-26)',
+    $sql$UPDATE t_elements SET rotation_degrees = 360 WHERE id_project = 1 AND element_number = 2$sql$,
+    't_elements_rotation_degrees_ck');
+SELECT pg_temp.expect_rejected('un export numéro 0 (RG-31)',
+    $sql$UPDATE t_exports SET export_number = 0 WHERE pdf_file = 'users/1/exports/nuit-blanche-1.pdf'$sql$,
+    't_exports_export_number_ck');
 
 
 -- 3. Droits : curtis_api lit et écrit les lignes, sans toucher à la structure ;

@@ -41,7 +41,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | Réf. | User story | Préconditions | Étapes et données | Résultat attendu | Résultat obtenu |
 |---|---|---|---|---|---|
 
-Les 33 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
+Les 39 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
 ## 5. Campagnes et non-régression
 
