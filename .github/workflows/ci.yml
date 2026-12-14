@@ -76,11 +76,29 @@ jobs:
       PGDATABASE: curtis_test
     steps:
       - uses: actions/checkout@v7
-      - name: Créer la base (schema.sql, roles.sql, seed.sql)
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Créer les rôles (roles.sql)
+        run: psql -v ON_ERROR_STOP=1 --quiet -f db/roles.sql
+      # comme en production : les migrations Prisma, avec le rôle de migration
+      - name: Appliquer les migrations
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: postgresql://curtis_migration@localhost:5432/curtis_test
         run: |
-          for script in schema roles seed; do
-            psql -v ON_ERROR_STOP=1 --quiet -f "db/$script.sql"
-          done
+          npm ci
+          npx prisma migrate deploy
+      # le schéma Prisma doit décrire exactement la base que créent les migrations
+      - name: Comparer le schéma Prisma à la base
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: postgresql://curtis_migration@localhost:5432/curtis_test
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - name: Charger le jeu d'essai (seed.sql)
+        run: psql -v ON_ERROR_STOP=1 --quiet -f db/seed.sql
       - name: Tester la base (tests.sql)
         run: psql -v ON_ERROR_STOP=1 --quiet -f db/tests.sql
 

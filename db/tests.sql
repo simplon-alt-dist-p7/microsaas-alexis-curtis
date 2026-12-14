@@ -1,4 +1,4 @@
--- Curtis V1 : tests de la base, à exécuter après schema.sql, roles.sql et seed.sql, sur la base de test.
+-- Curtis V1 : tests de la base, à exécuter après roles.sql, les migrations et seed.sql, sur la base de test.
 -- Chaque cas compare un résultat attendu à un résultat obtenu. Un cas réussi affiche « ok » ;
 -- un cas raté arrête le script sur un message « ÉCHEC ». Tout se joue dans une transaction
 -- annulée à la fin : la base ressort des tests telle qu'elle y est entrée.
@@ -150,6 +150,15 @@ BEGIN
         RAISE EXCEPTION 'ÉCHEC — curtis_api devrait voir toutes les lignes';
     END IF;
     RAISE NOTICE 'ok — curtis_api voit toutes les lignes';
+END $$;
+DO $$
+BEGIN
+    INSERT INTO t_users (email_address, user_name, interface_language, password_hash)
+        VALUES ('essai.api@example.com', 'Essai API', 'fr', 'empreinte');
+    RAISE NOTICE 'ok — curtis_api peut créer un compte';
+EXCEPTION
+    WHEN insufficient_privilege THEN
+        RAISE EXCEPTION 'ÉCHEC — curtis_api devrait pouvoir créer un compte';
 END $$;
 DO $$
 BEGIN

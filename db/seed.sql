@@ -1,4 +1,4 @@
--- Curtis V1 : jeu d'essai de la base de test, à exécuter après schema.sql sur une base vide.
+-- Curtis V1 : jeu d'essai de la base de test, à exécuter après les migrations, sur une base sans données.
 -- Les identifiants valent 1, 2, 3… dans l'ordre d'insertion (formats : 1 = C46, 2 = C60, 3 = C90).
 -- Deux comptes confirmés pour vérifier le cloisonnement, un compte en attente de confirmation ;
 -- trois projets, dont un exporté. Données fictives.

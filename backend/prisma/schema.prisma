@@ -1,0 +1,154 @@
+// Modèles Prisma de Curtis : les noms du diagramme de classes, reliés par @map et @@map aux
+// tables et colonnes de la base, qui suivent la convention MERISE. Les contraintes CHECK,
+// l'index unique sur upper(email_address), les droits et RLS ne s'écrivent pas ici : ils vivent
+// dans les migrations SQL (prisma/migrations).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                    Int            @id(map: "t_users_pk") @default(autoincrement())
+  email                 String         @map("email_address") @db.VarChar(250)
+  name                  String         @map("user_name") @db.VarChar(50)
+  interfaceLanguage     String         @map("interface_language") @db.Char(2)
+  passwordHash          String         @map("password_hash") @db.VarChar(255)
+  emailConfirmationDate DateTime?      @map("email_confirmation_date") @db.Timestamptz(6)
+  pendingEmail          String?        @map("pending_email_address") @db.VarChar(250)
+  sessions              Session[]
+  accountTokens         AccountToken[]
+  projects              Project[]
+
+  @@map("t_users")
+}
+
+model Session {
+  id             Int      @id(map: "t_sessions_pk") @default(autoincrement())
+  userId         Int      @map("id_user")
+  tokenHash      String   @unique(map: "t_sessions_token_hash_uk") @map("token_hash") @db.Char(64)
+  creationDate   DateTime @map("creation_date") @db.Timestamptz(6)
+  expirationDate DateTime @map("expiration_date") @db.Timestamptz(6)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_sessions_id_user_fk")
+
+  @@index([userId], map: "t_sessions_id_user_ix")
+  @@map("t_sessions")
+}
+
+model AccountToken {
+  id             Int      @id(map: "t_account_tokens_pk") @default(autoincrement())
+  userId         Int      @map("id_user")
+  purpose        String   @map("token_purpose") @db.VarChar(18)
+  tokenHash      String   @unique(map: "t_account_tokens_token_hash_uk") @map("token_hash") @db.Char(64)
+  expirationDate DateTime @map("expiration_date") @db.Timestamptz(6)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_account_tokens_id_user_fk")
+
+  @@index([userId], map: "t_account_tokens_id_user_ix")
+  @@map("t_account_tokens")
+}
+
+model Format {
+  id                  Int       @id(map: "t_formats_pk") @default(autoincrement())
+  code                String    @unique(map: "t_formats_format_code_uk") @map("format_code") @db.Char(3)
+  sideCapacitySeconds Int       @map("side_capacity_seconds")
+  projects            Project[]
+
+  @@map("t_formats")
+}
+
+model Project {
+  id                Int       @id(map: "t_projects_pk") @default(autoincrement())
+  ownerId           Int       @map("id_user")
+  formatId          Int       @map("id_format")
+  title             String    @map("project_title") @db.VarChar(100)
+  creationDate      DateTime  @map("creation_date") @db.Timestamptz(6)
+  modificationDate  DateTime  @map("modification_date") @db.Timestamptz(6)
+  jcardTitle        String    @map("jcard_title") @db.VarChar(100)
+  jcardNotes        String?   @map("jcard_notes")
+  primaryColor      String    @map("primary_color") @db.Char(7)
+  secondaryColor    String    @map("secondary_color") @db.Char(7)
+  accentColor       String    @map("accent_color") @db.Char(7)
+  typeSet           String    @map("type_set") @db.VarChar(10)
+  insertType        String    @map("insert_type") @db.VarChar(6)
+  flapType          String    @map("flap_type") @db.VarChar(8)
+  panelCount        Int       @map("panel_count") @db.SmallInt
+  numberedTracklist Boolean   @map("numbered_tracklist")
+  showDurations     Boolean   @map("show_durations")
+  owner             User      @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_projects_id_user_fk")
+  format            Format    @relation(fields: [formatId], references: [id], onUpdate: NoAction, map: "t_projects_id_format_fk")
+  tracks            Track[]
+  stickers          Sticker[]
+  elements          Element[]
+  exports           Export[]
+
+  @@unique([ownerId, title], map: "t_projects_project_title_uk")
+  @@map("t_projects")
+}
+
+model Track {
+  id              Int     @id(map: "t_tracks_pk") @default(autoincrement())
+  projectId       Int     @map("id_project")
+  position        Int     @map("track_position")
+  title           String  @map("track_title") @db.VarChar(150)
+  artist          String  @map("artist_name") @db.VarChar(150)
+  durationSeconds Int     @map("duration_seconds")
+  listeningSide   String  @map("listening_side") @db.Char(1)
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_tracks_id_project_fk")
+
+  @@unique([projectId, position], map: "t_tracks_track_position_uk")
+  @@map("t_tracks")
+}
+
+model Sticker {
+  id              Int     @id(map: "t_stickers_pk") @default(autoincrement())
+  projectId       Int     @map("id_project")
+  side            String  @map("sticker_side") @db.Char(1)
+  backgroundColor String  @map("background_color") @db.Char(7)
+  roundedCorners  Boolean @map("rounded_corners")
+  hubHoles        Boolean @map("hub_holes")
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_stickers_id_project_fk")
+
+  @@unique([projectId, side], map: "t_stickers_sticker_side_uk")
+  @@map("t_stickers")
+}
+
+// Une seule table pour les trois natures d'élément (bloc lié, texte, image) : chaque nature
+// remplit ses colonnes et laisse les autres vides, ce que vérifie la base.
+model Element {
+  id              Int      @id(map: "t_elements_pk") @default(autoincrement())
+  projectId       Int      @map("id_project")
+  number          Int      @map("element_number")
+  type            String   @map("element_type") @db.VarChar(12)
+  surface         String   @db.VarChar(11)
+  posXMm          Decimal  @map("pos_x_mm") @db.Decimal(6, 2)
+  posYMm          Decimal  @map("pos_y_mm") @db.Decimal(6, 2)
+  widthMm         Decimal  @map("width_mm") @db.Decimal(6, 2)
+  heightMm        Decimal  @map("height_mm") @db.Decimal(6, 2)
+  rotationDegrees Decimal  @map("rotation_degrees") @db.Decimal(5, 2)
+  stackRank       Int      @map("stack_rank")
+  displayedData   String?  @map("displayed_data") @db.VarChar(12)
+  content         String?  @map("text_content") @db.VarChar(500)
+  visualFile      String?  @map("visual_file") @db.VarChar(255)
+  darkened        Boolean?
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_elements_id_project_fk")
+
+  @@unique([projectId, number], map: "t_elements_element_number_uk")
+  @@unique([projectId, stackRank], map: "t_elements_stack_rank_uk")
+  @@map("t_elements")
+}
+
+model Export {
+  id        Int      @id(map: "t_exports_pk") @default(autoincrement())
+  projectId Int      @map("id_project")
+  number    Int      @map("export_number")
+  date      DateTime @map("export_date") @db.Timestamptz(6)
+  pdfFile   String   @map("pdf_file") @db.VarChar(255)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_exports_id_project_fk")
+
+  @@unique([projectId, number], map: "t_exports_export_number_uk")
+  @@map("t_exports")
+}
