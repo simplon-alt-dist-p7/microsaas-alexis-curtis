@@ -1,9 +1,11 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 const eslintConfig = defineConfig([
+  // Le client Prisma est généré : il ne se relit pas.
+  globalIgnores(['src/generated/']),
   // Règles recommandées de JavaScript.
   js.configs.recommended,
   // Règles recommandées de TypeScript, y compris celles qui s'appuient sur les types

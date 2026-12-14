@@ -1,7 +1,7 @@
--- Curtis V1 : schéma PostgreSQL (Supabase).
+-- Curtis V1 : première migration, la création complète de la base PostgreSQL (Supabase).
 -- Dérivé du MLD (docs/diagrams/mld.png). Clef de substitution id sur chaque table,
 -- clefs naturelles conservées en UNIQUE. Aucun DEFAULT : les valeurs initiales
--- viennent de l'API.
+-- viennent de l'API. Les rôles (db/roles.sql) existent avant elle.
 
 CREATE TABLE t_users (
     id                      integer GENERATED ALWAYS AS IDENTITY,
@@ -86,7 +86,11 @@ CREATE TABLE t_projects (
     CONSTRAINT t_projects_type_set_ck    CHECK (type_set IN ('dark', 'white', 'vermilion')),
     CONSTRAINT t_projects_insert_type_ck CHECK (insert_type IN ('jcard', 'ucard')),
     CONSTRAINT t_projects_flap_type_ck   CHECK (flap_type IN ('standard', 'short')),
-    CONSTRAINT t_projects_panel_count_ck CHECK (panel_count BETWEEN 3 AND 5)
+    CONSTRAINT t_projects_panel_count_ck CHECK (panel_count BETWEEN 3 AND 5),
+    -- une couleur s'écrit #RRGGBB, en majuscules : une seule écriture par couleur
+    CONSTRAINT t_projects_primary_color_ck   CHECK (primary_color   ~ '^#[0-9A-F]{6}$'),
+    CONSTRAINT t_projects_secondary_color_ck CHECK (secondary_color ~ '^#[0-9A-F]{6}$'),
+    CONSTRAINT t_projects_accent_color_ck    CHECK (accent_color    ~ '^#[0-9A-F]{6}$')
 );
 
 CREATE TABLE t_tracks (
@@ -100,6 +104,7 @@ CREATE TABLE t_tracks (
     CONSTRAINT t_tracks_pk PRIMARY KEY (id),
     CONSTRAINT t_tracks_id_project_fk FOREIGN KEY (id_project) REFERENCES t_projects (id) ON DELETE CASCADE,
     CONSTRAINT t_tracks_track_position_uk UNIQUE (id_project, track_position),
+    CONSTRAINT t_tracks_track_position_ck   CHECK (track_position >= 1),
     CONSTRAINT t_tracks_duration_seconds_ck CHECK (duration_seconds > 0),
     CONSTRAINT t_tracks_listening_side_ck   CHECK (listening_side IN ('A', 'B'))
 );
@@ -114,7 +119,8 @@ CREATE TABLE t_stickers (
     CONSTRAINT t_stickers_pk PRIMARY KEY (id),
     CONSTRAINT t_stickers_id_project_fk FOREIGN KEY (id_project) REFERENCES t_projects (id) ON DELETE CASCADE,
     CONSTRAINT t_stickers_sticker_side_uk UNIQUE (id_project, sticker_side),
-    CONSTRAINT t_stickers_sticker_side_ck CHECK (sticker_side IN ('A', 'B'))
+    CONSTRAINT t_stickers_sticker_side_ck CHECK (sticker_side IN ('A', 'B')),
+    CONSTRAINT t_stickers_background_color_ck CHECK (background_color ~ '^#[0-9A-F]{6}$')
 );
 
 -- Héritage ÉLÉMENT -> BLOC LIÉ / TEXTE / IMAGE replié en une table.
@@ -138,6 +144,14 @@ CREATE TABLE t_elements (
     CONSTRAINT t_elements_id_project_fk FOREIGN KEY (id_project) REFERENCES t_projects (id) ON DELETE CASCADE,
     CONSTRAINT t_elements_element_number_uk UNIQUE (id_project, element_number),
     CONSTRAINT t_elements_stack_rank_uk     UNIQUE (id_project, stack_rank),
+    CONSTRAINT t_elements_element_number_ck CHECK (element_number >= 1),
+    CONSTRAINT t_elements_stack_rank_ck     CHECK (stack_rank >= 1),
+    -- millimètres depuis le coin haut gauche de l'emplacement ; la rotation se ramène à [0, 360[
+    CONSTRAINT t_elements_pos_x_mm_ck       CHECK (pos_x_mm >= 0),
+    CONSTRAINT t_elements_pos_y_mm_ck       CHECK (pos_y_mm >= 0),
+    CONSTRAINT t_elements_width_mm_ck       CHECK (width_mm > 0),
+    CONSTRAINT t_elements_height_mm_ck      CHECK (height_mm > 0),
+    CONSTRAINT t_elements_rotation_degrees_ck CHECK (rotation_degrees >= 0 AND rotation_degrees < 360),
     CONSTRAINT t_elements_surface_ck CHECK (surface IN ('jcard_front', 'jcard_back', 'label_a', 'label_b')),
     CONSTRAINT t_elements_displayed_data_ck CHECK (displayed_data IS NULL OR displayed_data IN
         ('title', 'notes', 'tracklist_a', 'tracklist_b', 'duration_a', 'duration_b')),
@@ -157,7 +171,8 @@ CREATE TABLE t_exports (
     pdf_file      varchar(255) NOT NULL,
     CONSTRAINT t_exports_pk PRIMARY KEY (id),
     CONSTRAINT t_exports_id_project_fk FOREIGN KEY (id_project) REFERENCES t_projects (id) ON DELETE CASCADE,
-    CONSTRAINT t_exports_export_number_uk UNIQUE (id_project, export_number)
+    CONSTRAINT t_exports_export_number_uk UNIQUE (id_project, export_number),
+    CONSTRAINT t_exports_export_number_ck CHECK (export_number >= 1)
 );
 
 -- Données de référence : les trois formats du commerce, capacité par face en secondes.
@@ -165,3 +180,31 @@ INSERT INTO t_formats (format_code, side_capacity_seconds) VALUES
     ('C46', 1380),
     ('C60', 1800),
     ('C90', 2700);
+
+-- Droits : curtis_api lit et écrit les lignes, en lecture seule pour les formats,
+-- sans pouvoir créer, modifier ni supprimer une table.
+GRANT SELECT, INSERT, UPDATE, DELETE
+    ON t_users, t_sessions, t_account_tokens, t_projects, t_tracks, t_stickers, t_elements, t_exports
+    TO curtis_api;
+GRANT SELECT ON t_formats TO curtis_api;
+
+-- RLS : l'API REST automatique de Supabase ne voit aucune ligne, seul curtis_api en voit
+ALTER TABLE t_users          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_sessions       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_account_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_formats        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_projects       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_tracks         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_stickers       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_elements       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE t_exports        ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY t_users_api          ON t_users          TO curtis_api USING (true);
+CREATE POLICY t_sessions_api       ON t_sessions       TO curtis_api USING (true);
+CREATE POLICY t_account_tokens_api ON t_account_tokens TO curtis_api USING (true);
+CREATE POLICY t_formats_api        ON t_formats        FOR SELECT TO curtis_api USING (true);
+CREATE POLICY t_projects_api       ON t_projects       TO curtis_api USING (true);
+CREATE POLICY t_tracks_api         ON t_tracks         TO curtis_api USING (true);
+CREATE POLICY t_stickers_api       ON t_stickers       TO curtis_api USING (true);
+CREATE POLICY t_elements_api       ON t_elements       TO curtis_api USING (true);
+CREATE POLICY t_exports_api        ON t_exports        TO curtis_api USING (true);

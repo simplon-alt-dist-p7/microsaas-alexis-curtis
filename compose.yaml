@@ -1,0 +1,38 @@
+# Bases PostgreSQL locales, dans la version de Supabase. Sans mot de passe : leurs ports ne
+# sont ouverts qu'au poste lui-même. Les rôles se créent au premier démarrage, avant les migrations.
+services:
+  # base de développement : ses données restent d'un démarrage à l'autre
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: curtis
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d curtis
+      interval: 2s
+      retries: 15
+
+  # base de test : en mémoire vive, elle repart de zéro à chaque démarrage
+  db-test:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: curtis_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - 127.0.0.1:5433:5432
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d curtis_test
+      interval: 2s
+      retries: 15
+
+volumes:
+  db-data:

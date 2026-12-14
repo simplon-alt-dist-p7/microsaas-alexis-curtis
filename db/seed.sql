@@ -1,4 +1,4 @@
--- Curtis V1 : jeu d'essai de la base de test, à exécuter après schema.sql sur une base vide.
+-- Curtis V1 : jeu d'essai de la base de test, à exécuter après les migrations, sur une base sans données.
 -- Les identifiants valent 1, 2, 3… dans l'ordre d'insertion (formats : 1 = C46, 2 = C60, 3 = C90).
 -- Deux comptes confirmés pour vérifier le cloisonnement, un compte en attente de confirmation ;
 -- trois projets, dont un exporté. Données fictives.
@@ -60,7 +60,7 @@ INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x
                         displayed_data, text_content, visual_file, darkened) VALUES
     (1,  1, 'image',        'jcard_front', 0,  0,  104, 101.5, 0,     1, NULL, NULL, 'users/1/visuals/neons.webp', true),
     (1,  2, 'linked_block', 'jcard_front', 6,  62, 53,  18,    0,     2, 'title', NULL, NULL, NULL),
-    (1,  3, 'text',         'jcard_front', 6,  84, 40,  8,     -4.5,  3, NULL, 'Pour Théo', NULL, NULL),
+    (1,  3, 'text',         'jcard_front', 6,  84, 40,  8,     355.5, 3, NULL, 'Pour Théo', NULL, NULL),
     (1,  4, 'linked_block', 'jcard_back',  6,  8,  53,  40,    0,     4, 'tracklist_a', NULL, NULL, NULL),
     (1,  5, 'linked_block', 'jcard_back',  6,  52, 53,  40,    0,     5, 'tracklist_b', NULL, NULL, NULL),
     (1,  6, 'linked_block', 'jcard_back',  70, 8,  28,  30,    0,     6, 'notes', NULL, NULL, NULL),

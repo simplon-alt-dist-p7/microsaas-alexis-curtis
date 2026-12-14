@@ -29,6 +29,9 @@ build/
 .nest/
 coverage/
 *.log
+
+# Prisma client, generated from the schema after each install
+backend/src/generated/
 *.tsbuildinfo
 
 # Secrets / env vars

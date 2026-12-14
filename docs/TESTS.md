@@ -10,7 +10,7 @@ Tester, c'est comparer un résultat attendu à un résultat obtenu ; un refus at
 |---|---|---|---|
 | Unitaire | La logique pure : classes du domaine (`belongsTo`, `distributeTracks`, `isExpired`…), validation des entrées | Vitest | ≈ 20 % |
 | Intégration | Repositories, services et routes de l'API sur une vraie base PostgreSQL ; composants de l'interface | Vitest, Testing Library | ≈ 70 % |
-| Base de données | Jeu d'essai, contraintes, droits (RLS) et cascades des scripts de `db/` | SQL ([`db/tests.sql`](../db/tests.sql)) | — |
+| Base de données | Jeu d'essai, contraintes, droits (RLS) et cascades de la base créée par les migrations | SQL ([`db/tests.sql`](../db/tests.sql)) | — |
 | Acceptation | Les parcours critiques, de bout en bout, dans de vrais navigateurs | Playwright | ≈ 10 % |
 
 Familles couvertes :
@@ -24,7 +24,7 @@ Seuls les services externes sont remplacés par des doublures : envoi des e-mail
 
 ## 2. Environnements et données
 
-- **Poste de développement** : une base PostgreSQL 17 de test en mémoire vive (Docker Compose, `tmpfs`), recréée à chaque lancement ; tests relancés à chaque sauvegarde, pour un retour en quelques secondes.
+- **Poste de développement** : deux bases PostgreSQL 17 sous Docker Compose ([`compose.yaml`](../compose.yaml)), l'une pour le développement, l'autre pour les tests, en mémoire vive (`tmpfs`) et recréée à chaque démarrage. Les migrations sont appliquées à la base de test avant les tests d'intégration ; les tests se relancent à chaque sauvegarde, pour un retour en quelques secondes.
 - **Intégration continue** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) : à chaque pull request et à chaque push sur `dev`, `staging` et `main`. Une pull request ne se fusionne que si tous les jobs passent.
 - **Données** : le jeu d'essai [`db/seed.sql`](../db/seed.sql) pour la base ; des fabriques dans le code de test. Chaque test crée ses propres données : l'ordre d'exécution ne compte pas.
 
@@ -41,7 +41,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | Réf. | User story | Préconditions | Étapes et données | Résultat attendu | Résultat obtenu |
 |---|---|---|---|---|---|
 
-Les 33 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
+Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
 ## 5. Campagnes et non-régression
 
