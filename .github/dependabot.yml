@@ -1,5 +1,7 @@
 # Veille de sécurité : Dependabot propose chaque mois la mise à jour des actions de la CI
-# et des paquets npm du front et du back, une pull request par projet.
+# et des paquets npm du front et du back. Pour chaque projet, les versions mineures et les
+# correctifs arrivent groupés dans une pull request ; chaque version majeure, qui peut casser
+# le code, arrive dans la sienne, pour ne jamais bloquer les correctifs.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -13,7 +15,9 @@ updates:
       interval: monthly
     groups:
       frontend:
+        applies-to: version-updates
         patterns: ['*']
+        update-types: ['minor', 'patch']
 
   - package-ecosystem: npm
     directory: /backend
@@ -21,4 +25,6 @@ updates:
       interval: monthly
     groups:
       backend:
+        applies-to: version-updates
         patterns: ['*']
+        update-types: ['minor', 'patch']
