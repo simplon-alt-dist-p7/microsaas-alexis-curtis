@@ -23,7 +23,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Vérifier le message de chaque commit
@@ -45,7 +45,7 @@ jobs:
     name: Secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # tout l'historique : un secret effacé reste lisible dans les anciens commits
           fetch-depth: 0
@@ -75,7 +75,7 @@ jobs:
       PGUSER: postgres
       PGDATABASE: curtis_test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Créer la base (schema.sql, roles.sql, seed.sql)
         run: |
           for script in schema roles seed; do
@@ -91,7 +91,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           # la version de Node du fichier .nvmrc, la même qu'en local
@@ -118,7 +118,7 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
