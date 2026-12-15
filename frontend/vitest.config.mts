@@ -11,5 +11,8 @@ export default defineConfig({
     // Testing Library s'appuie sur ces fonctions globales pour vider la page entre deux tests.
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
+    // next-intl importe « next/server » sans extension, ce que Node refuse dans un module ES :
+    // Vite résout ces imports quand il traite lui-même le paquet (doc de next-intl, « Testing »).
+    server: { deps: { inline: ['next-intl'] } },
   },
 });

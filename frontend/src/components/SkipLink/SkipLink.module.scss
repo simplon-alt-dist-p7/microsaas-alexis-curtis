@@ -1,0 +1,17 @@
+@use '../../styles/typography';
+
+.skipLink {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--surface-inverse);
+  color: var(--text-inverse);
+  @include typography.body-md-medium;
+}
+
+// Remonté au-dessus de l'écran tant qu'il n'a pas le focus : invisible à la souris,
+// il apparaît à la première pression sur Tab.
+.skipLink:not(:focus) {
+  transform: translateY(calc(-100% - var(--space-sm)));
+}

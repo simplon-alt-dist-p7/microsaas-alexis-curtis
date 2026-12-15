@@ -118,6 +118,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       # npm ci installe exactement les versions du package-lock.json
       - run: npm ci
+      # types que Next.js génère d'après les routes (next/root-params) : ESLint et TypeScript les lisent
+      - name: Types de Next.js
+        run: npx next typegen
       - name: Lint
         run: npm run lint
       - name: Formatage

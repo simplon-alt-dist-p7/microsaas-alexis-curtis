@@ -1,0 +1,112 @@
+// Les 13 styles de texte de la charte. Un module les applique par @include
+// (par exemple : @include typography.body-md) au lieu de réécrire leurs valeurs.
+// Corps, interligne et approche sont ceux de la charte, en pixels, convertis par rem().
+@use 'rem' as *;
+
+@mixin display-lg {
+  font-family: var(--font-inter);
+  font-size: rem(56);
+  font-weight: 800;
+  line-height: rem(54);
+  letter-spacing: rem(-2.2);
+}
+
+@mixin display-md {
+  font-family: var(--font-inter);
+  font-size: rem(40);
+  font-weight: 800;
+  line-height: rem(40);
+  letter-spacing: rem(-1.6);
+}
+
+@mixin display-sm {
+  font-family: var(--font-inter);
+  font-size: rem(32);
+  font-weight: 700;
+  line-height: rem(34);
+  letter-spacing: rem(-1.1);
+}
+
+@mixin headline {
+  font-family: var(--font-inter);
+  font-size: rem(24);
+  font-weight: 700;
+  line-height: rem(28);
+  letter-spacing: rem(-0.6);
+}
+
+@mixin title {
+  font-family: var(--font-inter);
+  font-size: rem(20);
+  font-weight: 700;
+  line-height: rem(24);
+  letter-spacing: rem(-0.4);
+}
+
+@mixin body-lg {
+  font-family: var(--font-inter);
+  font-size: rem(16);
+  font-weight: 400;
+  line-height: rem(24);
+  letter-spacing: 0;
+}
+
+@mixin body-md {
+  font-family: var(--font-inter);
+  font-size: rem(14);
+  font-weight: 400;
+  line-height: rem(20);
+  letter-spacing: 0;
+}
+
+@mixin body-md-medium {
+  font-family: var(--font-inter);
+  font-size: rem(14);
+  font-weight: 500;
+  line-height: rem(20);
+  letter-spacing: 0;
+}
+
+@mixin label-md {
+  font-family: var(--font-inter);
+  font-size: rem(12);
+  font-weight: 500;
+  line-height: rem(16);
+  letter-spacing: rem(0.2);
+}
+
+// La monospace porte les données : formats, durées, cotes.
+@mixin mono-data {
+  font-family: var(--font-jetbrains-mono);
+  font-size: rem(14);
+  font-weight: 500;
+  line-height: rem(20);
+  letter-spacing: 0;
+}
+
+@mixin mono-label-md {
+  font-family: var(--font-jetbrains-mono);
+  font-size: rem(12);
+  font-weight: 500;
+  line-height: rem(16);
+  letter-spacing: rem(1.2);
+  text-transform: uppercase;
+}
+
+@mixin mono-label-sm {
+  font-family: var(--font-jetbrains-mono);
+  font-size: rem(11);
+  font-weight: 400;
+  line-height: rem(16);
+  letter-spacing: rem(1.1);
+  text-transform: uppercase;
+}
+
+@mixin mono-label-xs {
+  font-family: var(--font-jetbrains-mono);
+  font-size: rem(10);
+  font-weight: 400;
+  line-height: rem(14);
+  letter-spacing: rem(1);
+  text-transform: uppercase;
+}
