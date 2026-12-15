@@ -61,6 +61,8 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-19 | US-01 | Compte confirmé | Lecture du compte sans cookie, avec un jeton inconnu, puis avec une session expirée | 401 dans les trois cas | Conforme |
 | US01-20 | US-01 | Compte confirmé, connecté | Déconnexion avec le cookie de session | 204 ; session supprimée, cookie effacé ; l'ancien jeton reçoit 401 | Conforme |
 | US01-21 | US-01 | Compte confirmé, connecté | Déconnexion sans cookie | 204 ; aucune session fermée | Conforme |
+| US01-22 | US-01 | Compte confirmé | Cinq connexions avec un mot de passe faux en une minute, puis une avec le bon | 429 à la sixième ; aucune session ouverte | Conforme |
+| US01-23 | US-01 | — | Six lectures du compte (`GET /auth/me`) en une minute | Jamais 429 : cette route n'est pas limitée | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
 

@@ -6,16 +6,27 @@ import {
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
+// Essais répétés (ARCHITECTURE § 5) : 5 requêtes par minute, par route et par adresse IP,
+// sur les routes qui portent le ThrottlerGuard. Assez pour une faute de frappe, trop peu
+// pour essayer des mots de passe en série.
+const ATTEMPTS_PER_WINDOW = 5;
+const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
+
 @Module({
   imports: [
     // lit backend/.env en local ; sur l'hébergeur, les variables d'environnement du service
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    // compteurs gardés en mémoire : suffisant pour une seule instance du back
+    ThrottlerModule.forRoot([
+      { limit: ATTEMPTS_PER_WINDOW, ttl: ATTEMPTS_WINDOW_MILLISECONDS },
+    ]),
     PrismaModule,
     AuthModule,
   ],

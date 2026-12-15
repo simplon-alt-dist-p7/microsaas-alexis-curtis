@@ -228,9 +228,31 @@ describe('La session', () => {
 
       expect(response.status).toBe(400);
     });
+
+    it('limite les essais : la sixième tentative en une minute reçoit 429, même avec le bon mot de passe', async () => {
+      await createAccount();
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        await login(EMAIL, 'pas-le-bon-mot-de-passe');
+      }
+
+      const response = await login(EMAIL, PASSWORD);
+
+      expect(response.status).toBe(429);
+      expect(await prisma.session.count()).toBe(0);
+    });
   });
 
   describe('Une route protégée par la session', () => {
+    it('ne limite pas la lecture du compte, que le front appelle à chaque page', async () => {
+      for (let call = 1; call <= 5; call++) {
+        await currentUser(null);
+      }
+
+      const response = await currentUser(null);
+
+      expect(response.status).toBe(401);
+    });
+
     it('donne le profil de l’utilisateur connecté, sans son mot de passe', async () => {
       await createAccount();
       const loginResponse = await login(EMAIL, PASSWORD);

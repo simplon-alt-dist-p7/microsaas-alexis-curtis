@@ -9,6 +9,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuthService, type UserProfile } from './auth.service.js';
 import { ConfirmEmailDto } from './confirm-email.dto.js';
@@ -22,7 +23,10 @@ import {
 } from './session-cookie.js';
 import { SessionGuard } from './session.guard.js';
 
+// Les routes du compte : leurs essais sont limités (ThrottlerGuard, réglé dans AppModule) ;
+// au-delà, l'API répond 429.
 @Controller('auth')
+@UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -73,8 +77,10 @@ export class AuthController {
     response.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS);
   }
 
-  // Le compte de l'utilisateur connecté : le front y lit son nom et sa langue.
+  // Le compte de l'utilisateur connecté : le front y lit son nom et sa langue. Pas de limite
+  // d'essais : le front l'appelle à chaque page, et elle ne vérifie aucun mot de passe.
   @Get('me')
+  @SkipThrottle()
   @UseGuards(SessionGuard)
   currentUser(@CurrentUserId() userId: number): Promise<UserProfile> {
     return this.authService.currentUser(userId);
