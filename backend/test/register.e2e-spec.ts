@@ -13,7 +13,7 @@ import {
   type MockInstance,
 } from 'vitest';
 import { AppModule } from '../src/app.module.js';
-import { hashAccountToken } from '../src/auth/account-token.js';
+import { hashSecretToken } from '../src/auth/secret-token.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { buildRegistration, type RegistrationInput } from './factories.js';
 
@@ -136,7 +136,7 @@ describe("L'inscription", () => {
     });
     expect(token).toEqual({
       purpose: 'email_confirmation',
-      tokenHash: hashAccountToken(sentTokenValue()),
+      tokenHash: hashSecretToken(sentTokenValue()),
     });
   });
 
@@ -225,9 +225,7 @@ describe("L'inscription", () => {
     const tokens = await prisma.accountToken.findMany({
       select: { tokenHash: true },
     });
-    expect(tokens).toEqual([
-      { tokenHash: hashAccountToken(sentTokenValue(1)) },
-    ]);
+    expect(tokens).toEqual([{ tokenHash: hashSecretToken(sentTokenValue(1)) }]);
   });
 
   it('refuse un formulaire invalide, sans créer de compte ni envoyer d’e-mail', async () => {

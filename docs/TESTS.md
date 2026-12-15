@@ -54,7 +54,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-12 | US-01 | — | Jeton mal formé | 400 | Conforme |
 | US01-13 | US-01 | Une inscription jamais confirmée existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules, un autre nom, un autre mot de passe, l'anglais | Même réponse ; un seul compte, avec les nouvelles données ; un nouvel e-mail, et seul son jeton reste en base | Conforme |
 
-Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) et [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie) et [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) (jetons).
+Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) et [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts) et [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) (jetons).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

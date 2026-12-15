@@ -2,14 +2,11 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
 import { UsersRepository } from '../users/users.repository.js';
-import {
-  createAccountToken,
-  EMAIL_CONFIRMATION_VALIDITY_HOURS,
-  hashAccountToken,
-} from './account-token.js';
+import { EMAIL_CONFIRMATION_VALIDITY_HOURS } from './account-token.js';
 import { confirmationEmail } from './confirmation-email.js';
 import { hashPassword } from './password.js';
 import { RegisterDto } from './register.dto.js';
+import { createSecretToken, hashSecretToken } from './secret-token.js';
 
 // Une seule réponse pour un lien inconnu, expiré ou déjà utilisé : le front affiche
 // un seul message, et la réponse n'apprend rien sur les jetons qui existent.
@@ -34,7 +31,7 @@ export class AuthService {
     const { email, name, interfaceLanguage } = registration;
     // haché dans tous les cas : sinon une adresse déjà inscrite répondrait bien plus vite
     const passwordHash = await hashPassword(registration.password);
-    const confirmationToken = createAccountToken(
+    const confirmationToken = createSecretToken(
       EMAIL_CONFIRMATION_VALIDITY_HOURS,
     );
 
@@ -58,7 +55,7 @@ export class AuthService {
   async confirmEmail(tokenValue: string): Promise<void> {
     const now = new Date();
     const token = await this.usersRepository.findAccountToken(
-      hashAccountToken(tokenValue),
+      hashSecretToken(tokenValue),
       'email_confirmation',
     );
     if (token === null || token.isExpired(now)) {

@@ -5,10 +5,10 @@ import { App } from 'supertest/types.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import {
-  createAccountToken,
   EMAIL_CONFIRMATION_VALIDITY_HOURS,
   type AccountTokenPurpose,
 } from '../src/auth/account-token.js';
+import { createSecretToken } from '../src/auth/secret-token.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 type AccountChanges = {
@@ -43,7 +43,7 @@ describe("La confirmation de l'adresse", () => {
   async function createUnconfirmedAccount(
     changes: AccountChanges = {},
   ): Promise<string> {
-    const token = createAccountToken(EMAIL_CONFIRMATION_VALIDITY_HOURS);
+    const token = createSecretToken(EMAIL_CONFIRMATION_VALIDITY_HOURS);
     await prisma.user.create({
       data: {
         email: changes.email ?? 'marie.dubois@example.com',
@@ -112,7 +112,7 @@ describe("La confirmation de l'adresse", () => {
 
   it('refuse un jeton inconnu, sans confirmer l’adresse', async () => {
     await createUnconfirmedAccount();
-    const unknownToken = createAccountToken(
+    const unknownToken = createSecretToken(
       EMAIL_CONFIRMATION_VALIDITY_HOURS,
     ).value;
 
@@ -146,7 +146,7 @@ describe("La confirmation de l'adresse", () => {
       email: 'lien.utilise@example.com',
     });
     await confirmEmail(usedToken);
-    const unknownToken = createAccountToken(
+    const unknownToken = createSecretToken(
       EMAIL_CONFIRMATION_VALIDITY_HOURS,
     ).value;
 
