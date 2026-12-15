@@ -1,0 +1,263 @@
+@use '../../../../../styles/breakpoints' as *;
+@use '../../../../../styles/rem' as *;
+@use '../../../../../styles/typography';
+
+// La barre du projet : le retour à « Mes projets », puis le titre du projet (maquette M05).
+// Le lien de la flèche fait déjà 44 px de large : le titre le suit sans autre écart.
+.barStart {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+// Un titre long s'arrête en points de suspension, pour laisser sa place au bouton des
+// préférences.
+.projectTitle {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-variant);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  @include typography.body-md-medium;
+}
+
+// L'en-tête de l'étape, le contenu, puis les boutons du bas, sur toute la hauteur de l'écran
+// moins la barre du haut (56 px et son filet).
+.main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100dvh - rem(57));
+}
+
+// En attendant la mise en page à trois colonnes du grand écran (D03), l'étape garde la
+// largeur d'une colonne de lecture.
+@media (min-width: $desktop) {
+  .main {
+    width: 100%;
+    max-width: rem(720);
+    margin-inline: auto;
+  }
+}
+
+.stepHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.step {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.title {
+  margin: 0;
+  @include typography.headline;
+}
+
+// Cinq segments, un par étape : ceux des étapes faites sont foncés.
+.progress {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.segmentDone,
+.segmentToDo {
+  flex: 1;
+  height: rem(4);
+}
+
+.segmentDone {
+  background-color: var(--text-primary);
+}
+
+.segmentToDo {
+  background-color: var(--surface-high);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+}
+
+.text {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.alert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+// La bascule Face A / Face B : la face affichée est foncée (maquette : SegmentedControl).
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: var(--stroke-thick) solid var(--text-primary);
+}
+
+.side {
+  min-height: rem(40);
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.side[aria-pressed='true'] {
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+// La jauge d'une face et ses trois états : de la place, presque pleine, dépassement.
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+}
+
+.gaugeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.gaugeSide {
+  margin: 0;
+  @include typography.mono-label-md;
+}
+
+.gaugeDuration {
+  margin: 0;
+  color: var(--text-variant);
+  @include typography.mono-data;
+}
+
+// La piste porte un filet, pour que le remplissage ne flotte pas (DESIGN § 1.3).
+.gaugeTrack {
+  height: rem(8);
+  border: var(--stroke-hairline) solid var(--border-default);
+  background-color: var(--surface-high);
+}
+
+.gaugeFill {
+  height: 100%;
+  background-color: var(--text-primary);
+}
+
+.gaugeMessage {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+.gauge[data-state='nearlyFull'] {
+  .gaugeFill {
+    background-color: var(--accent-mustard-dim);
+  }
+
+  .gaugeMessage {
+    color: var(--text-variant);
+    @include typography.body-md-medium;
+  }
+}
+
+.gauge[data-state='over'] {
+  border-color: var(--state-error);
+
+  .gaugeFill {
+    background-color: var(--state-error);
+  }
+
+  .gaugeDuration,
+  .gaugeMessage {
+    color: var(--text-alert);
+  }
+}
+
+// La liste de la face : numéro, titre et artiste, durée (maquette : TrackRow).
+.tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: rem(56);
+  padding-right: var(--space-lg);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+.trackNumber {
+  color: var(--text-muted);
+  @include typography.mono-data;
+}
+
+.trackMeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.trackTitle {
+  @include typography.body-md-medium;
+}
+
+.trackArtist {
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+.trackDuration {
+  color: var(--text-variant);
+  @include typography.mono-data;
+}
+
+// Aucun titre : un cadre en tirets, comme une case à remplir (maquette M05a).
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg);
+  border: var(--stroke-hairline) dashed var(--border-subtle);
+}
+
+.emptyTitle {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+// Le bas de l'écran, toujours à portée de pouce (maquette : StepNav).
+.stepNav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: rem(160) 1fr;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-background);
+}

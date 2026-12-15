@@ -141,5 +141,29 @@
     "signOut": "Se déconnecter",
     "signingOut": "Déconnexion…",
     "signOutFailed": "La déconnexion n’a pas abouti. Réessaie dans un instant."
+  },
+  "Tracklist": {
+    "title": "Liste des titres",
+    "step": "Étape {step} / {stepCount}",
+    "backToProjects": "Mes projets",
+    "back": "Retour",
+    "sidesLabel": "Faces de la cassette",
+    "sides": {
+      "A": "Face A",
+      "B": "Face B"
+    },
+    "sideDuration": "{duration} / {capacity}",
+    "room": "Il reste {duration} sur cette face",
+    "nearlyFull": "Face presque pleine — il reste {duration}",
+    "over": "Dépassement de {duration} — retirer un titre",
+    "emptyTitle": "Aucun titre pour l’instant",
+    "emptyText": "Ajoute tes titres un par un.",
+    "emptySide": "Aucun titre sur cette face",
+    "loading": "Chargement du projet…",
+    "notFound": "Ce projet est introuvable.",
+    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
+    "signIn": "Se connecter",
+    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
+    "retry": "Réessayer"
   }
 }

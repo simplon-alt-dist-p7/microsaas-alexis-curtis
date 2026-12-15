@@ -141,5 +141,29 @@
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "Signing out did not go through. Try again in a moment."
+  },
+  "Tracklist": {
+    "title": "Tracklist",
+    "step": "Step {step} / {stepCount}",
+    "backToProjects": "My projects",
+    "back": "Back",
+    "sidesLabel": "Cassette sides",
+    "sides": {
+      "A": "Side A",
+      "B": "Side B"
+    },
+    "sideDuration": "{duration} / {capacity}",
+    "room": "{duration} left on this side",
+    "nearlyFull": "Side almost full — {duration} left",
+    "over": "{duration} over — remove a track",
+    "emptyTitle": "No tracks yet",
+    "emptyText": "Add your tracks one by one.",
+    "emptySide": "No tracks on this side",
+    "loading": "Loading the project…",
+    "notFound": "This project cannot be found.",
+    "signInRequired": "Sign in to open this project.",
+    "signIn": "Sign in",
+    "failed": "The project could not be loaded. Try again in a moment.",
+    "retry": "Try again"
   }
 }
