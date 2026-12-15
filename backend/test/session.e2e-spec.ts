@@ -89,6 +89,15 @@ describe('La session', () => {
     return call.set('Cookie', `session=${sessionToken}`);
   }
 
+  // La déconnexion, avec le cookie de session s'il y a un jeton.
+  function logout(sessionToken: string | null) {
+    const call = request(app.getHttpServer()).post('/auth/logout');
+    if (sessionToken === null) {
+      return call;
+    }
+    return call.set('Cookie', `session=${sessionToken}`);
+  }
+
   function login(email: string, password: string) {
     return request(app.getHttpServer())
       .post('/auth/login')
@@ -260,6 +269,43 @@ describe('La session', () => {
       const response = await currentUser(expiredToken);
 
       expect(response.status).toBe(401);
+    });
+  });
+
+  describe('La déconnexion', () => {
+    it('ferme la session : son jeton ne donne plus accès', async () => {
+      await createAccount();
+      const loginResponse = await login(EMAIL, PASSWORD);
+      const sessionToken = sessionTokenValue(sessionCookie(loginResponse));
+
+      const response = await logout(sessionToken);
+
+      expect(response.status).toBe(204);
+      expect(await prisma.session.count()).toBe(0);
+      expect((await currentUser(sessionToken)).status).toBe(401);
+    });
+
+    it('efface le cookie de session du navigateur', async () => {
+      await createAccount();
+      const loginResponse = await login(EMAIL, PASSWORD);
+
+      const response = await logout(
+        sessionTokenValue(sessionCookie(loginResponse)),
+      );
+
+      // un cookie vide, expiré depuis 1970 : le navigateur le supprime
+      expect(sessionCookie(response)).toMatch(/^session=; /);
+      expect(sessionCookie(response)).toContain('Expires=Thu, 01 Jan 1970');
+    });
+
+    it('répond 204 sans cookie de session, sans fermer aucune session', async () => {
+      await createAccount();
+      await login(EMAIL, PASSWORD);
+
+      const response = await logout(null);
+
+      expect(response.status).toBe(204);
+      expect(await prisma.session.count()).toBe(1);
     });
   });
 });

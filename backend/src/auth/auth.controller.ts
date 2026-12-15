@@ -5,16 +5,18 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { AuthService, type UserProfile } from './auth.service.js';
 import { ConfirmEmailDto } from './confirm-email.dto.js';
 import { CurrentUserId } from './current-user-id.decorator.js';
 import { LoginDto } from './login.dto.js';
 import { RegisterDto } from './register.dto.js';
 import {
+  readSessionToken,
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_OPTIONS,
 } from './session-cookie.js';
@@ -56,6 +58,19 @@ export class AuthController {
       ...SESSION_COOKIE_OPTIONS,
       expires: sessionToken.expirationDate,
     });
+  }
+
+  // 204 sans corps, avec ou sans session : la session est fermée s'il y en a une, et le
+  // cookie effacé. Sans guard, pour qu'une session déjà expirée n'empêche pas de vider le cookie.
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    await this.authService.logout(readSessionToken(request));
+    // les mêmes options qu'à la pose : sans elles, le navigateur ne retrouve pas le cookie à effacer
+    response.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS);
   }
 
   // Le compte de l'utilisateur connecté : le front y lit son nom et sa langue.

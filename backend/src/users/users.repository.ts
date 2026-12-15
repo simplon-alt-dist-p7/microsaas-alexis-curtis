@@ -172,6 +172,11 @@ export class UsersRepository {
     return new Session(row.userId, row.tokenHash, row.expirationDate);
   }
 
+  // Ferme une session. Sans effet si elle n'existe pas ou plus.
+  async deleteSession(tokenHash: string): Promise<void> {
+    await this.prisma.session.deleteMany({ where: { tokenHash } });
+  }
+
   // Le compte d'un identifiant ; null s'il n'existe plus.
   async findUserById(id: number): Promise<User | null> {
     const row = await this.prisma.user.findUnique({

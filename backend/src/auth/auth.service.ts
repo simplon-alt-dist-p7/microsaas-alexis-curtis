@@ -125,6 +125,14 @@ export class AuthService implements OnModuleInit {
     return sessionToken;
   }
 
+  // Déconnexion : ferme la session du jeton, s'il y en a un.
+  async logout(tokenValue: string | null): Promise<void> {
+    if (tokenValue === null) {
+      return;
+    }
+    await this.usersRepository.deleteSession(hashSecretToken(tokenValue));
+  }
+
   // L'utilisateur d'une session : son identifiant, ou 401 si le jeton manque,
   // ne correspond à aucune session ou que la session a expiré.
   async authenticate(tokenValue: string | null): Promise<number> {
