@@ -47,15 +47,18 @@ export async function getWithVersion(path: string): Promise<Versioned> {
   return readVersioned(response);
 }
 
-export async function postWithVersion(
+// Une écriture (ajout, modification, suppression) sur la version donnée ; l'API rend la
+// ressource à jour et sa nouvelle version.
+export async function sendWithVersion(
+  method: 'POST' | 'PATCH' | 'DELETE',
   path: string,
   version: string,
-  body: unknown,
+  body?: unknown,
 ): Promise<Versioned> {
   const response = await fetch(`/api${path}`, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', 'If-Match': version },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   return readVersioned(response);
 }

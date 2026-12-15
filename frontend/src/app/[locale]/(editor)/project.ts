@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { getWithVersion, postWithVersion } from '@/lib/api';
+import { getWithVersion, sendWithVersion, type Versioned } from '@/lib/api';
 
 export const LISTENING_SIDES = ['A', 'B'] as const;
 
@@ -33,11 +33,20 @@ export type ProjectTrack = Project['tracks'][number];
 // Le projet et sa version : chaque écriture renverra la version qu'elle modifie.
 export type VersionedProject = { project: Project; version: string };
 
+// La clé du projet dans le cache de TanStack Query, la même pour le lire et pour écrire.
+export function projectQueryKey(projectId: number) {
+  return ['project', projectId] as const;
+}
+
+// La réponse de l'API, vérifiée : le projet et sa version.
+function toVersionedProject({ body, version }: Versioned): VersionedProject {
+  return { project: projectSchema.parse(body), version };
+}
+
 export async function fetchProject(
   projectId: number,
 ): Promise<VersionedProject> {
-  const { body, version } = await getWithVersion(`/projects/${projectId}`);
-  return { project: projectSchema.parse(body), version };
+  return toVersionedProject(await getWithVersion(`/projects/${projectId}`));
 }
 
 export type NewTrack = {
@@ -53,13 +62,12 @@ export async function addTrack(
   version: string,
   track: NewTrack,
 ): Promise<VersionedProject> {
-  const response = await postWithVersion(
-    `/projects/${projectId}/tracks`,
-    version,
-    track,
+  return toVersionedProject(
+    await sendWithVersion(
+      'POST',
+      `/projects/${projectId}/tracks`,
+      version,
+      track,
+    ),
   );
-  return {
-    project: projectSchema.parse(response.body),
-    version: response.version,
-  };
 }

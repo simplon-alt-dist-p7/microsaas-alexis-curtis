@@ -11,6 +11,7 @@ import { formatDuration } from '@/lib/duration';
 import {
   fetchProject,
   LISTENING_SIDES,
+  projectQueryKey,
   type ListeningSide,
 } from '../../project';
 import SideGauge from './SideGauge';
@@ -51,7 +52,7 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
   const t = useTranslations('Tracklist');
   const [side, setSide] = useState<ListeningSide>('A');
   const projectQuery = useQuery({
-    queryKey: ['project', projectId],
+    queryKey: projectQueryKey(projectId),
     queryFn: () => fetchProject(projectId),
   });
 
@@ -97,7 +98,7 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
       </>
     );
   } else {
-    const { project, version } = projectQuery.data;
+    const { project } = projectQuery.data;
     const sideTracks = project.tracks.filter(
       (track) => track.listeningSide === side,
     );
@@ -159,7 +160,6 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
         {/* Après un ajout, l'écran montre la face où l'API a rangé le titre. */}
         <AddTrackForm
           projectId={projectId}
-          version={version}
           startsOpen={project.tracks.length === 0}
           onAdded={setSide}
         />
