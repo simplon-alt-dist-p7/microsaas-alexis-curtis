@@ -1,4 +1,4 @@
-import type { CookieOptions } from 'express';
+import type { CookieOptions, Request } from 'express';
 
 // Le cookie qui porte le jeton de session (ARCHITECTURE § 5).
 export const SESSION_COOKIE_NAME = 'session';
@@ -11,3 +11,13 @@ export const SESSION_COOKIE_OPTIONS: CookieOptions = {
   sameSite: 'lax',
   path: '/',
 };
+
+// Le jeton de session envoyé par le navigateur ; null s'il n'y en a pas. Le cookie vient de
+// l'extérieur : il est vérifié avant d'être cru (cookie-parser peut aussi y lire un objet JSON).
+export function readSessionToken(request: Request): string | null {
+  const value: unknown = request.cookies[SESSION_COOKIE_NAME];
+  if (typeof value !== 'string') {
+    return null;
+  }
+  return value;
+}

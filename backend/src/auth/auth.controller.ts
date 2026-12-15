@@ -1,20 +1,24 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { AuthService } from './auth.service.js';
+import { AuthService, type UserProfile } from './auth.service.js';
 import { ConfirmEmailDto } from './confirm-email.dto.js';
+import { CurrentUserId } from './current-user-id.decorator.js';
 import { LoginDto } from './login.dto.js';
 import { RegisterDto } from './register.dto.js';
 import {
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_OPTIONS,
 } from './session-cookie.js';
+import { SessionGuard } from './session.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -52,5 +56,12 @@ export class AuthController {
       ...SESSION_COOKIE_OPTIONS,
       expires: sessionToken.expirationDate,
     });
+  }
+
+  // Le compte de l'utilisateur connecté : le front y lit son nom et sa langue.
+  @Get('me')
+  @UseGuards(SessionGuard)
+  currentUser(@CurrentUserId() userId: number): Promise<UserProfile> {
+    return this.authService.currentUser(userId);
   }
 }

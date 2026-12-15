@@ -5,7 +5,11 @@ import { App } from 'supertest/types.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { hashPassword } from '../src/auth/password.js';
-import { hashSecretToken } from '../src/auth/secret-token.js';
+import {
+  createSecretToken,
+  hashSecretToken,
+} from '../src/auth/secret-token.js';
+import { SESSION_VALIDITY_HOURS } from '../src/auth/session.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 const EMAIL = 'marie.dubois@example.com';
@@ -36,8 +40,9 @@ describe('La session', () => {
   });
 
   // Un compte dont on connaît le mot de passe ; son adresse est confirmée, sauf mention contraire.
-  async function createAccount(changes: AccountChanges = {}): Promise<void> {
-    await prisma.user.create({
+  // Renvoie son identifiant.
+  async function createAccount(changes: AccountChanges = {}): Promise<number> {
+    const user = await prisma.user.create({
       data: {
         email: EMAIL,
         name: 'Marie Dubois',
@@ -46,7 +51,42 @@ describe('La session', () => {
         emailConfirmationDate:
           changes.isConfirmed === false ? null : new Date(),
       },
+      select: { id: true },
     });
+    return user.id;
+  }
+
+  // Une session du compte, qui expire à cette date. Elle a été ouverte 30 jours plus tôt,
+  // comme une vraie : la base exige une expiration postérieure à l'ouverture.
+  // Renvoie la valeur de son jeton, celle que porterait le cookie.
+  async function createSession(
+    userId: number,
+    expirationDate: Date,
+  ): Promise<string> {
+    const token = createSecretToken(SESSION_VALIDITY_HOURS);
+    const validity = SESSION_VALIDITY_HOURS * MILLISECONDS_PER_HOUR;
+    await prisma.session.create({
+      data: {
+        userId,
+        tokenHash: token.tokenHash,
+        creationDate: new Date(expirationDate.getTime() - validity),
+        expirationDate,
+      },
+    });
+    return token.value;
+  }
+
+  function oneSecondAgo(): Date {
+    return new Date(Date.now() - 1000);
+  }
+
+  // La route protégée GET /auth/me, avec le cookie de session s'il y a un jeton.
+  function currentUser(sessionToken: string | null) {
+    const call = request(app.getHttpServer()).get('/auth/me');
+    if (sessionToken === null) {
+      return call;
+    }
+    return call.set('Cookie', `session=${sessionToken}`);
   }
 
   function login(email: string, password: string) {
@@ -62,7 +102,9 @@ describe('La session', () => {
     if (!Array.isArray(header)) {
       return [];
     }
-    return header.filter((line: unknown) => typeof line === 'string');
+    return header.filter(
+      (line: unknown): line is string => typeof line === 'string',
+    );
   }
 
   // Le cookie de session posé par une réponse ; '' si elle n'en pose pas.
@@ -176,6 +218,48 @@ describe('La session', () => {
         .send({ email: EMAIL });
 
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe('Une route protégée par la session', () => {
+    it('donne le profil de l’utilisateur connecté, sans son mot de passe', async () => {
+      await createAccount();
+      const loginResponse = await login(EMAIL, PASSWORD);
+
+      const response = await currentUser(
+        sessionTokenValue(sessionCookie(loginResponse)),
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        name: 'Marie Dubois',
+        email: EMAIL,
+        interfaceLanguage: 'fr',
+      });
+    });
+
+    it('répond 401 sans cookie de session', async () => {
+      const response = await currentUser(null);
+
+      expect(response.status).toBe(401);
+    });
+
+    it('répond 401 à un jeton de session inconnu', async () => {
+      await createAccount();
+      const unknownToken = createSecretToken(SESSION_VALIDITY_HOURS).value;
+
+      const response = await currentUser(unknownToken);
+
+      expect(response.status).toBe(401);
+    });
+
+    it('répond 401 à une session expirée', async () => {
+      const userId = await createAccount();
+      const expiredToken = await createSession(userId, oneSecondAgo());
+
+      const response = await currentUser(expiredToken);
+
+      expect(response.status).toBe(401);
     });
   });
 });

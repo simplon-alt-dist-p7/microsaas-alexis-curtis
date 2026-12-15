@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
+import type { InterfaceLanguage } from '../users/interface-language.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { EMAIL_CONFIRMATION_VALIDITY_HOURS } from './account-token.js';
 import { confirmationEmail } from './confirmation-email.js';
@@ -26,6 +27,13 @@ const INVALID_LINK_MESSAGE = 'Invalid or expired link';
 // Une seule réponse pour une adresse inconnue et pour un mot de passe faux.
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 const UNCONFIRMED_EMAIL_MESSAGE = 'Email address not confirmed';
+
+// Ce que l'API dit d'un compte à son utilisateur : jamais l'empreinte de son mot de passe.
+export type UserProfile = {
+  name: string;
+  email: string;
+  interfaceLanguage: InterfaceLanguage;
+};
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -115,6 +123,34 @@ export class AuthService implements OnModuleInit {
       expirationDate: sessionToken.expirationDate,
     });
     return sessionToken;
+  }
+
+  // L'utilisateur d'une session : son identifiant, ou 401 si le jeton manque,
+  // ne correspond à aucune session ou que la session a expiré.
+  async authenticate(tokenValue: string | null): Promise<number> {
+    if (tokenValue === null) {
+      throw new UnauthorizedException();
+    }
+    const session = await this.usersRepository.findSession(
+      hashSecretToken(tokenValue),
+    );
+    if (session === null || session.isExpired(new Date())) {
+      throw new UnauthorizedException();
+    }
+    return session.userId;
+  }
+
+  async currentUser(userId: number): Promise<UserProfile> {
+    const user = await this.usersRepository.findUserById(userId);
+    // le compte a pu être supprimé depuis la vérification de la session
+    if (user === null) {
+      throw new UnauthorizedException();
+    }
+    return {
+      name: user.name,
+      email: user.email,
+      interfaceLanguage: user.interfaceLanguage,
+    };
   }
 
   // Le lien ouvre une page du front, qui transmet le jeton à l'API.

@@ -3,6 +3,7 @@ import {
   AccountToken,
   type AccountTokenPurpose,
 } from '../auth/account-token.js';
+import { Session } from '../auth/session.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -157,6 +158,30 @@ export class UsersRepository {
       },
       select: { id: true },
     });
+  }
+
+  // La session d'un jeton, retrouvée par son empreinte ; null si elle n'existe pas ou plus.
+  async findSession(tokenHash: string): Promise<Session | null> {
+    const row = await this.prisma.session.findUnique({
+      where: { tokenHash },
+      select: { userId: true, tokenHash: true, expirationDate: true },
+    });
+    if (row === null) {
+      return null;
+    }
+    return new Session(row.userId, row.tokenHash, row.expirationDate);
+  }
+
+  // Le compte d'un identifiant ; null s'il n'existe plus.
+  async findUserById(id: number): Promise<User | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { id },
+      select: USER_COLUMNS,
+    });
+    if (row === null) {
+      return null;
+    }
+    return toUser(row);
   }
 
   // Le jeton d'un usage donné, retrouvé par son empreinte ; null s'il n'existe pas ou plus.
