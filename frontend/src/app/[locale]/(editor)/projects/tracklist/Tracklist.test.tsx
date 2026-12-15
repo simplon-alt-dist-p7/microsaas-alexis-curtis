@@ -2,7 +2,8 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import type { Project, ProjectTrack } from '../../project';
+import type { Project } from '../../project';
+import { apiReplies, NUIT_BLANCHE, trackOf } from './fixtures';
 import Tracklist from './Tracklist';
 
 // L'adresse de la page, lue par useSearchParams : chaque test y met le projet ouvert.
@@ -13,55 +14,6 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => page.searchParams,
 }));
-
-// Doublure de fetch : l'API, un autre service, répond par ce code et ce corps JSON.
-function apiRespondsWith(
-  status: number,
-  body?: unknown,
-): ReturnType<typeof vi.fn> {
-  const fetchMock = vi.fn().mockImplementation(() =>
-    Promise.resolve(
-      new Response(body === undefined ? null : JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    ),
-  );
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
-}
-
-function trackOf(
-  position: number,
-  title: string,
-  artist: string,
-  durationSeconds: number,
-  listeningSide: 'A' | 'B',
-): ProjectTrack {
-  return {
-    id: position,
-    position,
-    title,
-    artist,
-    durationSeconds,
-    listeningSide,
-  };
-}
-
-// La face A de la maquette (20:44), et un titre sur la face B.
-const NUIT_BLANCHE: Project = {
-  id: 767,
-  title: 'Nuit blanche',
-  format: { code: 'C60', sideCapacitySeconds: 1800 },
-  tracks: [
-    trackOf(1, 'Ceremony', 'Joy Division', 263, 'A'),
-    trackOf(2, 'A Forest', 'The Cure', 355, 'A'),
-    trackOf(3, 'Bizarre Love Triangle', 'New Order', 260, 'A'),
-    trackOf(4, 'Tainted Love', 'Soft Cell', 154, 'A'),
-    trackOf(5, 'Just Like Heaven', 'The Cure', 212, 'A'),
-    trackOf(6, 'Blue Monday', 'New Order', 449, 'B'),
-  ],
-};
 
 function projectWithSideA(durationSeconds: number): Project {
   return {
@@ -78,7 +30,9 @@ describe("L'étape « Liste des titres »", () => {
 
   it('ouvre le projet de l’adresse sur sa face A et sa jauge', async () => {
     // Préparer
-    const fetchMock = apiRespondsWith(200, NUIT_BLANCHE);
+    const fetchMock = apiReplies([
+      { status: 200, body: NUIT_BLANCHE, version: '"1"' },
+    ]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -102,7 +56,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('liste les titres de la face, numérotés à partir de 01', async () => {
     // Préparer
-    apiRespondsWith(200, NUIT_BLANCHE);
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -120,7 +74,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('passe sur la face B, numérotée à son tour à partir de 01', async () => {
     // Préparer
-    apiRespondsWith(200, NUIT_BLANCHE);
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
     const user = userEvent.setup();
     renderWithProviders(<Tracklist />);
     await screen.findByText('Ceremony');
@@ -146,7 +100,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('écrit une face presque pleine en toutes lettres', async () => {
     // Préparer : 27:18 sur 30:00
-    apiRespondsWith(200, projectWithSideA(1638));
+    apiReplies([{ status: 200, body: projectWithSideA(1638), version: '"1"' }]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -159,7 +113,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('écrit un dépassement en toutes lettres', async () => {
     // Préparer : 32:14 sur 30:00
-    apiRespondsWith(200, projectWithSideA(1934));
+    apiReplies([{ status: 200, body: projectWithSideA(1934), version: '"1"' }]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -173,7 +127,9 @@ describe("L'étape « Liste des titres »", () => {
 
   it('invite à ajouter des titres quand la liste est vide', async () => {
     // Préparer
-    apiRespondsWith(200, { ...NUIT_BLANCHE, tracks: [] });
+    apiReplies([
+      { status: 200, body: { ...NUIT_BLANCHE, tracks: [] }, version: '"1"' },
+    ]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -192,7 +148,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('mène à mes projets, par la barre du haut et par « Retour »', async () => {
     // Préparer
-    apiRespondsWith(200, NUIT_BLANCHE);
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -211,7 +167,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('invite à se connecter sans session', async () => {
     // Préparer
-    apiRespondsWith(401);
+    apiReplies([{ status: 401 }]);
 
     // Agir
     renderWithProviders(<Tracklist />);
@@ -230,7 +186,7 @@ describe("L'étape « Liste des titres »", () => {
     'dit le projet introuvable quand l’API répond %i, sans dire s’il existe',
     async (status) => {
       // Préparer
-      apiRespondsWith(status);
+      apiReplies([{ status }]);
 
       // Agir
       renderWithProviders(<Tracklist />);
@@ -247,7 +203,9 @@ describe("L'étape « Liste des titres »", () => {
     async (search) => {
       // Préparer
       page.searchParams = new URLSearchParams(search);
-      const fetchMock = apiRespondsWith(200, NUIT_BLANCHE);
+      const fetchMock = apiReplies([
+        { status: 200, body: NUIT_BLANCHE, version: '"1"' },
+      ]);
 
       // Agir
       renderWithProviders(<Tracklist />);
@@ -261,8 +219,11 @@ describe("L'étape « Liste des titres »", () => {
   );
 
   it('annonce un échec du chargement, et laisse réessayer', async () => {
-    // Préparer
-    const fetchMock = apiRespondsWith(500);
+    // Préparer : une panne, puis le projet
+    apiReplies([
+      { status: 500 },
+      { status: 200, body: NUIT_BLANCHE, version: '"1"' },
+    ]);
     const user = userEvent.setup();
     renderWithProviders(<Tracklist />);
     expect(
@@ -270,9 +231,6 @@ describe("L'étape « Liste des titres »", () => {
         'Le projet n’a pas pu être chargé. Réessaie dans un instant.',
       ),
     ).toBeInTheDocument();
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify(NUIT_BLANCHE), { status: 200 }),
-    );
 
     // Agir
     await user.click(screen.getByRole('button', { name: 'Réessayer' }));
@@ -283,7 +241,7 @@ describe("L'étape « Liste des titres »", () => {
 
   it('existe en anglais', async () => {
     // Préparer
-    apiRespondsWith(200, NUIT_BLANCHE);
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
 
     // Agir
     renderWithProviders(<Tracklist />, 'en');

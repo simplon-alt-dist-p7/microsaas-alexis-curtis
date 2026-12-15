@@ -7,3 +7,15 @@ export function formatDuration(totalSeconds: number): string {
   const seconds = totalSeconds % SECONDS_PER_MINUTE;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
+
+// Une durée saisie en minutes et secondes (« 4:23 »), en secondes ; null si elle est mal
+// écrite. Les secondes ont deux chiffres, de 00 à 59 ; les minutes, un à trois chiffres.
+const DURATION_PATTERN = /^(\d{1,3}):([0-5]\d)$/;
+
+export function parseDuration(text: string): number | null {
+  const match = DURATION_PATTERN.exec(text.trim());
+  if (match === null) {
+    return null;
+  }
+  return Number(match[1]) * SECONDS_PER_MINUTE + Number(match[2]);
+}

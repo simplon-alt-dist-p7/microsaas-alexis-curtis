@@ -15,6 +15,7 @@ import {
 } from '../../project';
 import SideGauge from './SideGauge';
 import { measureSide } from './side-gauge';
+import AddTrackForm from './AddTrackForm';
 import styles from './tracklist.module.scss';
 import TracklistFrame from './TracklistFrame';
 
@@ -49,21 +50,21 @@ export default function Tracklist() {
 function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
   const t = useTranslations('Tracklist');
   const [side, setSide] = useState<ListeningSide>('A');
-  const project = useQuery({
+  const projectQuery = useQuery({
     queryKey: ['project', projectId],
     queryFn: () => fetchProject(projectId),
   });
 
   let content: ReactNode;
-  if (project.isPending) {
+  if (projectQuery.isPending) {
     content = (
       <p role="status" className={styles.muted}>
         {t('loading')}
       </p>
     );
   } else if (
-    project.error instanceof ApiError &&
-    project.error.status === UNAUTHORIZED
+    projectQuery.error instanceof ApiError &&
+    projectQuery.error.status === UNAUTHORIZED
   ) {
     // Pas de session : l'écran mène à la connexion.
     content = (
@@ -74,27 +75,30 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
         </ButtonLink>
       </>
     );
-  } else if (project.error instanceof ApiError && project.error.status < 500) {
+  } else if (
+    projectQuery.error instanceof ApiError &&
+    projectQuery.error.status < 500
+  ) {
     // 403 ou 404 : le même message, pour ne pas dire si le projet d'un autre existe.
     content = (
       <p role="alert" className={styles.text}>
         {t('notFound')}
       </p>
     );
-  } else if (project.isError) {
+  } else if (projectQuery.isError) {
     content = (
       <>
         <p role="alert" className={styles.alert}>
           {t('failed')}
         </p>
-        <Button variant="secondary" onClick={() => void project.refetch()}>
+        <Button variant="secondary" onClick={() => void projectQuery.refetch()}>
           {t('retry')}
         </Button>
       </>
     );
   } else {
-    const { data } = project;
-    const sideTracks = data.tracks.filter(
+    const { project, version } = projectQuery.data;
+    const sideTracks = project.tracks.filter(
       (track) => track.listeningSide === side,
     );
     content = (
@@ -113,23 +117,23 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
           ))}
         </div>
         {/* Une liste encore vide n'a rien à mesurer (maquette M05a). */}
-        {data.tracks.length > 0 && (
+        {project.tracks.length > 0 && (
           <SideGauge
             side={side}
             gauge={measureSide(
-              data.tracks,
+              project.tracks,
               side,
-              data.format.sideCapacitySeconds,
+              project.format.sideCapacitySeconds,
             )}
-            capacitySeconds={data.format.sideCapacitySeconds}
+            capacitySeconds={project.format.sideCapacitySeconds}
           />
         )}
         {sideTracks.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>
-              {data.tracks.length === 0 ? t('emptyTitle') : t('emptySide')}
+              {project.tracks.length === 0 ? t('emptyTitle') : t('emptySide')}
             </p>
-            {data.tracks.length === 0 && (
+            {project.tracks.length === 0 && (
               <p className={styles.muted}>{t('emptyText')}</p>
             )}
           </div>
@@ -152,12 +156,19 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
             ))}
           </ol>
         )}
+        {/* Après un ajout, l'écran montre la face où l'API a rangé le titre. */}
+        <AddTrackForm
+          projectId={projectId}
+          version={version}
+          startsOpen={project.tracks.length === 0}
+          onAdded={setSide}
+        />
       </>
     );
   }
 
   return (
-    <TracklistFrame projectTitle={project.data?.title ?? null}>
+    <TracklistFrame projectTitle={projectQuery.data?.project.title ?? null}>
       {content}
     </TracklistFrame>
   );

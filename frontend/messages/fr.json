@@ -164,6 +164,24 @@
     "signInRequired": "Connecte-toi pour ouvrir ce projet.",
     "signIn": "Se connecter",
     "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "addTrack": "Ajouter un titre",
+    "trackTitle": "Titre",
+    "artist": "Artiste",
+    "duration": "Durée",
+    "durationExample": "4:23",
+    "submit": "Ajouter le titre",
+    "submitting": "Ajout du titre…",
+    "added": "Ajouté à la face {side}.",
+    "errors": {
+      "titleRequired": "Le titre est obligatoire",
+      "artistRequired": "L’artiste est obligatoire",
+      "tooLong": "150 caractères au plus",
+      "durationInvalid": "Écris la durée en minutes et secondes, par exemple 4:23",
+      "durationZero": "La durée doit dépasser 0:00",
+      "versionConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis ajoute de nouveau.",
+      "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
+      "failed": "Le titre n’a pas pu être ajouté. Réessaie dans un instant."
+    }
   }
 }

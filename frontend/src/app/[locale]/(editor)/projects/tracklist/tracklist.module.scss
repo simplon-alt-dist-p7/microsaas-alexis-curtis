@@ -250,6 +250,63 @@
   @include typography.mono-label-sm;
 }
 
+// Le formulaire d'ajout (maquette M05a) : son titre, puis les champs et le bouton.
+.addTrack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.addTrackTitle {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+// L'artiste et la durée côte à côte ; la durée, étroite, fait 104 px dans la maquette.
+.artistAndDuration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) rem(104);
+  gap: var(--space-md);
+}
+
+// Les messages et le bouton, sans écart automatique : un message vide ne prend pas de place.
+.addTrackActions {
+  display: flex;
+  flex-direction: column;
+}
+
+.formAlert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.formAlert:not(:empty) {
+  margin-bottom: var(--space-sm);
+}
+
+.formStatus {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.formStatus:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.link {
+  margin-bottom: var(--space-md);
+  color: var(--text-accent);
+  text-decoration: none;
+  @include typography.body-md;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
 // Le bas de l'écran, toujours à portée de pouce (maquette : StepNav).
 .stepNav {
   position: sticky;

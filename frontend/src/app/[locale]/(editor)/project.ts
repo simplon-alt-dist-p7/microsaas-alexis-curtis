@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { getFromApi } from '@/lib/api';
+import { getWithVersion, postWithVersion } from '@/lib/api';
 
 export const LISTENING_SIDES = ['A', 'B'] as const;
 
@@ -30,6 +30,36 @@ export type Project = z.infer<typeof projectSchema>;
 
 export type ProjectTrack = Project['tracks'][number];
 
-export async function fetchProject(projectId: number): Promise<Project> {
-  return projectSchema.parse(await getFromApi(`/projects/${projectId}`));
+// Le projet et sa version : chaque écriture renverra la version qu'elle modifie.
+export type VersionedProject = { project: Project; version: string };
+
+export async function fetchProject(
+  projectId: number,
+): Promise<VersionedProject> {
+  const { body, version } = await getWithVersion(`/projects/${projectId}`);
+  return { project: projectSchema.parse(body), version };
+}
+
+export type NewTrack = {
+  title: string;
+  artist: string;
+  durationSeconds: number;
+};
+
+// Ajoute un titre en fin de liste ; l'API le range sur une face selon la règle de
+// répartition, et rend le projet à jour avec sa nouvelle version.
+export async function addTrack(
+  projectId: number,
+  version: string,
+  track: NewTrack,
+): Promise<VersionedProject> {
+  const response = await postWithVersion(
+    `/projects/${projectId}/tracks`,
+    version,
+    track,
+  );
+  return {
+    project: projectSchema.parse(response.body),
+    version: response.version,
+  };
 }

@@ -164,6 +164,24 @@
     "signInRequired": "Sign in to open this project.",
     "signIn": "Sign in",
     "failed": "The project could not be loaded. Try again in a moment.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "addTrack": "Add a track",
+    "trackTitle": "Title",
+    "artist": "Artist",
+    "duration": "Duration",
+    "durationExample": "4:23",
+    "submit": "Add the track",
+    "submitting": "Adding the track…",
+    "added": "Added to side {side}.",
+    "errors": {
+      "titleRequired": "The title is required",
+      "artistRequired": "The artist is required",
+      "tooLong": "150 characters at most",
+      "durationInvalid": "Write the duration in minutes and seconds, for example 4:23",
+      "durationZero": "The duration must be more than 0:00",
+      "versionConflict": "The project changed on another device: check the list, then add again.",
+      "signInRequired": "Your session has expired: sign in again.",
+      "failed": "The track could not be added. Try again in a moment."
+    }
   }
 }
