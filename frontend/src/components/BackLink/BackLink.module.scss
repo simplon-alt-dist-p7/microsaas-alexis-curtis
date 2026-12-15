@@ -1,4 +1,5 @@
 @use '../../styles/rem' as *;
+@use '../../styles/visually-hidden' as *;
 
 // Une zone de 44 × 44 px pour le doigt (ARCHITECTURE § 7). Elle mord sur la marge de la
 // barre, pour que la flèche reste à sa place dans la maquette.
@@ -14,10 +15,5 @@
 
 // Le nom du lien : lu par un lecteur d'écran, caché à l'œil.
 .label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include visually-hidden;
 }

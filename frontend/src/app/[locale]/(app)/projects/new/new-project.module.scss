@@ -1,6 +1,7 @@
 @use '../../../../../styles/breakpoints' as *;
 @use '../../../../../styles/rem' as *;
 @use '../../../../../styles/typography';
+@use '../../../../../styles/visually-hidden' as *;
 
 @media (min-width: $desktop) {
   .mobileBar {
@@ -120,12 +121,7 @@
 }
 
 .radio {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include visually-hidden;
 }
 
 .formatCode {
