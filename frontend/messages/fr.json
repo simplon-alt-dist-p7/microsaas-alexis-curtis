@@ -136,6 +136,10 @@
       "light": "Clair",
       "dark": "Sombre",
       "system": "Système"
-    }
+    },
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…",
+    "signOutFailed": "La déconnexion n’a pas abouti. Réessaie dans un instant."
   }
 }

@@ -1,9 +1,13 @@
 'use client';
 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { Link, usePathname } from '@/i18n/navigation';
+import Button from '@/components/Button/Button';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { postToApi } from '@/lib/api';
+import { fetchCurrentUser } from '@/lib/current-user';
 import {
   readThemePreference,
   saveThemePreference,
@@ -12,14 +16,29 @@ import {
 import styles from './Preferences.module.scss';
 
 // Le contenu du panneau des préférences (maquette M11), sous son titre : la langue des
-// pages et le thème.
+// pages, le thème et, si une session est ouverte, le compte et sa déconnexion.
 export default function PreferencesPanel() {
   const t = useTranslations('Preferences');
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const languageLabelId = useId();
   // Le thème enregistré, lu une fois, quand le panneau s'ouvre.
   const [savedTheme] = useState(readThemePreference);
+  // La personne connectée. Sans session, l'API répond 401 : pas de section « Compte ».
+  const currentUser = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: fetchCurrentUser,
+  });
+  const signOut = useMutation({
+    mutationFn: () => postToApi('/auth/logout', {}),
+    onSuccess: () => {
+      // Rien de la session ne reste en mémoire : ni le compte, ni les projets.
+      queryClient.clear();
+      router.push('/login');
+    },
+  });
 
   return (
     <>
@@ -79,6 +98,27 @@ export default function PreferencesPanel() {
           ))}
         </div>
       </fieldset>
+      {currentUser.isSuccess && (
+        <>
+          <hr className={styles.divider} />
+          <div className={styles.account}>
+            <p className={styles.sectionLabel}>{t('account')}</p>
+            <p className={styles.accountName}>{currentUser.data.name}</p>
+            <Button
+              variant="secondary"
+              disabled={signOut.isPending}
+              onClick={() => signOut.mutate()}
+            >
+              {signOut.isPending ? t('signingOut') : t('signOut')}
+            </Button>
+            {/* Présent dès l'affichage, vide : un lecteur d'écran annonce le texte qui y
+                apparaît. */}
+            <p role="alert" className={styles.alert}>
+              {signOut.isError && t('signOutFailed')}
+            </p>
+          </div>
+        </>
+      )}
     </>
   );
 }

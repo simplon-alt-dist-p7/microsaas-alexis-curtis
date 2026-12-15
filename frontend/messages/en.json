@@ -136,6 +136,10 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
-    }
+    },
+    "account": "Account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "Signing out did not go through. Try again in a moment."
   }
 }

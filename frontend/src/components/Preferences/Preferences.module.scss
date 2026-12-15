@@ -119,6 +119,28 @@
   list-style: none;
 }
 
+// Le compte : son nom, puis « Se déconnecter », de toute la largeur du panneau.
+.account {
+  display: flex;
+  flex-direction: column;
+}
+
+.accountName {
+  margin: 0 0 var(--space-md);
+  @include typography.body-md;
+}
+
+// Le message d'un échec de la déconnexion ; vide, il ne prend pas de place.
+.alert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.alert:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
 // Une ligne de 44 px de haut par choix : le repère, puis le nom.
 .choice {
   display: flex;
