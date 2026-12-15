@@ -43,7 +43,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-01 | US-01 | Aucun compte pour l'adresse | Inscription : nom, adresse, mot de passe de 12 caractères au moins, langue | 201 ; compte non confirmé, adresse en minuscules, mot de passe gardé en empreinte Argon2id | Conforme |
 | US01-02 | US-01 | Aucun compte pour l'adresse | Inscription valide | Un e-mail part vers l'adresse inscrite, avec un lien vers la page de confirmation du front, valable 24 heures ; la base ne garde que l'empreinte du jeton | Conforme |
 | US01-03 | US-01 | Aucun compte pour l'adresse | Inscription avec l'anglais comme langue | E-mail en anglais | Conforme |
-| US01-04 | US-01 | Un compte existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules | Même réponse qu'une inscription réussie ; ni second compte, ni second e-mail | Conforme |
+| US01-04 | US-01 | Un compte confirmé existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules, et un autre nom | Même réponse qu'une inscription réussie ; compte inchangé, aucun e-mail | Conforme |
 | US01-05 | US-01 | — | Adresse mal formée ou absente ; mot de passe de 11 caractères ou nul ; nom vide, fait d'espaces ou de 51 caractères ; langue inconnue ; champ inconnu | 400, avec le champ en cause ; aucun compte, aucun e-mail | Conforme |
 | US01-06 | US-01 | — | Valeurs limites : mot de passe de 12 caractères, nom de 50 caractères, nom avec accents, apostrophe et esperluette | Inscription acceptée, nom gardé tel quel | Conforme |
 | US01-07 | US-01 | Resend refuse l'envoi (doublure) | Inscription valide | 500 | Conforme |
@@ -52,6 +52,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-10 | US-01 | Compte non confirmé | Envoi d'un jeton expiré, d'un jeton inconnu ou d'un jeton de réinitialisation du mot de passe | 400 ; adresse toujours non confirmée | Conforme |
 | US01-11 | US-01 | Un lien expiré, un lien déjà utilisé, un jeton inconnu | Envoi de chacun | La même réponse 400 pour les trois | Conforme |
 | US01-12 | US-01 | — | Jeton mal formé | 400 | Conforme |
+| US01-13 | US-01 | Une inscription jamais confirmée existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules, un autre nom, un autre mot de passe, l'anglais | Même réponse ; un seul compte, avec les nouvelles données ; un nouvel e-mail, et seul son jeton reste en base | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) et [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie) et [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) (jetons).
 

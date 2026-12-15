@@ -54,18 +54,24 @@ describe("L'inscription", () => {
       .send(registration);
   }
 
-  // L'e-mail que l'application a confié à Resend : le corps de la requête est du JSON.
-  function sentEmail(): SentEmail {
-    const [, options] = fetchSpy.mock.calls[0];
+  // Un e-mail que l'application a confié à Resend, le premier par défaut :
+  // le corps de la requête est du JSON.
+  function sentEmail(sendingIndex = 0): SentEmail {
+    const [, options] = fetchSpy.mock.calls[sendingIndex];
     return JSON.parse(options?.body as string) as SentEmail;
   }
 
-  // Le lien de confirmation, tiré du texte de l'e-mail envoyé.
-  function confirmationLink(): URL {
-    const linkLine = sentEmail()
+  // Le lien de confirmation, tiré du texte d'un e-mail envoyé.
+  function confirmationLink(sendingIndex = 0): URL {
+    const linkLine = sentEmail(sendingIndex)
       .text.split('\n')
       .find((line) => line.startsWith('http'));
     return new URL(linkLine ?? '');
+  }
+
+  // La valeur du jeton que porte le lien d'un e-mail envoyé.
+  function sentTokenValue(sendingIndex = 0): string {
+    return confirmationLink(sendingIndex).searchParams.get('token') ?? '';
   }
 
   it('crée un compte non confirmé, avec les données du formulaire', async () => {
@@ -125,13 +131,12 @@ describe("L'inscription", () => {
   it('ne garde en base que l’empreinte du jeton envoyé', async () => {
     await register(buildRegistration());
 
-    const tokenValue = confirmationLink().searchParams.get('token') ?? '';
     const token = await prisma.accountToken.findFirstOrThrow({
       select: { purpose: true, tokenHash: true },
     });
     expect(token).toEqual({
       purpose: 'email_confirmation',
-      tokenHash: hashAccountToken(tokenValue),
+      tokenHash: hashAccountToken(sentTokenValue()),
     });
   });
 
@@ -168,13 +173,61 @@ describe("L'inscription", () => {
     expect(second.body).toEqual(first.body);
   });
 
-  it('ne crée ni second compte ni second e-mail pour une adresse déjà inscrite, quelle que soit sa casse', async () => {
+  it('ne change rien et n’envoie rien pour une adresse déjà confirmée, quelle que soit sa casse', async () => {
+    await register(buildRegistration());
+    await prisma.user.updateMany({
+      data: { emailConfirmationDate: new Date() },
+    });
+
+    await register(
+      buildRegistration({
+        email: 'MARIE.DUBOIS@example.com',
+        name: 'Sam Carter',
+      }),
+    );
+
+    const users = await prisma.user.findMany({ select: { name: true } });
+    expect(users).toEqual([{ name: 'Marie Dubois' }]);
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
+
+  it('remplace une inscription jamais confirmée par la nouvelle, quelle que soit la casse de l’adresse', async () => {
     await register(buildRegistration());
 
-    await register(buildRegistration({ email: 'MARIE.DUBOIS@example.com' }));
+    await register(
+      buildRegistration({
+        email: 'MARIE.DUBOIS@example.com',
+        name: 'Sam Carter',
+        password: 'nouveau-mot-de-passe',
+        interfaceLanguage: 'en',
+      }),
+    );
 
-    expect(await prisma.user.count()).toBe(1);
-    expect(fetchSpy).toHaveBeenCalledOnce();
+    const users = await prisma.user.findMany({
+      select: { name: true, interfaceLanguage: true, passwordHash: true },
+    });
+    expect(users).toHaveLength(1);
+    expect(users[0]).toMatchObject({
+      name: 'Sam Carter',
+      interfaceLanguage: 'en',
+    });
+    expect(await verify(users[0].passwordHash, 'nouveau-mot-de-passe')).toBe(
+      true,
+    );
+  });
+
+  it('envoie un nouveau lien et rend l’ancien inutilisable quand une inscription non confirmée est remplacée', async () => {
+    await register(buildRegistration());
+
+    await register(buildRegistration({ name: 'Sam Carter' }));
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const tokens = await prisma.accountToken.findMany({
+      select: { tokenHash: true },
+    });
+    expect(tokens).toEqual([
+      { tokenHash: hashAccountToken(sentTokenValue(1)) },
+    ]);
   });
 
   it('refuse un formulaire invalide, sans créer de compte ni envoyer d’e-mail', async () => {

@@ -28,7 +28,8 @@ export class AuthService {
   }
 
   // Inscription. La réponse est la même que l'adresse soit nouvelle ou déjà inscrite :
-  // elle ne révèle pas qui a un compte (ARCHITECTURE § 5).
+  // elle ne révèle pas qui a un compte (ARCHITECTURE § 5). Une inscription jamais confirmée
+  // est remplacée par la nouvelle, qui reçoit son propre lien.
   async register(registration: RegisterDto): Promise<void> {
     const { email, name, interfaceLanguage } = registration;
     // haché dans tous les cas : sinon une adresse déjà inscrite répondrait bien plus vite
@@ -37,14 +38,14 @@ export class AuthService {
       EMAIL_CONFIRMATION_VALIDITY_HOURS,
     );
 
-    const isCreated = await this.usersRepository.createWithConfirmationToken(
+    const isSaved = await this.usersRepository.savePendingRegistration(
       { email, name, interfaceLanguage, passwordHash },
       {
         tokenHash: confirmationToken.tokenHash,
         expirationDate: confirmationToken.expirationDate,
       },
     );
-    if (!isCreated) {
+    if (!isSaved) {
       return;
     }
 
