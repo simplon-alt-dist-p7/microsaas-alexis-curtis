@@ -1,4 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import {
+  AccountToken,
+  type AccountTokenPurpose,
+} from '../auth/account-token.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { InterfaceLanguage } from './interface-language.js';
@@ -56,5 +60,49 @@ export class UsersRepository {
       }
       throw error;
     }
+  }
+
+  // Le jeton d'un usage donné, retrouvé par son empreinte ; null s'il n'existe pas ou plus.
+  async findAccountToken(
+    tokenHash: string,
+    purpose: AccountTokenPurpose,
+  ): Promise<AccountToken | null> {
+    const row = await this.prisma.accountToken.findUnique({
+      where: { tokenHash, purpose },
+      select: { userId: true, tokenHash: true, expirationDate: true },
+    });
+    if (row === null) {
+      return null;
+    }
+    return new AccountToken(
+      row.userId,
+      purpose,
+      row.tokenHash,
+      row.expirationDate,
+    );
+  }
+
+  // Confirme l'adresse du compte et consomme son jeton, d'un seul tenant.
+  // Renvoie false, sans rien confirmer, si le jeton a servi entre-temps.
+  async confirmEmail(
+    token: AccountToken,
+    confirmationDate: Date,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (transaction) => {
+      // C'est la base qui tranche : de deux confirmations simultanées avec le même jeton,
+      // une seule le supprime, et l'autre repart sans rien changer.
+      const deletion = await transaction.accountToken.deleteMany({
+        where: { tokenHash: token.tokenHash },
+      });
+      if (deletion.count === 0) {
+        return false;
+      }
+      await transaction.user.update({
+        where: { id: token.userId },
+        data: { emailConfirmationDate: confirmationDate },
+        select: { id: true },
+      });
+      return true;
+    });
   }
 }

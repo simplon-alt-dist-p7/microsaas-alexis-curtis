@@ -47,8 +47,13 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-05 | US-01 | — | Adresse mal formée ou absente ; mot de passe de 11 caractères ou nul ; nom vide, fait d'espaces ou de 51 caractères ; langue inconnue ; champ inconnu | 400, avec le champ en cause ; aucun compte, aucun e-mail | Conforme |
 | US01-06 | US-01 | — | Valeurs limites : mot de passe de 12 caractères, nom de 50 caractères, nom avec accents, apostrophe et esperluette | Inscription acceptée, nom gardé tel quel | Conforme |
 | US01-07 | US-01 | Resend refuse l'envoi (doublure) | Inscription valide | 500 | Conforme |
+| US01-08 | US-01 | Compte non confirmé, avec son jeton de confirmation valable | Envoi du jeton du lien | 204 ; adresse confirmée | Conforme |
+| US01-09 | US-01 | Adresse déjà confirmée par ce lien | Nouvel envoi du même jeton | 400 ; le jeton n'existe plus en base | Conforme |
+| US01-10 | US-01 | Compte non confirmé | Envoi d'un jeton expiré, d'un jeton inconnu ou d'un jeton de réinitialisation du mot de passe | 400 ; adresse toujours non confirmée | Conforme |
+| US01-11 | US-01 | Un lien expiré, un lien déjà utilisé, un jeton inconnu | Envoi de chacun | La même réponse 400 pour les trois | Conforme |
+| US01-12 | US-01 | — | Jeton mal formé | 400 | Conforme |
 
-Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) (route et base) et [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie).
+Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts) et [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie) et [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) (jetons).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

@@ -1,14 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
 import { UsersRepository } from '../users/users.repository.js';
 import {
   createAccountToken,
   EMAIL_CONFIRMATION_VALIDITY_HOURS,
+  hashAccountToken,
 } from './account-token.js';
 import { confirmationEmail } from './confirmation-email.js';
 import { hashPassword } from './password.js';
 import { RegisterDto } from './register.dto.js';
+
+// Une seule réponse pour un lien inconnu, expiré ou déjà utilisé : le front affiche
+// un seul message, et la réponse n'apprend rien sur les jetons qui existent.
+const INVALID_LINK_MESSAGE = 'Invalid or expired link';
 
 @Injectable()
 export class AuthService {
@@ -46,6 +51,22 @@ export class AuthService {
     const link = this.confirmationLink(confirmationToken.value);
     const { subject, text } = confirmationEmail(link, interfaceLanguage);
     await this.mailService.send({ to: email, subject, text });
+  }
+
+  // Confirmation de l'adresse par le lien de l'e-mail.
+  async confirmEmail(tokenValue: string): Promise<void> {
+    const now = new Date();
+    const token = await this.usersRepository.findAccountToken(
+      hashAccountToken(tokenValue),
+      'email_confirmation',
+    );
+    if (token === null || token.isExpired(now)) {
+      throw new BadRequestException(INVALID_LINK_MESSAGE);
+    }
+    const isConfirmed = await this.usersRepository.confirmEmail(token, now);
+    if (!isConfirmed) {
+      throw new BadRequestException(INVALID_LINK_MESSAGE);
+    }
   }
 
   // Le lien ouvre une page du front, qui transmet le jeton à l'API.

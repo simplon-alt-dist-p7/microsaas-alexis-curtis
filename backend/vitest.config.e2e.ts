@@ -15,5 +15,8 @@ export default defineConfig({
     },
     // les migrations sont appliquées à la base de test avant le premier test
     globalSetup: ['./test/global-setup.ts'],
+    // Les fichiers de test partagent la même base : ils passent l'un après l'autre,
+    // pour qu'un test qui vide une table ne touche pas aux données d'un autre fichier.
+    fileParallelism: false,
   },
 });
