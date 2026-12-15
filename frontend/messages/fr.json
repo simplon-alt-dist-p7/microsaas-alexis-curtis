@@ -106,5 +106,22 @@
     "home": "Curtis",
     "projects": "Mes projets",
     "newProject": "Nouveau projet"
+  },
+  "NewProject": {
+    "title": "Nouveau projet",
+    "back": "Mes projets",
+    "projectTitle": "Titre du projet",
+    "format": "Format de cassette",
+    "sides": "2 × {minutes} min",
+    "submit": "Commencer",
+    "submitting": "Création du projet…",
+    "errors": {
+      "titleRequired": "Le titre est obligatoire",
+      "titleTooLong": "100 caractères au plus",
+      "titleTaken": "Tu as déjà un projet de ce titre",
+      "failed": "Le projet n’a pas pu être créé. Réessaie dans un instant.",
+      "signInRequired": "Ta session a expiré : connecte-toi de nouveau."
+    },
+    "signIn": "Se connecter"
   }
 }

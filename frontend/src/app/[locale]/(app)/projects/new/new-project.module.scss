@@ -1,0 +1,183 @@
+@use '../../../../../styles/breakpoints' as *;
+@use '../../../../../styles/rem' as *;
+@use '../../../../../styles/typography';
+
+@media (min-width: $desktop) {
+  .mobileBar {
+    display: none;
+  }
+}
+
+.barStart {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.barTitle {
+  margin: 0;
+  @include typography.mono-label-md;
+}
+
+@media (min-width: $desktop) {
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding: var(--space-3xl);
+  }
+}
+
+// Le titre du contenu, sur un grand écran seulement : sur un téléphone, il est dans la barre.
+.pageTitle {
+  display: none;
+  margin: 0;
+  @include typography.headline;
+}
+
+@media (min-width: $desktop) {
+  .pageTitle {
+    display: block;
+  }
+}
+
+// Sur un téléphone : les champs, puis « Commencer » en bas de l'écran (toute la hauteur,
+// moins la barre du haut : 56 px et son filet).
+.form {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: calc(100dvh - rem(57));
+}
+
+@media (min-width: $desktop) {
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    min-height: auto;
+    max-width: rem(480);
+  }
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+}
+
+@media (min-width: $desktop) {
+  .fields {
+    padding: 0;
+  }
+}
+
+.formats {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: var(--space-md);
+  padding: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.formatChoices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
+// Une case par format, de 76 px de haut ; la case choisie passe en foncé (maquette M04).
+.formatChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: rem(76);
+  padding: var(--space-md) 0;
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.formatChoice:has(:checked) {
+  border-color: var(--text-primary);
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
+.formatChoice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.formatCode {
+  @include typography.mono-data;
+}
+
+.formatSides {
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+.formatChoice:has(:checked) .formatSides {
+  color: inherit;
+}
+
+// Le message d'un refus de l'API ; vide, il ne prend pas de place.
+.alert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.alert:not(:empty) {
+  margin-bottom: var(--space-sm);
+}
+
+.link {
+  margin-bottom: var(--space-md);
+  color: var(--text-accent);
+  text-decoration: none;
+  @include typography.body-md;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+// « Commencer », toujours à portée de pouce, au bas de l'écran d'un téléphone.
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-background);
+}
+
+@media (min-width: $desktop) {
+  .actionBar {
+    position: static;
+    padding: 0;
+    border-top: none;
+  }
+}

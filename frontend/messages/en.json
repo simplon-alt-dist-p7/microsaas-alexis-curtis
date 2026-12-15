@@ -106,5 +106,22 @@
     "home": "Curtis",
     "projects": "My projects",
     "newProject": "New project"
+  },
+  "NewProject": {
+    "title": "New project",
+    "back": "My projects",
+    "projectTitle": "Project title",
+    "format": "Cassette format",
+    "sides": "2 × {minutes} min",
+    "submit": "Start",
+    "submitting": "Creating the project…",
+    "errors": {
+      "titleRequired": "The title is required",
+      "titleTooLong": "100 characters at most",
+      "titleTaken": "You already have a project with this title",
+      "failed": "The project could not be created. Try again in a moment.",
+      "signInRequired": "Your session has expired: sign in again."
+    },
+    "signIn": "Sign in"
   }
 }

@@ -2,6 +2,7 @@
 export const BAD_REQUEST = 400;
 export const UNAUTHORIZED = 401;
 export const FORBIDDEN = 403;
+export const CONFLICT = 409;
 export const TOO_MANY_REQUESTS = 429;
 
 // Refus de l'API : son code HTTP dit à l'écran quel message afficher.
