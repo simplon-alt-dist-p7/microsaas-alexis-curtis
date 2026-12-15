@@ -3,8 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
+import { fetchCurrentUser } from '@/lib/current-user';
 import styles from './app.module.scss';
-import { fetchCurrentUser } from './current-user';
 
 const NAVIGATION = [
   { href: '/projects', label: 'projects' },
