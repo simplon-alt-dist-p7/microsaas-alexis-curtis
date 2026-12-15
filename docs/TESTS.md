@@ -85,6 +85,12 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | CONF-02 | US-03, US-05 | Un autre appareil a enregistré le projet depuis la lecture | Écriture avec l'ancienne version | 412 ; rien n'est enregistré | Conforme |
 | CONF-03 | US-03, US-05 | — | Écriture sans en-tête If-Match, puis avec une version mal formée | 428, puis 412 ; rien n'est enregistré | Conforme |
 | CONF-04 | US-03, US-05 | Deux appareils à la même version | Deux écritures envoyées au même instant | Une seule passe (201), l'autre reçoit 412 | Conforme |
+| LANG-01 | Toutes | Navigateur réglé en anglais | Visite de `/` | Redirection temporaire (307) vers `/en` | Conforme |
+| LANG-02 | Toutes | Navigateur réglé en français, puis en allemand, langue que Curtis ne propose pas | Visite de `/` | Redirection temporaire vers `/fr` dans les deux cas | Conforme |
+| LANG-03 | Toutes | Navigateur réglé en anglais | Visite de `/fr` | Aucune redirection : la langue de l'adresse l'emporte | Conforme |
+| LANG-04 | Toutes | — | Page d'accueil avec les messages français, puis anglais | Nom de Curtis et slogan dans la langue de la page | Conforme |
+| LANG-05 | Toutes | — | Comparaison des messages français et anglais | Chaque texte français a sa traduction anglaise | Conforme |
+| API-01 | Toutes | — | Appel de `/api/auth/me` sur le domaine du front | Le proxy des langues le laisse passer : aucune redirection vers `/fr/api/…` | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
 
@@ -93,6 +99,8 @@ Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backen
 Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
 
 Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base), avec les cas CONF ; la lecture de la version (CONF-01) aussi dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts).
+
+Les cas LANG et API-01 sont automatisés dans le front : [`frontend/src/proxy.test.ts`](../frontend/src/proxy.test.ts) (LANG-01 à 03, API-01), [`frontend/src/app/[locale]/page.test.tsx`](../frontend/src/app/%5Blocale%5D/page.test.tsx) (LANG-04) et [`frontend/src/i18n/messages.test.ts`](../frontend/src/i18n/messages.test.ts) (LANG-05).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
