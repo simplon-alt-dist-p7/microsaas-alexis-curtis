@@ -13,6 +13,7 @@ import { OriginGuard } from './auth/origin.guard.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
 
 // Essais répétés (ARCHITECTURE § 5) : 5 requêtes par minute, par route et par adresse IP,
 // sur les routes qui portent le ThrottlerGuard. Assez pour une faute de frappe, trop peu
@@ -30,6 +31,7 @@ const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
     ]),
     PrismaModule,
     AuthModule,
+    ProjectsModule,
   ],
   controllers: [HealthController],
   providers: [

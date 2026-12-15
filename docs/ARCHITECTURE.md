@@ -52,7 +52,7 @@ Les **controllers** exposent les routes HTTP REST (par exemple `POST /projects`,
 
 ### 4.2 Services
 
-Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Le module `auth` suit le même découpage : son service hache et vérifie les mots de passe, ouvre et ferme les sessions, émet et consomme les jetons envoyés par e-mail. Les services manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur de la session (`project.belongsTo(user)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
+Les **services** portent la logique métier : créer un projet, répartir une liste de titres sur les Faces A et B selon le format (C46 / C60 / C90), demander une suggestion de palette ou de titre à l'IA, composer le PDF d'export. Le module `auth` suit le même découpage : son service hache et vérifie les mots de passe, ouvre et ferme les sessions, émet et consomme les jetons envoyés par e-mail. Les services manipulent des entités métier, sans connaître HTTP ni les détails du SGBD. L'appartenance est une règle métier : avant de lire ou de modifier un projet, le service vérifie qu'il appartient à l'utilisateur de la session (`project.belongsTo(userId)`) et répond 403 sinon. Les classes du domaine et leurs opérations sont dans le diagramme de classes ([`diagrams/classes.png`](./diagrams/classes.png)) ; l'export du PDF, fonctionnalité principale, est détaillé par son diagramme de séquence ([`diagrams/sequence.png`](./diagrams/sequence.png)).
 
 ### 4.3 Repositories
 
@@ -98,7 +98,7 @@ Les secrets critiques (clés d'API IA, identifiants SMTP, mot de passe de la bas
 
 ### Permissions et cloisonnement
 
-- Côté back, le guard vérifie la session de l'appelant sur chaque route protégée (401 sinon), puis le service vérifie que la ressource lui appartient (`project.belongsTo(user)`, 403 sinon).
+- Côté back, le guard vérifie la session de l'appelant sur chaque route protégée (401 sinon), puis le service vérifie que la ressource lui appartient (`project.belongsTo(userId)`, 403 sinon).
 - **CORS** : l'API n'autorise que l'origine du front (§ 2).
 - Côté base de données, **Row Level Security (RLS)** est activé sur toutes les tables : l'API REST que Supabase génère automatiquement n'accède à aucune ligne. Seul le back lit et écrit les données, avec un rôle dédié (§ 8).
 - Les permissions sont volontairement minimales en V1 (un seul rôle utilisateur).

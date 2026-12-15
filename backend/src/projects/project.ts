@@ -9,18 +9,38 @@ export type TrackDetails = {
   durationSeconds: number;
 };
 
+// Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
+// ne peuvent pas être inversés par erreur.
+export type ProjectValues = {
+  id: number;
+  ownerId: number;
+  title: string;
+  format: Format;
+  // les morceaux dans l'ordre de la liste
+  tracks: Track[];
+};
+
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
 // des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau.
 export class Project {
+  readonly id: number;
+  readonly ownerId: number;
+  readonly title: string;
+  readonly format: Format;
   private _tracks: Track[];
 
-  // tracks : les morceaux dans l'ordre de la liste
-  constructor(
-    readonly format: Format,
-    tracks: Track[],
-  ) {
+  constructor(values: ProjectValues) {
+    this.id = values.id;
+    this.ownerId = values.ownerId;
+    this.title = values.title;
+    this.format = values.format;
     // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
-    this._tracks = [...tracks];
+    this._tracks = [...values.tracks];
+  }
+
+  // Seul son propriétaire lit ou modifie un projet ; le service répond 403 aux autres.
+  belongsTo(userId: number): boolean {
+    return this.ownerId === userId;
   }
 
   // La liste en lecture seule : elle ne change que par les méthodes du projet.

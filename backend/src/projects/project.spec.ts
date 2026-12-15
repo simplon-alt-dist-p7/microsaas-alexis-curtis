@@ -9,6 +9,9 @@ const C46 = new Format('C46', 1380);
 const C60 = new Format('C60', 1800);
 const C90 = new Format('C90', 2700);
 
+// L'utilisateur à qui appartiennent les projets de test.
+const OWNER_ID = 7;
+
 type TrackChanges = {
   title?: string;
   durationSeconds?: number;
@@ -28,7 +31,13 @@ function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
         changes.listeningSide ?? 'A',
       ),
   );
-  return new Project(format, tracks);
+  return new Project({
+    id: 1,
+    ownerId: OWNER_ID,
+    title: 'Nuit blanche',
+    format,
+    tracks,
+  });
 }
 
 // La liste telle qu'on la lit : la position et le titre de chaque morceau.
@@ -379,5 +388,19 @@ describe("Le changement de face d'un morceau", () => {
     const project = buildProject(C60, [{ title: 'Un' }]);
 
     expect(() => project.changeTrackSide(2, 'B')).toThrow(RangeError);
+  });
+});
+
+describe("L'appartenance d'un projet", () => {
+  it('appartient à son propriétaire', () => {
+    const project = buildProject(C60, []);
+
+    expect(project.belongsTo(OWNER_ID)).toBe(true);
+  });
+
+  it('n’appartient à aucun autre utilisateur', () => {
+    const project = buildProject(C60, []);
+
+    expect(project.belongsTo(OWNER_ID + 1)).toBe(false);
   });
 });

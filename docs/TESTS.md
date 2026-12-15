@@ -66,10 +66,18 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | SEC-01 | Toutes | — | Écriture (déconnexion) avec l'en-tête `Origin` du front | 204 | Conforme |
 | SEC-02 | Toutes | — | Écriture avec l'en-tête `Origin` d'un autre site, puis sans en-tête `Origin` | 403 dans les deux cas | Conforme |
 | SEC-03 | Toutes | — | Lecture (`GET /health`) sans en-tête `Origin` | 200 | Conforme |
+| PRJ-01 | US-03 | Utilisateur connecté | Création d'un projet : titre et format C60 | 201 avec l'identifiant ; projet de l'utilisateur, au format choisi, avec les réglages du modèle Sombre et deux étiquettes A et B | Conforme |
+| PRJ-02 | US-03 | Utilisateur connecté | Création avec un format inconnu (C120), puis avec un titre fait d'espaces | 400 ; aucun projet | Conforme |
+| PRJ-03 | US-03 | L'utilisateur a déjà un projet « Nuit blanche » | Création d'un second projet du même titre, puis du même titre par un autre utilisateur | 409, puis 201 : un titre est unique par utilisateur | Conforme |
+| PRJ-04 | US-03 | — | Création sans session | 401 | Conforme |
+| PRJ-05 | US-02 | Projet de l'utilisateur, avec deux morceaux écrits dans le désordre | Lecture du projet | 200 : titre, format et capacité d'une face, morceaux dans l'ordre de la liste | Conforme |
+| PRJ-06 | US-02 | Projet d'un autre utilisateur ; projet inconnu ; identifiant non numérique | Lecture du projet | 403 ; 404 ; 400 | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
 
 Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
+
+Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
