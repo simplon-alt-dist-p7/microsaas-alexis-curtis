@@ -1,0 +1,36 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: rem(48);
+  padding: 0 var(--space-xl);
+  // Un trait transparent sur le bouton principal : les deux variantes ont la même taille,
+  // et le contour reste visible en mode de contraste élevé.
+  border: var(--stroke-thick) solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  // un lien en forme de bouton (ButtonLink) ne se souligne pas
+  text-decoration: none;
+  @include typography.mono-label-md;
+}
+
+.primary {
+  background-color: var(--accent-mustard);
+  color: var(--text-on-accent);
+}
+
+.secondary {
+  border-color: var(--text-primary);
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+// État désactivé de la maquette : le bouton reste lisible, à 38 % d'opacité.
+.button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}

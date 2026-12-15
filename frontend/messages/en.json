@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "Curtis",
-    "description": "The J-card and label editor for audio cassettes."
+    "description": "The J-card and label editor for audio cassettes.",
+    "titleTemplate": "%s · Curtis"
   },
   "SkipLink": {
     "label": "Skip to content"
@@ -9,5 +10,136 @@
   "HomePage": {
     "title": "Curtis",
     "tagline": "Your mixtapes deserve a beautiful reel."
+  },
+  "TopBar": {
+    "home": "Curtis"
+  },
+  "Signup": {
+    "title": "Create an account",
+    "name": "Name",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHint": "At least 12 characters",
+    "submit": "Create my account",
+    "submitting": "Creating your account…",
+    "errors": {
+      "nameRequired": "Your name is required",
+      "nameTooLong": "50 characters at most",
+      "emailInvalid": "This email address is not valid",
+      "emailTooLong": "250 characters at most",
+      "passwordTooShort": "At least 12 characters",
+      "invalid": "Check the fields of the form.",
+      "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+      "failed": "Your account could not be created. Try again in a moment."
+    },
+    "login": "I already have an account"
+  },
+  "EmailSent": {
+    "title": "Check your inbox",
+    "sent": "An email is on its way. Open the link inside to continue.",
+    "notReceived": "Nothing yet? Look in your spam folder, or send the email again.",
+    "resend": "Send the email again",
+    "resending": "Sending…",
+    "resent": "A new email is on its way.",
+    "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+    "failed": "The email was not sent again. Try again in a moment.",
+    "login": "Back to sign in"
+  },
+  "ConfirmEmail": {
+    "metaTitle": "Confirm your address",
+    "title": "Confirm your address",
+    "intro": "One click, and your account is ready.",
+    "submit": "Confirm my address",
+    "submitting": "Confirming…",
+    "confirmedTitle": "Address confirmed",
+    "confirmed": "Your account is ready.",
+    "invalidTitle": "This link no longer works",
+    "invalid": "It has expired or has already been used. Sign up again to get a new link.",
+    "signup": "Create an account",
+    "failed": "The confirmation did not go through. Try again in a moment.",
+    "login": "Sign in"
+  },
+  "Login": {
+    "title": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "signup": "No account yet? Create an account",
+    "errors": {
+      "emailInvalid": "This email address is not valid",
+      "passwordRequired": "Your password is required",
+      "invalidCredentials": "Wrong email address or password.",
+      "unconfirmed": "Confirm your address first: open the link in the email you received.",
+      "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+      "failed": "Signing in did not go through. Try again in a moment."
+    }
+  },
+  "Projects": {
+    "title": "My projects",
+    "filtersLabel": "Filter my projects",
+    "filters": {
+      "all": "All ({count})",
+      "draft": "Drafts ({count})",
+      "ready": "Ready ({count})"
+    },
+    "created": "Created on {date}",
+    "tracksAndDuration": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}",
+    "ready": "Ready",
+    "draft": "Draft",
+    "empty": "No mixtape yet.",
+    "emptyFilter": "No project here yet.",
+    "jcardSize": "101.5 × 104 mm",
+    "newProject": "New project",
+    "pagesLabel": "Pages of my projects",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {pageCount}",
+    "loading": "Loading your projects…",
+    "failed": "Your projects could not be displayed. Try again in a moment.",
+    "retry": "Try again",
+    "signInRequired": "Sign in to find your projects.",
+    "signIn": "Sign in"
+  },
+  "AppNav": {
+    "label": "Navigation",
+    "home": "Curtis",
+    "projects": "My projects",
+    "newProject": "New project"
+  },
+  "NewProject": {
+    "title": "New project",
+    "back": "My projects",
+    "projectTitle": "Project title",
+    "format": "Cassette format",
+    "sides": "2 × {minutes} min",
+    "submit": "Start",
+    "submitting": "Creating the project…",
+    "errors": {
+      "titleRequired": "The title is required",
+      "titleTooLong": "100 characters at most",
+      "titleTaken": "You already have a project with this title",
+      "failed": "The project could not be created. Try again in a moment.",
+      "signInRequired": "Your session has expired: sign in again."
+    },
+    "signIn": "Sign in"
+  },
+  "Preferences": {
+    "title": "Preferences",
+    "language": "Language",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "account": "Account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "Signing out did not go through. Try again in a moment."
   }
 }

@@ -1,0 +1,19 @@
+@use '../../styles/rem' as *;
+@use '../../styles/visually-hidden' as *;
+
+// Une zone de 44 × 44 px pour le doigt (ARCHITECTURE § 7). Elle mord sur la marge de la
+// barre, pour que la flèche reste à sa place dans la maquette.
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-width: rem(44);
+  min-height: rem(44);
+  margin-left: calc(-1 * var(--space-lg));
+  padding-left: var(--space-lg);
+  color: var(--text-primary);
+}
+
+// Le nom du lien : lu par un lecteur d'écran, caché à l'œil.
+.label {
+  @include visually-hidden;
+}

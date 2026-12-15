@@ -29,6 +29,9 @@
   --accent-vermilion: #ff8a7d;
 
   --state-error: #ffb4ab;
+
+  // L'encre de la charte éclaircirait une page sombre : le voile y est noir.
+  --surface-scrim: rgb(0 0 0 / 55%);
 }
 
 :root {
@@ -57,6 +60,10 @@
   --accent-vermilion: #b81211;
 
   --state-error: #ba1a1a;
+
+  // Le voile posé sur la page sous un panneau ouvert : l'encre de la charte (ink/900,
+  // #1a1c1b) à 55 % (maquette M11).
+  --surface-scrim: rgb(26 28 27 / 55%);
 
   // Échelle d'espacement, base 4 px.
   --space-xs: #{rem(4)};

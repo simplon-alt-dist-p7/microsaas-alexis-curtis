@@ -1,0 +1,17 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  // Zone de 44 px de haut au moins, pour le doigt (ARCHITECTURE § 7).
+  min-height: rem(44);
+  color: var(--text-primary);
+  text-decoration: none;
+  @include typography.mono-label-md;
+}
+
+.home:hover {
+  text-decoration: underline;
+}

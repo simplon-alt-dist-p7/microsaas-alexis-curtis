@@ -8,6 +8,9 @@ export default defineConfig({
   test: {
     // jsdom simule un navigateur : les composants s'affichent comme dans une vraie page.
     environment: 'jsdom',
+    // Node 26 a son propre localStorage, vide sans fichier de stockage, qui masque celui de
+    // jsdom : les processus des tests s'en passent.
+    execArgv: ['--no-webstorage'],
     // Testing Library s'appuie sur ces fonctions globales pour vider la page entre deux tests.
     globals: true,
     setupFiles: ['./vitest.setup.ts'],

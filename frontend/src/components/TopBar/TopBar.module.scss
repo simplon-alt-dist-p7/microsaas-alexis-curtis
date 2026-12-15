@@ -1,0 +1,10 @@
+@use '../../styles/rem' as *;
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: rem(56);
+  padding: 0 var(--space-lg);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}

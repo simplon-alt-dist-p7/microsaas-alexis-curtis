@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import SkipLink from '@/components/SkipLink/SkipLink';
 import { routing } from '@/i18n/routing';
+import { THEME_SCRIPT } from '@/lib/theme';
+import QueryProvider from './query-provider';
 import '@/styles/globals.scss';
 
 // Les deux polices de la charte. next/font les télécharge au build et le site les sert
@@ -24,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Metadata');
 
   return {
-    title: t('title'),
+    // Le titre de chaque page, suivi de « · Curtis » ; l'accueil n'a que « Curtis ».
+    title: { template: t('titleTemplate'), default: t('title') },
     description: t('description'),
   };
 }
@@ -35,14 +39,26 @@ export default async function LocaleLayout({
   // lang suit la langue de la page : un lecteur d'écran y choisit sa voix.
   const locale = await getLocale();
 
+  // suppressHydrationWarning : le script du thème ajoute data-theme à <html> avant que
+  // React ne prenne la page en main ; React ne doit pas y voir une erreur.
   return (
     <html
       lang={locale}
       className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Le thème choisi sur cet appareil, appliqué avant le premier affichage
+            (src/lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <SkipLink />
-        {children}
+        {/* Les composants rendus dans le navigateur reçoivent les messages de la langue,
+            et le client de requêtes qui appelle l'API. */}
+        <NextIntlClientProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

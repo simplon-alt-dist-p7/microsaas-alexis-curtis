@@ -1,0 +1,10 @@
+// Cache un élément à l'œil sans le cacher à un lecteur d'écran : le nom d'un lien réduit à
+// sa flèche, un bouton radio dont la case dessinée montre le choix.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

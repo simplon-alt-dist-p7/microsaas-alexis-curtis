@@ -50,6 +50,8 @@ export type ProjectSummaryResponse = {
   trackCount: number;
   totalDurationSeconds: number;
   isReady: boolean;
+  // les couleurs de la J-card, pour la pochette de la carte
+  colors: { primary: string; secondary: string; accent: string };
 };
 
 export type ProjectListResponse = {
@@ -72,6 +74,11 @@ function toProjectSummary(project: Project): ProjectSummaryResponse {
     trackCount: project.tracks.length,
     totalDurationSeconds,
     isReady: project.isReady(),
+    colors: {
+      primary: project.primaryColor,
+      secondary: project.secondaryColor,
+      accent: project.accentColor,
+    },
   };
 }
 

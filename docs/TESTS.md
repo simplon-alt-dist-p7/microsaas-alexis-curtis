@@ -63,6 +63,21 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-21 | US-01 | Compte confirmé, connecté | Déconnexion sans cookie | 204 ; aucune session fermée | Conforme |
 | US01-22 | US-01 | Compte confirmé | Cinq connexions avec un mot de passe faux en une minute, puis une avec le bon | 429 à la sixième ; aucune session ouverte | Conforme |
 | US01-23 | US-01 | — | Six lectures du compte (`GET /auth/me`) en une minute | Jamais 429 : cette route n'est pas limitée | Conforme |
+| US01-24 | US-01 | Aucun compte pour l'adresse | Inscription avec l'anglais comme langue | Le lien de l'e-mail ouvre la page de confirmation en anglais (`/en/confirm-email`) | Conforme |
+| US01-25 | US-01 | — | Écran d'inscription en français : nom, adresse, mot de passe de 12 caractères | L'inscription part vers l'API avec la langue `fr` ; l'écran annonce « Vérifie ta boîte » | Conforme |
+| US01-26 | US-01 | — | Formulaire envoyé vide, puis avec un nom de 51 caractères, un nom fait d'espaces et un mot de passe de 11 caractères | Un message par champ, lu avec le champ ; le focus va au premier champ en erreur ; rien ne part vers l'API | Conforme |
+| US01-27 | US-01 | Inscription envoyée | « Renvoyer l'e-mail » | La même inscription repart vers l'API ; « Un nouvel e-mail vient de partir. » | Conforme |
+| US01-28 | US-01 | L'API refuse (429), puis ne répond pas | Envoi du formulaire | Le message de la limite des essais, puis celui de l'échec ; le formulaire reste affiché | Conforme |
+| US01-29 | US-01 | — | Écran d'inscription en anglais | Écran en anglais ; l'inscription part avec la langue `en` | Conforme |
+| US01-30 | US-01 | Lien de confirmation avec son jeton | Ouverture de la page, puis clic sur « Confirmer mon adresse » | Rien ne part à l'ouverture ; au clic, le jeton part vers l'API ; « Adresse confirmée » | Conforme |
+| US01-31 | US-01 | Lien expiré ou déjà utilisé (400) ; lien sans jeton | Confirmation | « Ce lien ne fonctionne plus », avec un lien vers l'inscription ; sans jeton, rien ne part vers l'API | Conforme |
+| US01-32 | US-01 | L'API est en panne (500) | Clic sur « Confirmer mon adresse » | Un message d'échec ; le bouton reste là pour réessayer | Conforme |
+| US01-33 | US-01 | — | Écran de connexion : adresse et mot de passe | La session s'ouvre (`POST /auth/login`) ; l'écran mène à « Mes projets » | Conforme |
+| US01-34 | US-01 | — | Connexion avec une adresse mal formée et un mot de passe vide | Un message par champ ; le focus va au premier ; rien ne part vers l'API | Conforme |
+| US01-35 | US-01 | L'API répond 401, puis 403, puis 429 | Connexion | « Adresse ou mot de passe incorrect. », puis la demande de confirmer l'adresse, puis la limite des essais ; l'écran ne change pas | Conforme |
+| US01-36 | US-01 | — | Liens entre les écrans du compte | De la connexion vers l'inscription ; de l'inscription, de « Vérifie ta boîte » et de l'adresse confirmée vers la connexion | Conforme |
+| US01-37 | US-01 | Utilisateur connecté | Panneau des préférences, puis « Se déconnecter » | Le nom de la personne dans la section « Compte » ; la session se ferme (`POST /auth/logout`) et l'écran mène à la connexion ; sans session, pas de section « Compte » | Conforme |
+| US01-38 | US-01 | L'API est en panne (500) | « Se déconnecter » | Un message d'échec ; l'écran ne change pas | Conforme |
 | SEC-01 | Toutes | — | Écriture (déconnexion) avec l'en-tête `Origin` du front | 204 | Conforme |
 | SEC-02 | Toutes | — | Écriture avec l'en-tête `Origin` d'un autre site, puis sans en-tête `Origin` | 403 dans les deux cas | Conforme |
 | SEC-03 | Toutes | — | Lecture (`GET /health`) sans en-tête `Origin` | 200 | Conforme |
@@ -73,11 +88,21 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | PRJ-05 | US-02 | Projet de l'utilisateur, avec deux morceaux écrits dans le désordre | Lecture du projet | 200 : titre, format et capacité d'une face, morceaux dans l'ordre de la liste | Conforme |
 | PRJ-06 | US-02 | Projet d'un autre utilisateur ; projet inconnu ; identifiant non numérique | Lecture du projet | 403 ; 404 ; 400 | Conforme |
 | PRJ-07 | US-02 | Deux projets de l'utilisateur, un projet d'un autre | Lecture de la liste (`GET /projects`) | 200 : ses deux projets seulement, du plus récemment modifié au plus ancien | Conforme |
-| PRJ-08 | US-02 | Projet de deux morceaux (257 et 371 s), exporté une fois | Lecture de la liste | Format, titre, date de création, 2 titres, 628 s, prêt | Conforme |
+| PRJ-08 | US-02 | Projet de deux morceaux (257 et 371 s), exporté une fois | Lecture de la liste | Format, titre, date de création, 2 titres, 628 s, prêt, couleurs de la J-card (modèle Sombre) | Conforme |
 | PRJ-09 | US-02 | Trois projets, dont deux exportés | Liste filtrée sur les brouillons, puis sur les projets prêts | Le brouillon, puis les deux projets prêts ; les effectifs 3, 1 et 2 dans les deux réponses | Conforme |
 | PRJ-10 | US-02 | 21 projets | Lecture des pages 1, 2 et 3 | 20 projets et 2 pages, puis 1 projet, puis aucun | Conforme |
 | PRJ-11 | US-02 | Aucun projet | Lecture de la liste | Liste vide, effectifs à zéro, une page | Conforme |
 | PRJ-12 | US-02 | — | Filtre inconnu, page 0, page « deux », paramètre inconnu ; puis lecture sans session | 400 dans les quatre cas ; 401 | Conforme |
+| PRJ-13 | US-02 | Deux projets, l'un prêt, l'autre brouillon | Écran « Mes projets » | Chaque carte : pochette aux couleurs de la J-card avec le format, titre, « Créé le … », nombre de titres et durée, état ; « Nouveau projet » | Conforme |
+| PRJ-14 | US-02 | Deux pages ; l'utilisateur sur la seconde | Filtre « Brouillons » ; « Page suivante » | Le filtre est lu depuis la page 1 et signalé ; la page suivante est lue | Conforme |
+| PRJ-15 | US-02 | Aucun projet | Écran « Mes projets » | « Aucune mixtape pour l'instant. » et « Nouveau projet » | Conforme |
+| PRJ-16 | US-02 | Pas de session (401) ; panne (500), puis l'API répond ; couleur de pochette mal formée | Écran « Mes projets » | L'invitation à se connecter ; un message d'échec, puis la liste après « Réessayer » ; la réponse refusée | Conforme |
+| PRJ-17 | US-02 | Page anglaise | Écran « Mes projets » | La date et le nombre de titres écrits en anglais | Conforme |
+| PRJ-18 | US-02 | Grand écran, utilisateur connecté | Colonne de navigation | L'écran en cours signalé ; le nom de la personne connectée | Conforme |
+| PRJ-19 | US-03 | — | Écran « Nouveau projet » : titre et format C90 | Le projet part vers l'API (`POST /projects`) ; l'écran mène à « Mes projets » | Conforme |
+| PRJ-20 | US-03 | — | Ouverture de l'écran « Nouveau projet » | Le format C60 choisi ; chaque format annoncé avec la durée d'une face | Conforme |
+| PRJ-21 | US-03 | — | Titre vide, puis de 101 caractères | Un message sous le titre, le focus sur le champ ; rien ne part vers l'API | Conforme |
+| PRJ-22 | US-03 | Titre déjà pris (409) ; session expirée (401) ; panne (500) | Envoi du formulaire | Le message sous le titre ; l'invitation à se reconnecter ; un message d'échec | Conforme |
 | US03-01 | US-03 | Projet de l'utilisateur | Ajout de deux morceaux (titre, artiste, durée) | 201 ; le second se place en fin de liste ; la réponse donne le projet à jour, avec un identifiant par morceau | Conforme |
 | US03-02 | US-03 | Liste de deux morceaux | Modification du deuxième (titre, artiste, durée), puis d'un seul champ d'un morceau | 200 ; le morceau garde sa place et sa face ; un champ absent garde sa valeur | Conforme |
 | US03-03 | US-03 | Liste de trois morceaux | Suppression du deuxième ; déplacement du troisième en tête | Positions renumérotées sans trou ; un morceau déplacé garde son identifiant | Conforme |
@@ -99,12 +124,18 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | API-01 | Toutes | — | Appel de `/api/auth/me` sur le domaine du front | Le proxy des langues le laisse passer : aucune redirection vers `/fr/api/…` | Conforme |
 | A11Y-01 | Toutes | — | Lien d'évitement de la page d'accueil | Lien « Aller au contenu » vers `#main`, l'identifiant du contenu principal | Conforme |
 | API-02 | Toutes | Adresse de l'API donnée par la variable `API_URL` | Appel de `/api/auth/me` sur le domaine du front | Relayé à l'adresse de l'API, sans le préfixe `/api` | Conforme |
+| PREF-01 | Toutes | — | Bouton des préférences ; choix d'un réglage ; toucher sur le voile | Le bouton s'annonce « Préférences », suivi de la langue de la page, et ouvre la fenêtre « Préférences » ; elle reste ouverte pendant un choix et se ferme d'un toucher sur le voile | Conforme |
+| PREF-02 | Toutes | Page « Mes projets » en français, puis en anglais | Section « Langue » du panneau | La langue en cours signalée ; un lien vers la même page dans l'autre langue (`/en/projects`, `hreflang`) | Conforme |
+| PREF-03 | Toutes | Aucun thème enregistré, puis le thème sombre enregistré | Section « Thème » du panneau | « Système » coché, puis « Sombre » | Conforme |
+| PREF-04 | Toutes | — | Choix du thème sombre, puis retour au thème du système | Le thème s'applique à la page (`data-theme`) et se garde sur l'appareil ; le retour au système efface les deux | Conforme |
+| PREF-05 | Toutes | Thème sombre enregistré, système réglé en clair | Rechargement de la page | La page s'affiche d'emblée en sombre, sans passer par le clair | Conforme |
+| PREF-06 | Toutes | — | Au clavier : Entrée sur le bouton, Tab, flèches, Échap | Le panneau s'ouvre ; le focus y reste, Tab en fait le tour ; les flèches changent de thème ; Échap le ferme et rend le focus au bouton | Conforme |
 
-Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
+Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes). Ses écrans le sont dans [`frontend/src/app/[locale]/(account)/signup/Signup.test.tsx`](../frontend/src/app/%5Blocale%5D/%28account%29/signup/Signup.test.tsx) (US01-25 à 29) et [`frontend/src/app/[locale]/(account)/confirm-email/ConfirmEmail.test.tsx`](../frontend/src/app/%5Blocale%5D/%28account%29/confirm-email/ConfirmEmail.test.tsx) (US01-30 à 32), la connexion dans [`frontend/src/app/[locale]/(account)/login/LoginForm.test.tsx`](../frontend/src/app/%5Blocale%5D/%28account%29/login/LoginForm.test.tsx) (US01-33 à 35), les liens entre ces écrans dans les trois fichiers (US01-36), et la déconnexion dans [`frontend/src/components/Preferences/PreferencesPanel.test.tsx`](../frontend/src/components/Preferences/PreferencesPanel.test.tsx) (US01-37 et 38).
 
 Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
-Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, son état (prêt ou brouillon) et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
+Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, son état (prêt ou brouillon) et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts). L'écran « Mes projets » l'est dans [`frontend/src/app/[locale]/(app)/projects/Projects.test.tsx`](../frontend/src/app/%5Blocale%5D/%28app%29/projects/Projects.test.tsx) (PRJ-13 à 17) et [`frontend/src/app/[locale]/(app)/Sidebar.test.tsx`](../frontend/src/app/%5Blocale%5D/%28app%29/Sidebar.test.tsx) (PRJ-18), l'écran « Nouveau projet » dans [`frontend/src/app/[locale]/(app)/projects/new/NewProjectForm.test.tsx`](../frontend/src/app/%5Blocale%5D/%28app%29/projects/new/NewProjectForm.test.tsx) (PRJ-19 à 22) ; l'écriture des durées, dans [`frontend/src/lib/duration.test.ts`](../frontend/src/lib/duration.test.ts).
 
 Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base), avec les cas CONF ; la lecture de la version (CONF-01) aussi dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts).
 
@@ -113,6 +144,8 @@ Les cas LANG et API-01 sont automatisés dans le front : [`frontend/src/proxy.te
 Le cas A11Y-01 est automatisé dans [`frontend/src/components/SkipLink/SkipLink.test.tsx`](../frontend/src/components/SkipLink/SkipLink.test.tsx) (le lien) et [`frontend/src/app/[locale]/page.test.tsx`](../frontend/src/app/%5Blocale%5D/page.test.tsx) (sa cible).
 
 Le cas API-02 est automatisé dans [`frontend/next.config.test.ts`](../frontend/next.config.test.ts).
+
+Les cas PREF-01 à 04 sont automatisés dans [`frontend/src/components/Preferences/Preferences.test.tsx`](../frontend/src/components/Preferences/Preferences.test.tsx) (PREF-01) et [`frontend/src/components/Preferences/PreferencesPanel.test.tsx`](../frontend/src/components/Preferences/PreferencesPanel.test.tsx) (PREF-02 à 04). PREF-05 et 06 se vérifient dans un navigateur, jsdom n'affichant pas la page et ne sachant pas ouvrir une fenêtre modale : ils reviendront aux tests de bout en bout.
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 
