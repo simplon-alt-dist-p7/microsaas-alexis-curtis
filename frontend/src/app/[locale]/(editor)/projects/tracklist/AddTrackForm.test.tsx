@@ -68,7 +68,11 @@ describe('L’ajout d’un titre', () => {
       }),
     );
     expect(await screen.findByText('4:23')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Ajouté à la face A.');
+    // dnd-kit a sa propre zone d'annonces : le message se cherche par son texte
+    expect(screen.getByText('Ajouté à la face A.')).toHaveAttribute(
+      'role',
+      'status',
+    );
     // le formulaire se vide et rend le focus au titre, pour enchaîner
     expect(screen.getByLabelText('Titre')).toHaveValue('');
     expect(screen.getByLabelText('Titre')).toHaveFocus();
@@ -140,8 +144,9 @@ describe('L’ajout d’un titre', () => {
     await fillTrack(user, 'Ceremony', 'Joy Division', '4:23');
 
     // Vérifier
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Ajouté à la face B.',
+    expect(await screen.findByText('Ajouté à la face B.')).toHaveAttribute(
+      'role',
+      'status',
     );
     expect(screen.getByRole('button', { name: 'Face B' })).toHaveAttribute(
       'aria-pressed',

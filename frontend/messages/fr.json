@@ -184,11 +184,21 @@
       "failed": "Le titre n’a pas pu être ajouté. Réessaie dans un instant.",
       "editConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis recommence.",
       "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
-      "removeFailed": "Le titre n’a pas pu être supprimé. Réessaie dans un instant."
+      "removeFailed": "Le titre n’a pas pu être supprimé. Réessaie dans un instant.",
+      "moveFailed": "Le titre n’a pas pu être déplacé. Réessaie dans un instant."
     },
     "trackSaved": "Enregistré.",
     "removeTrack": "Supprimer ce titre",
     "removing": "Suppression…",
-    "removed": "« {title} » supprimé."
+    "removed": "« {title} » supprimé.",
+    "moveHandle": "Déplacer « {title} »",
+    "drag": {
+      "roleDescription": "poignée",
+      "instructions": "Pour déplacer un titre, appuie sur Espace ou Entrée sur sa poignée, puis sur les flèches haut et bas. Appuie de nouveau sur Espace ou Entrée pour le poser, ou sur Échap pour annuler.",
+      "start": "« {title} » pris, place {place} sur {count}.",
+      "over": "« {title} » à la place {place} sur {count}.",
+      "end": "« {title} » posé à la place {place} sur {count}.",
+      "cancel": "Déplacement annulé : « {title} » reste à sa place."
+    }
   }
 }

@@ -83,8 +83,11 @@ export function positionOf(project: Project, trackId: number): number {
   return track.position;
 }
 
-// Les champs modifiés d'un titre, et eux seuls : un champ absent garde sa valeur.
-export type TrackChanges = Partial<NewTrack>;
+// Les champs modifiés d'un titre, et eux seuls : un champ absent garde sa valeur. La
+// position déplace le titre dans la liste ; la face d'écoute le passe sur l'autre face.
+export type TrackChanges = Partial<
+  NewTrack & { position: number; listeningSide: ListeningSide }
+>;
 
 // Un titre se désigne par sa position dans la liste, comme dans l'API.
 export async function updateTrack(

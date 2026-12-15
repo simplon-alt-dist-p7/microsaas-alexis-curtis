@@ -17,8 +17,8 @@ import {
 } from '../../project';
 import SideGauge from './SideGauge';
 import { measureSide } from './side-gauge';
+import SideTrackList from './SideTrackList';
 import AddTrackForm from './AddTrackForm';
-import TrackItem from './TrackItem';
 import styles from './tracklist.module.scss';
 import TracklistFrame from './TracklistFrame';
 
@@ -157,24 +157,18 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
             )}
           </div>
         ) : (
-          <ol className={styles.tracks}>
-            {sideTracks.map((track, index) => (
-              <TrackItem
-                key={track.id}
-                projectId={projectId}
-                track={track}
-                number={index + 1}
-                isOpen={openTrackId === track.id}
-                onToggle={() =>
-                  setOpenTrackId(openTrackId === track.id ? null : track.id)
-                }
-                onRemoved={(removed) => {
-                  setOpenTrackId(null);
-                  setRemovedTrack(removed);
-                }}
-              />
-            ))}
-          </ol>
+          <SideTrackList
+            projectId={projectId}
+            tracks={sideTracks}
+            openTrackId={openTrackId}
+            onToggle={(trackId) =>
+              setOpenTrackId(openTrackId === trackId ? null : trackId)
+            }
+            onRemoved={(removed) => {
+              setOpenTrackId(null);
+              setRemovedTrack(removed);
+            }}
+          />
         )}
         {/* Après un ajout, l'écran montre la face où l'API a rangé le titre. */}
         <AddTrackForm

@@ -18,11 +18,15 @@ function withFirstTrack(changes: Partial<ProjectTrack>): Project {
   return { ...NUIT_BLANCHE, tracks: [{ ...first, ...changes }, ...others] };
 }
 
+// Le bouton d'une ligne : son nom commence par le numéro du titre (« 01 Ceremony… ») ;
+// celui de la poignée, par « Déplacer ».
+function rowName(title: string): RegExp {
+  return new RegExp(`^\\d+ ${title}`);
+}
+
 // Ouvre un titre de la liste et rend sa ligne, où se trouvent ses champs.
 async function openTrack(user: UserEvent, title: string): Promise<HTMLElement> {
-  const button = await screen.findByRole('button', {
-    name: new RegExp(title),
-  });
+  const button = await screen.findByRole('button', { name: rowName(title) });
   await user.click(button);
   const item = button.closest('li');
   if (item === null) {
@@ -46,7 +50,7 @@ describe('La modification et la suppression d’un titre', () => {
     const ceremony = await openTrack(user, 'Ceremony');
 
     // Vérifier
-    const button = screen.getByRole('button', { name: /Ceremony/ });
+    const button = screen.getByRole('button', { name: rowName('Ceremony') });
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(within(ceremony).getByLabelText('Titre')).toHaveValue('Ceremony');
     expect(within(ceremony).getByLabelText('Artiste')).toHaveValue(
@@ -73,14 +77,12 @@ describe('La modification et la suppression d’un titre', () => {
     await openTrack(user, 'A Forest');
 
     // Vérifier
-    expect(screen.getByRole('button', { name: /Ceremony/ })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    expect(screen.getByRole('button', { name: /A Forest/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+    expect(
+      screen.getByRole('button', { name: rowName('Ceremony') }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.getByRole('button', { name: rowName('A Forest') }),
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('enregistre un champ quand on le quitte : ce seul champ, avec la version lue', async () => {
@@ -120,7 +122,7 @@ describe('La modification et la suppression d’un titre', () => {
       'Enregistré.',
     );
     expect(
-      screen.getByRole('button', { name: /Ceremony \(live\)/ }),
+      screen.getByRole('button', { name: rowName('Ceremony \\(live\\)') }),
     ).toBeInTheDocument();
   });
 
@@ -446,7 +448,7 @@ describe('La modification et la suppression d’un titre', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Ceremony/ }),
+      screen.getByRole('button', { name: rowName('Ceremony') }),
     ).toBeInTheDocument();
   });
 });

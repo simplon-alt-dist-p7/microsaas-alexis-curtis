@@ -1,6 +1,7 @@
 @use '../../../../../styles/breakpoints' as *;
 @use '../../../../../styles/rem' as *;
 @use '../../../../../styles/typography';
+@use '../../../../../styles/visually-hidden' as *;
 
 // La barre du projet : le retour à « Mes projets », puis le titre du projet (maquette M05).
 // Le lien de la flèche fait déjà 44 px de large : le titre le suit sans autre écart.
@@ -201,6 +202,63 @@
 
 .track {
   border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// En cours de déplacement, la ligne passe au-dessus des autres, sur le fond des cartes et
+// cernée d'un trait épais (maquette : TrackRow, état Dragging).
+.track[data-dragging] {
+  position: relative;
+  z-index: 1;
+  outline: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+}
+
+// La poignée, puis la ligne du titre.
+.trackRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+// La poignée : 44 px pour le doigt (ARCHITECTURE § 7). touch-action: none, comme le
+// recommande dnd-kit : au doigt, elle déplace le titre au lieu de faire défiler la page.
+.dragHandle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(44);
+  height: rem(44);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+// Trois traits de 12 × 2 px, espacés de 4 px (maquette : poignée de TrackRow).
+.dragIcon {
+  width: rem(12);
+  height: rem(10);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+// Le nom de la poignée : lu par un lecteur d'écran, caché à l'œil.
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+// Le message d'un déplacement refusé ; vide, il ne prend pas de place.
+.moveAlert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.moveAlert:not(:empty) {
+  margin-top: var(--space-sm);
 }
 
 // La ligne d'un titre est un bouton : un toucher l'ouvre sur place.

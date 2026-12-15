@@ -184,11 +184,21 @@
       "failed": "The track could not be added. Try again in a moment.",
       "editConflict": "The project changed on another device: check the list, then try again.",
       "saveFailed": "The change could not be saved. Try again in a moment.",
-      "removeFailed": "The track could not be deleted. Try again in a moment."
+      "removeFailed": "The track could not be deleted. Try again in a moment.",
+      "moveFailed": "The track could not be moved. Try again in a moment."
     },
     "trackSaved": "Saved.",
     "removeTrack": "Delete this track",
     "removing": "Deleting…",
-    "removed": "“{title}” deleted."
+    "removed": "“{title}” deleted.",
+    "moveHandle": "Move “{title}”",
+    "drag": {
+      "roleDescription": "handle",
+      "instructions": "To move a track, press Space or Enter on its handle, then the up and down arrows. Press Space or Enter again to drop it, or Escape to cancel.",
+      "start": "“{title}” picked up, position {place} of {count}.",
+      "over": "“{title}” is at position {place} of {count}.",
+      "end": "“{title}” dropped at position {place} of {count}.",
+      "cancel": "Move cancelled: “{title}” stays in place."
+    }
   }
 }
