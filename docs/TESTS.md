@@ -40,6 +40,36 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 
 | Réf. | User story | Préconditions | Étapes et données | Résultat attendu | Résultat obtenu |
 |---|---|---|---|---|---|
+| US01-01 | US-01 | Aucun compte pour l'adresse | Inscription : nom, adresse, mot de passe de 12 caractères au moins, langue | 201 ; compte non confirmé, adresse en minuscules, mot de passe gardé en empreinte Argon2id | Conforme |
+| US01-02 | US-01 | Aucun compte pour l'adresse | Inscription valide | Un e-mail part vers l'adresse inscrite, avec un lien vers la page de confirmation du front, valable 24 heures ; la base ne garde que l'empreinte du jeton | Conforme |
+| US01-03 | US-01 | Aucun compte pour l'adresse | Inscription avec l'anglais comme langue | E-mail en anglais | Conforme |
+| US01-04 | US-01 | Un compte confirmé existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules, et un autre nom | Même réponse qu'une inscription réussie ; compte inchangé, aucun e-mail | Conforme |
+| US01-05 | US-01 | — | Adresse mal formée ou absente ; mot de passe de 11 caractères ou nul ; nom vide, fait d'espaces ou de 51 caractères ; langue inconnue ; champ inconnu | 400, avec le champ en cause ; aucun compte, aucun e-mail | Conforme |
+| US01-06 | US-01 | — | Valeurs limites : mot de passe de 12 caractères, nom de 50 caractères, nom avec accents, apostrophe et esperluette | Inscription acceptée, nom gardé tel quel | Conforme |
+| US01-07 | US-01 | Resend refuse l'envoi (doublure) | Inscription valide | 500 | Conforme |
+| US01-08 | US-01 | Compte non confirmé, avec son jeton de confirmation valable | Envoi du jeton du lien | 204 ; adresse confirmée | Conforme |
+| US01-09 | US-01 | Adresse déjà confirmée par ce lien | Nouvel envoi du même jeton | 400 ; le jeton n'existe plus en base | Conforme |
+| US01-10 | US-01 | Compte non confirmé | Envoi d'un jeton expiré, d'un jeton inconnu ou d'un jeton de réinitialisation du mot de passe | 400 ; adresse toujours non confirmée | Conforme |
+| US01-11 | US-01 | Un lien expiré, un lien déjà utilisé, un jeton inconnu | Envoi de chacun | La même réponse 400 pour les trois | Conforme |
+| US01-12 | US-01 | — | Jeton mal formé | 400 | Conforme |
+| US01-13 | US-01 | Une inscription jamais confirmée existe pour l'adresse | Nouvelle inscription avec la même adresse, en majuscules, un autre nom, un autre mot de passe, l'anglais | Même réponse ; un seul compte, avec les nouvelles données ; un nouvel e-mail, et seul son jeton reste en base | Conforme |
+| US01-14 | US-01 | Compte confirmé | Connexion avec le bon mot de passe, l'adresse en minuscules puis en majuscules | 204 ; cookie de session `HttpOnly`, `Secure`, `SameSite=Lax` ; la base ne garde que l'empreinte du jeton, valable 30 jours | Conforme |
+| US01-15 | US-01 | Compte confirmé | Connexion avec un mot de passe faux, puis avec une adresse inconnue | 401, la même réponse dans les deux cas ; aucune session ouverte | Conforme |
+| US01-16 | US-01 | Compte non confirmé | Connexion avec le bon mot de passe, puis avec un mot de passe faux | 403, puis 401 : seul qui connaît le mot de passe apprend que l'adresse attend sa confirmation ; aucune session ouverte | Conforme |
+| US01-17 | US-01 | — | Connexion sans mot de passe | 400 | Conforme |
+| US01-18 | US-01 | Compte confirmé, connecté | Lecture du compte (`GET /auth/me`) avec le cookie de session | 200 : nom, adresse et langue, jamais l'empreinte du mot de passe | Conforme |
+| US01-19 | US-01 | Compte confirmé | Lecture du compte sans cookie, avec un jeton inconnu, puis avec une session expirée | 401 dans les trois cas | Conforme |
+| US01-20 | US-01 | Compte confirmé, connecté | Déconnexion avec le cookie de session | 204 ; session supprimée, cookie effacé ; l'ancien jeton reçoit 401 | Conforme |
+| US01-21 | US-01 | Compte confirmé, connecté | Déconnexion sans cookie | 204 ; aucune session fermée | Conforme |
+| US01-22 | US-01 | Compte confirmé | Cinq connexions avec un mot de passe faux en une minute, puis une avec le bon | 429 à la sixième ; aucune session ouverte | Conforme |
+| US01-23 | US-01 | — | Six lectures du compte (`GET /auth/me`) en une minute | Jamais 429 : cette route n'est pas limitée | Conforme |
+| SEC-01 | Toutes | — | Écriture (déconnexion) avec l'en-tête `Origin` du front | 204 | Conforme |
+| SEC-02 | Toutes | — | Écriture avec l'en-tête `Origin` d'un autre site, puis sans en-tête `Origin` | 403 dans les deux cas | Conforme |
+| SEC-03 | Toutes | — | Lecture (`GET /health`) sans en-tête `Origin` | 200 | Conforme |
+
+Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
+
+Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

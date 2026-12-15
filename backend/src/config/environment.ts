@@ -1,5 +1,11 @@
 import { plainToInstance } from 'class-transformer';
-import { IsString, Matches, validateSync } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsUrl,
+  Matches,
+  validateSync,
+} from 'class-validator';
 
 // Les variables d'environnement dont l'API a besoin. Elles sont vérifiées au démarrage :
 // s'il en manque une, ou si elle est mal formée, l'API refuse de démarrer.
@@ -7,6 +13,18 @@ class EnvironmentVariables {
   @IsString()
   @Matches(/^postgresql:\/\//)
   DATABASE_URL: string;
+
+  // l'adresse du front, d'où partent les liens envoyés par e-mail ; localhost n'a pas d'extension
+  @IsUrl({
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: false,
+  })
+  FRONTEND_URL: string;
+
+  @IsString()
+  @IsNotEmpty()
+  RESEND_API_KEY: string;
 }
 
 export function validateEnvironment(
