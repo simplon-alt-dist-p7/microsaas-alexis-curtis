@@ -13,6 +13,8 @@
   border: var(--stroke-thick) solid transparent;
   border-radius: 0;
   cursor: pointer;
+  // un lien en forme de bouton (ButtonLink) ne se souligne pas
+  text-decoration: none;
   @include typography.mono-label-md;
 }
 

@@ -74,5 +74,37 @@
       "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
       "failed": "Signing in did not go through. Try again in a moment."
     }
+  },
+  "Projects": {
+    "title": "My projects",
+    "filtersLabel": "Filter my projects",
+    "filters": {
+      "all": "All ({count})",
+      "draft": "Drafts ({count})",
+      "ready": "Ready ({count})"
+    },
+    "created": "Created on {date}",
+    "tracksAndDuration": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}",
+    "ready": "Ready",
+    "draft": "Draft",
+    "empty": "No mixtape yet.",
+    "emptyFilter": "No project here yet.",
+    "jcardSize": "101.5 × 104 mm",
+    "newProject": "New project",
+    "pagesLabel": "Pages of my projects",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {pageCount}",
+    "loading": "Loading your projects…",
+    "failed": "Your projects could not be displayed. Try again in a moment.",
+    "retry": "Try again",
+    "signInRequired": "Sign in to find your projects.",
+    "signIn": "Sign in"
+  },
+  "AppNav": {
+    "label": "Navigation",
+    "home": "Curtis",
+    "projects": "My projects",
+    "newProject": "New project"
   }
 }

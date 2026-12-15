@@ -91,6 +91,12 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | PRJ-10 | US-02 | 21 projets | Lecture des pages 1, 2 et 3 | 20 projets et 2 pages, puis 1 projet, puis aucun | Conforme |
 | PRJ-11 | US-02 | Aucun projet | Lecture de la liste | Liste vide, effectifs à zéro, une page | Conforme |
 | PRJ-12 | US-02 | — | Filtre inconnu, page 0, page « deux », paramètre inconnu ; puis lecture sans session | 400 dans les quatre cas ; 401 | Conforme |
+| PRJ-13 | US-02 | Deux projets, l'un prêt, l'autre brouillon | Écran « Mes projets » | Chaque carte : pochette aux couleurs de la J-card avec le format, titre, « Créé le … », nombre de titres et durée, état ; « Nouveau projet » | Conforme |
+| PRJ-14 | US-02 | Deux pages ; l'utilisateur sur la seconde | Filtre « Brouillons » ; « Page suivante » | Le filtre est lu depuis la page 1 et signalé ; la page suivante est lue | Conforme |
+| PRJ-15 | US-02 | Aucun projet | Écran « Mes projets » | « Aucune mixtape pour l'instant. » et « Nouveau projet » | Conforme |
+| PRJ-16 | US-02 | Pas de session (401) ; panne (500), puis l'API répond ; couleur de pochette mal formée | Écran « Mes projets » | L'invitation à se connecter ; un message d'échec, puis la liste après « Réessayer » ; la réponse refusée | Conforme |
+| PRJ-17 | US-02 | Page anglaise | Écran « Mes projets » | La date et le nombre de titres écrits en anglais | Conforme |
+| PRJ-18 | US-02 | Grand écran, utilisateur connecté | Colonne de navigation | L'écran en cours signalé ; le nom de la personne connectée | Conforme |
 | US03-01 | US-03 | Projet de l'utilisateur | Ajout de deux morceaux (titre, artiste, durée) | 201 ; le second se place en fin de liste ; la réponse donne le projet à jour, avec un identifiant par morceau | Conforme |
 | US03-02 | US-03 | Liste de deux morceaux | Modification du deuxième (titre, artiste, durée), puis d'un seul champ d'un morceau | 200 ; le morceau garde sa place et sa face ; un champ absent garde sa valeur | Conforme |
 | US03-03 | US-03 | Liste de trois morceaux | Suppression du deuxième ; déplacement du troisième en tête | Positions renumérotées sans trou ; un morceau déplacé garde son identifiant | Conforme |
@@ -117,7 +123,7 @@ Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../
 
 Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
-Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, son état (prêt ou brouillon) et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
+Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, son état (prêt ou brouillon) et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts). L'écran « Mes projets » l'est dans [`frontend/src/app/[locale]/(app)/projects/Projects.test.tsx`](../frontend/src/app/%5Blocale%5D/%28app%29/projects/Projects.test.tsx) (PRJ-13 à 17) et [`frontend/src/app/[locale]/(app)/Sidebar.test.tsx`](../frontend/src/app/%5Blocale%5D/%28app%29/Sidebar.test.tsx) (PRJ-18) ; l'écriture des durées, dans [`frontend/src/lib/duration.test.ts`](../frontend/src/lib/duration.test.ts).
 
 Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base), avec les cas CONF ; la lecture de la version (CONF-01) aussi dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts).
 

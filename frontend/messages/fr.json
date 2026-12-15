@@ -74,5 +74,37 @@
       "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
       "failed": "La connexion n’a pas abouti. Réessaie dans un instant."
     }
+  },
+  "Projects": {
+    "title": "Mes projets",
+    "filtersLabel": "Filtrer mes projets",
+    "filters": {
+      "all": "Toutes ({count})",
+      "draft": "Brouillons ({count})",
+      "ready": "Prêtes ({count})"
+    },
+    "created": "Créé le {date}",
+    "tracksAndDuration": "{count, plural, =0 {Aucun titre} one {# titre} other {# titres}} · {duration}",
+    "ready": "Prêt",
+    "draft": "Brouillon",
+    "empty": "Aucune mixtape pour l’instant.",
+    "emptyFilter": "Aucun projet ici pour l’instant.",
+    "jcardSize": "101,5 × 104 mm",
+    "newProject": "Nouveau projet",
+    "pagesLabel": "Pages de mes projets",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageOf": "Page {page} sur {pageCount}",
+    "loading": "Chargement de tes projets…",
+    "failed": "Tes projets n’ont pas pu s’afficher. Réessaie dans un instant.",
+    "retry": "Réessayer",
+    "signInRequired": "Connecte-toi pour retrouver tes projets.",
+    "signIn": "Se connecter"
+  },
+  "AppNav": {
+    "label": "Navigation",
+    "home": "Curtis",
+    "projects": "Mes projets",
+    "newProject": "Nouveau projet"
   }
 }

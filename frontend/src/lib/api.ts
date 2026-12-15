@@ -24,3 +24,22 @@ export async function postToApi(path: string, body: unknown): Promise<void> {
     throw new ApiError(response.status);
   }
 }
+
+// Lit une ressource de l'API. La réponse vient d'un autre service : l'appelant la vérifie
+// avant de s'en servir.
+export async function getFromApi(path: string): Promise<unknown> {
+  const response = await fetch(`/api${path}`);
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+  return response.json();
+}
+
+// Relancer une lecture refusée par l'API (4xx) ne changerait rien ; une panne passagère
+// (5xx, réseau) mérite deux essais de plus.
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status < 500) {
+    return false;
+  }
+  return failureCount < 3;
+}
