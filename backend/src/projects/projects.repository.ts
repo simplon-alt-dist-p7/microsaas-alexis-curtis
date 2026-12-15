@@ -15,8 +15,8 @@ export type NewProject = {
   creationDate: Date;
 };
 
-// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, sa liste dans
-// l'ordre et le nombre de ses exports.
+// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les couleurs
+// de sa J-card, sa liste dans l'ordre et le nombre de ses exports.
 const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
@@ -24,6 +24,9 @@ const PROJECT_COLUMNS = {
   creationDate: true,
   modificationDate: true,
   format: { select: { code: true, sideCapacitySeconds: true } },
+  primaryColor: true,
+  secondaryColor: true,
+  accentColor: true,
   tracks: {
     select: {
       id: true,
@@ -54,6 +57,9 @@ type ProjectRow = {
   creationDate: Date;
   modificationDate: Date;
   format: { code: string; sideCapacitySeconds: number };
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
   tracks: TrackRow[];
   _count: { exports: number };
 };
@@ -98,6 +104,9 @@ function toProject(row: ProjectRow): Project {
     creationDate: row.creationDate,
     modificationDate: row.modificationDate,
     format: new Format(row.format.code, row.format.sideCapacitySeconds),
+    primaryColor: row.primaryColor,
+    secondaryColor: row.secondaryColor,
+    accentColor: row.accentColor,
     tracks: row.tracks.map(toTrack),
     exportCount: row._count.exports,
   });

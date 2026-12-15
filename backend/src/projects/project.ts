@@ -12,6 +12,10 @@ export type ProjectValues = {
   // la version du projet : elle avance à chaque enregistrement
   modificationDate: Date;
   format: Format;
+  // les couleurs de la J-card (#RRGGBB) : le fond, le texte, l'accent
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
   // le nombre de PDF déjà exportés
@@ -27,6 +31,9 @@ export class Project {
   readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
+  readonly primaryColor: string;
+  readonly secondaryColor: string;
+  readonly accentColor: string;
   private _tracks: Track[];
   private readonly exportCount: number;
 
@@ -37,6 +44,9 @@ export class Project {
     this.creationDate = values.creationDate;
     this.modificationDate = values.modificationDate;
     this.format = values.format;
+    this.primaryColor = values.primaryColor;
+    this.secondaryColor = values.secondaryColor;
+    this.accentColor = values.accentColor;
     // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
     this._tracks = [...values.tracks];
     this.exportCount = values.exportCount;

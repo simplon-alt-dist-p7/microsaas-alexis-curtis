@@ -392,7 +392,7 @@ describe('Les projets', () => {
       });
     });
 
-    it('décrit chaque projet : format, titre, date de création, nombre de titres, durée totale et état', async () => {
+    it('décrit chaque projet : format, titre, date de création, nombre de titres, durée totale, état et couleurs', async () => {
       const { sessionToken } = await connectedUser();
       await createProject(sessionToken, {
         title: 'Nuit blanche',
@@ -435,6 +435,12 @@ describe('Les projets', () => {
             trackCount: 2,
             totalDurationSeconds: 628,
             isReady: true,
+            // les couleurs de la J-card, pour la pochette de la carte : celles du modèle Sombre
+            colors: {
+              primary: '#1A1C1B',
+              secondary: '#F1F1EE',
+              accent: '#FFED00',
+            },
           },
         ],
         counts: { all: 1, draft: 0, ready: 1 },

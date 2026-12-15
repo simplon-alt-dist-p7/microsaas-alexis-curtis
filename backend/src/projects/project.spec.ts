@@ -44,6 +44,9 @@ function buildProject(
     creationDate: new Date('2026-12-01T09:00:00Z'),
     modificationDate: new Date('2026-12-15T09:00:00Z'),
     format,
+    primaryColor: '#1A1C1B',
+    secondaryColor: '#F1F1EE',
+    accentColor: '#FFED00',
     tracks,
     exportCount,
   });

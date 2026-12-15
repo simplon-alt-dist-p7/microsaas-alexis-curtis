@@ -86,7 +86,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | PRJ-05 | US-02 | Projet de l'utilisateur, avec deux morceaux écrits dans le désordre | Lecture du projet | 200 : titre, format et capacité d'une face, morceaux dans l'ordre de la liste | Conforme |
 | PRJ-06 | US-02 | Projet d'un autre utilisateur ; projet inconnu ; identifiant non numérique | Lecture du projet | 403 ; 404 ; 400 | Conforme |
 | PRJ-07 | US-02 | Deux projets de l'utilisateur, un projet d'un autre | Lecture de la liste (`GET /projects`) | 200 : ses deux projets seulement, du plus récemment modifié au plus ancien | Conforme |
-| PRJ-08 | US-02 | Projet de deux morceaux (257 et 371 s), exporté une fois | Lecture de la liste | Format, titre, date de création, 2 titres, 628 s, prêt | Conforme |
+| PRJ-08 | US-02 | Projet de deux morceaux (257 et 371 s), exporté une fois | Lecture de la liste | Format, titre, date de création, 2 titres, 628 s, prêt, couleurs de la J-card (modèle Sombre) | Conforme |
 | PRJ-09 | US-02 | Trois projets, dont deux exportés | Liste filtrée sur les brouillons, puis sur les projets prêts | Le brouillon, puis les deux projets prêts ; les effectifs 3, 1 et 2 dans les deux réponses | Conforme |
 | PRJ-10 | US-02 | 21 projets | Lecture des pages 1, 2 et 3 | 20 projets et 2 pages, puis 1 projet, puis aucun | Conforme |
 | PRJ-11 | US-02 | Aucun projet | Lecture de la liste | Liste vide, effectifs à zéro, une page | Conforme |
