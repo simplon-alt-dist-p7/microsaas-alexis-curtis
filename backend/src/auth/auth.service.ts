@@ -76,7 +76,10 @@ export class AuthService implements OnModuleInit {
       return;
     }
 
-    const link = this.confirmationLink(confirmationToken.value);
+    const link = this.confirmationLink(
+      confirmationToken.value,
+      interfaceLanguage,
+    );
     const { subject, text } = confirmationEmail(link, interfaceLanguage);
     await this.mailService.send({ to: email, subject, text });
   }
@@ -161,9 +164,15 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  // Le lien ouvre une page du front, qui transmet le jeton à l'API.
-  private confirmationLink(tokenValue: string): string {
-    const link = new URL('/confirm-email', this.frontendUrl);
+  // Le lien ouvre une page du front, dans la langue du compte, qui transmet le jeton à l'API.
+  private confirmationLink(
+    tokenValue: string,
+    interfaceLanguage: InterfaceLanguage,
+  ): string {
+    const link = new URL(
+      `/${interfaceLanguage}/confirm-email`,
+      this.frontendUrl,
+    );
     link.searchParams.set('token', tokenValue);
     return link.toString();
   }

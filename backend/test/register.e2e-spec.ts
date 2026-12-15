@@ -129,7 +129,7 @@ describe("L'inscription", () => {
     expect(sentEmail().to).toBe('marie.dubois@example.com');
     const link = confirmationLink();
     expect(link.origin + link.pathname).toBe(
-      'http://localhost:3000/confirm-email',
+      'http://localhost:3000/fr/confirm-email',
     );
   });
 
@@ -167,6 +167,12 @@ describe("L'inscription", () => {
     await register(buildRegistration({ interfaceLanguage: 'en' }));
 
     expect(sentEmail().subject).toBe('Confirm your email address');
+  });
+
+  it('ouvre la page de confirmation dans la langue du compte', async () => {
+    await register(buildRegistration({ interfaceLanguage: 'en' }));
+
+    expect(confirmationLink().pathname).toBe('/en/confirm-email');
   });
 
   it('répond de la même façon à une adresse déjà inscrite', async () => {

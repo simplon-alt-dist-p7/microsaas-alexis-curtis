@@ -63,6 +63,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-21 | US-01 | Compte confirmé, connecté | Déconnexion sans cookie | 204 ; aucune session fermée | Conforme |
 | US01-22 | US-01 | Compte confirmé | Cinq connexions avec un mot de passe faux en une minute, puis une avec le bon | 429 à la sixième ; aucune session ouverte | Conforme |
 | US01-23 | US-01 | — | Six lectures du compte (`GET /auth/me`) en une minute | Jamais 429 : cette route n'est pas limitée | Conforme |
+| US01-24 | US-01 | Aucun compte pour l'adresse | Inscription avec l'anglais comme langue | Le lien de l'e-mail ouvre la page de confirmation en anglais (`/en/confirm-email`) | Conforme |
 | SEC-01 | Toutes | — | Écriture (déconnexion) avec l'en-tête `Origin` du front | 204 | Conforme |
 | SEC-02 | Toutes | — | Écriture avec l'en-tête `Origin` d'un autre site, puis sans en-tête `Origin` | 403 dans les deux cas | Conforme |
 | SEC-03 | Toutes | — | Lecture (`GET /health`) sans en-tête `Origin` | 200 | Conforme |
