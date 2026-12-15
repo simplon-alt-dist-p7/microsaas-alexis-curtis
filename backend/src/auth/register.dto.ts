@@ -12,15 +12,14 @@ import {
   INTERFACE_LANGUAGES,
   type InterfaceLanguage,
 } from '../users/interface-language.js';
+import { trimText } from '../validation/trim-text.js';
 
 // 12 caractères au minimum (ARCHITECTURE § 5)
 const PASSWORD_MIN_LENGTH = 12;
 
 // Les champs du formulaire d'inscription. Les longueurs maximales sont celles des colonnes de t_users.
 export class RegisterDto {
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimText(value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
