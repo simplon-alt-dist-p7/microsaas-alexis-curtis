@@ -3,36 +3,53 @@ import type { ReactNode } from 'react';
 import BackLink from '@/components/BackLink/BackLink';
 import ButtonLink from '@/components/Button/ButtonLink';
 import Preferences from '@/components/Preferences/Preferences';
-import TopBar from '@/components/TopBar/TopBar';
+import { Link } from '@/i18n/navigation';
+import StepRail from '../../StepRail';
 import styles from './tracklist.module.scss';
 
 // L'éditeur compte cinq étapes ; la liste des titres est la première.
 const STEP = 1;
 const STEP_COUNT = 5;
 
-// Le cadre de l'étape (maquette M05) : la barre du projet, l'en-tête de l'étape et sa
-// progression, le contenu, puis le retour à « Mes projets ».
+// Le cadre de l'étape : la barre du projet, l'en-tête de l'étape et sa progression, le
+// contenu, puis le retour à « Mes projets » (maquette M05). Sur un grand écran (D03), la
+// barre prend « Curtis » et le rail des étapes ; l'en-tête et le retour du bas laissent la
+// place, le rail disant déjà l'étape.
 export default function TracklistFrame({
   projectTitle,
   children,
 }: Readonly<{ projectTitle: string | null; children: ReactNode }>) {
   const t = useTranslations('Tracklist');
+  const tEditor = useTranslations('Editor');
 
   return (
     <>
-      <TopBar>
+      {/* Une seule barre pour les deux formats : la flèche sur un téléphone ; « Curtis » et
+          le rail des étapes sur un grand écran. Le titre et les préférences servent aux deux. */}
+      <header className={styles.projectBar}>
         <div className={styles.barStart}>
-          <BackLink
-            href="/projects"
-            label={t('backToProjects')}
-            arrowSize="large"
-          />
+          <span className={styles.mobileOnly}>
+            <BackLink
+              href="/projects"
+              label={t('backToProjects')}
+              arrowSize="large"
+            />
+          </span>
+          <Link href="/projects" className={styles.homeLink}>
+            {tEditor('home')}
+            <span className={styles.visuallyHidden}>
+              , {tEditor('homeTarget')}
+            </span>
+          </Link>
           {projectTitle !== null && (
             <p className={styles.projectTitle}>{projectTitle}</p>
           )}
         </div>
+        <div className={styles.rail}>
+          <StepRail currentStep={STEP} />
+        </div>
         <Preferences />
-      </TopBar>
+      </header>
       <main id="main" className={styles.main}>
         <div className={styles.stepHeader}>
           <p className={styles.step}>

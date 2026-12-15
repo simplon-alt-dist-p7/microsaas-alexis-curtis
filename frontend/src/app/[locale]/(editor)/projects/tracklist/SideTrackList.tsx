@@ -46,6 +46,8 @@ function inOrder(tracks: ProjectTrack[], order: number[]): ProjectTrack[] {
 
 type SideTrackListProps = {
   projectId: number;
+  // la face affichée, qui nomme la liste
+  side: ListeningSide;
   // les titres de la face, dans l'ordre de la liste
   tracks: ProjectTrack[];
   openTrackId: number | null;
@@ -58,6 +60,7 @@ type SideTrackListProps = {
 // au doigt ou au clavier, avec des annonces pour les lecteurs d'écran.
 export default function SideTrackList({
   projectId,
+  side,
   tracks,
   openTrackId,
   onToggle,
@@ -176,7 +179,10 @@ export default function SideTrackList({
           items={displayedTracks.map((track) => track.id)}
           strategy={verticalListSortingStrategy}
         >
-          <ol className={styles.tracks}>
+          <ol
+            aria-label={t('tracksOfSide', { side })}
+            className={styles.tracks}
+          >
             {displayedTracks.map((track, index) => (
               <TrackItem
                 key={track.id}

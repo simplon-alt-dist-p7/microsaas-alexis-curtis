@@ -203,6 +203,20 @@
     },
     "moveToSide": "Passer sur la face {side}",
     "movedToSide": "« {title} » passé sur la face {side}.",
-    "listTooLong": "Ta liste dépasse la cassette de {duration}."
+    "listTooLong": "Ta liste dépasse la cassette de {duration}.",
+    "gaugesTitle": "Durée par face",
+    "tracksOfSide": "Titres de la face {side}"
+  },
+  "Editor": {
+    "stepsLabel": "Étapes du projet",
+    "steps": {
+      "tracklist": "Liste des titres",
+      "jcard": "J-card",
+      "sideA": "Face A",
+      "sideB": "Face B",
+      "export": "Export"
+    },
+    "home": "Curtis",
+    "homeTarget": "Mes projets"
   }
 }

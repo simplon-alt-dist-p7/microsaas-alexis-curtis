@@ -277,7 +277,9 @@ describe('La modification et la suppression d’un titre', () => {
     );
     // Testing Library ramène les espaces fines du texte affiché à des espaces ordinaires.
     expect(await screen.findByText('« Ceremony » supprimé.')).toHaveFocus();
-    const tracks = screen.getAllByRole('listitem');
+    const tracks = within(
+      screen.getByRole('list', { name: 'Titres de la face A' }),
+    ).getAllByRole('listitem');
     expect(tracks).toHaveLength(4);
     expect(within(tracks[0]).getByText('01')).toBeInTheDocument();
     expect(within(tracks[0]).getByText('A Forest')).toBeInTheDocument();

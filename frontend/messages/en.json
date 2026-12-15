@@ -203,6 +203,20 @@
     },
     "moveToSide": "Move to side {side}",
     "movedToSide": "“{title}” moved to side {side}.",
-    "listTooLong": "Your list runs {duration} over the cassette."
+    "listTooLong": "Your list runs {duration} over the cassette.",
+    "gaugesTitle": "Duration per side",
+    "tracksOfSide": "Tracks on side {side}"
+  },
+  "Editor": {
+    "stepsLabel": "Project steps",
+    "steps": {
+      "tracklist": "Tracklist",
+      "jcard": "J-card",
+      "sideA": "Side A",
+      "sideB": "Side B",
+      "export": "Export"
+    },
+    "home": "Curtis",
+    "homeTarget": "My projects"
   }
 }

@@ -1,0 +1,32 @@
+@use '../../../styles/rem' as *;
+@use '../../../styles/typography';
+
+.steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Une étape : son numéro, puis son nom, sur 138 × 64 px (maquette : StepRail).
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: rem(138);
+  min-height: rem(64);
+  // le trait de l'étape en cours : 3 px dans la maquette
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  @include typography.body-md-medium;
+}
+
+.step[aria-current='step'] {
+  border-bottom-color: var(--accent-mustard);
+  color: var(--text-primary);
+}
+
+.number {
+  @include typography.mono-label-sm;
+}
