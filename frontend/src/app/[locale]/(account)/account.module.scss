@@ -1,0 +1,66 @@
+@use '../../../styles/rem' as *;
+@use '../../../styles/typography';
+
+// La colonne des écrans du compte : la largeur de l'écran mobile de la maquette (390 px),
+// centrée sur un écran plus large.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: rem(390);
+  margin-inline: auto;
+  padding: var(--space-lg);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.title {
+  margin: 0;
+  @include typography.headline;
+}
+
+.text {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.link {
+  color: var(--text-accent);
+  text-decoration: none;
+  @include typography.body-md;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+// Un bouton et le message de son envoi.
+.action {
+  display: flex;
+  flex-direction: column;
+}
+
+// Le message d'un envoi, réussi ou refusé. Vide, il ne prend aucune place, mais il reste
+// dans la page : un lecteur d'écran annonce le texte qui y apparaît.
+.feedback {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.feedback:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.alert {
+  color: var(--text-alert);
+}

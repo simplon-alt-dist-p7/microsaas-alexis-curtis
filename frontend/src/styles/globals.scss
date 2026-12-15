@@ -20,3 +20,9 @@ body {
 :focus-visible {
   outline: 3px solid var(--text-primary);
 }
+
+// Un titre qui reçoit le focus par le code (tabindex="-1"), pour qu'un lecteur d'écran
+// annonce une nouvelle vue, n'est pas un contrôle : il n'affiche pas d'anneau.
+[tabindex='-1']:focus {
+  outline: none;
+}

@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "Curtis",
-    "description": "L’éditeur de J-cards et d’étiquettes pour cassette audio."
+    "description": "L’éditeur de J-cards et d’étiquettes pour cassette audio.",
+    "titleTemplate": "%s · Curtis"
   },
   "SkipLink": {
     "label": "Aller au contenu"
@@ -9,5 +10,37 @@
   "HomePage": {
     "title": "Curtis",
     "tagline": "Tes mixtapes méritent une belle bobine."
+  },
+  "TopBar": {
+    "home": "Curtis"
+  },
+  "Signup": {
+    "title": "Créer un compte",
+    "name": "Nom",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "passwordHint": "12 caractères au moins",
+    "submit": "Créer mon compte",
+    "submitting": "Création du compte…",
+    "errors": {
+      "nameRequired": "Le nom est obligatoire",
+      "nameTooLong": "50 caractères au plus",
+      "emailInvalid": "Cette adresse e-mail n’est pas valide",
+      "emailTooLong": "250 caractères au plus",
+      "passwordTooShort": "12 caractères au moins",
+      "invalid": "Vérifie les champs du formulaire.",
+      "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
+      "failed": "L’inscription n’a pas abouti. Réessaie dans un instant."
+    }
+  },
+  "EmailSent": {
+    "title": "Vérifie ta boîte",
+    "sent": "Un e-mail vient de partir. Ouvre le lien qu’il contient pour continuer.",
+    "notReceived": "Rien reçu ? Regarde dans les indésirables, ou renvoie l’e-mail.",
+    "resend": "Renvoyer l’e-mail",
+    "resending": "Envoi…",
+    "resent": "Un nouvel e-mail vient de partir.",
+    "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
+    "failed": "L’e-mail n’est pas reparti. Réessaie dans un instant."
   }
 }

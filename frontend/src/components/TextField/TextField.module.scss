@@ -1,0 +1,49 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.label {
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.input {
+  min-height: rem(48);
+  padding: 0 var(--space-lg);
+  border: var(--stroke-hairline) solid var(--border-default);
+  border-radius: 0;
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  @include typography.body-lg;
+}
+
+// Les états de la maquette dessinent un trait de 2 px. Tracé en contour, vers l'intérieur,
+// il recouvre la bordure sans déplacer le texte du champ.
+.input[aria-invalid='true'] {
+  outline: var(--stroke-thick) solid var(--state-error);
+  outline-offset: calc(-1 * var(--stroke-thick));
+}
+
+// Le focus passe après l'erreur : un champ en erreur montre aussi qu'il a le focus,
+// et son message dit l'erreur sans compter sur la couleur.
+.input:focus {
+  outline: var(--stroke-thick) solid var(--text-primary);
+  outline-offset: calc(-1 * var(--stroke-thick));
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+.error {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.label-md;
+}

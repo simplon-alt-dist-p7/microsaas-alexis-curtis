@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "Curtis",
-    "description": "The J-card and label editor for audio cassettes."
+    "description": "The J-card and label editor for audio cassettes.",
+    "titleTemplate": "%s · Curtis"
   },
   "SkipLink": {
     "label": "Skip to content"
@@ -9,5 +10,37 @@
   "HomePage": {
     "title": "Curtis",
     "tagline": "Your mixtapes deserve a beautiful reel."
+  },
+  "TopBar": {
+    "home": "Curtis"
+  },
+  "Signup": {
+    "title": "Create an account",
+    "name": "Name",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHint": "At least 12 characters",
+    "submit": "Create my account",
+    "submitting": "Creating your account…",
+    "errors": {
+      "nameRequired": "Your name is required",
+      "nameTooLong": "50 characters at most",
+      "emailInvalid": "This email address is not valid",
+      "emailTooLong": "250 characters at most",
+      "passwordTooShort": "At least 12 characters",
+      "invalid": "Check the fields of the form.",
+      "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+      "failed": "Your account could not be created. Try again in a moment."
+    }
+  },
+  "EmailSent": {
+    "title": "Check your inbox",
+    "sent": "An email is on its way. Open the link inside to continue.",
+    "notReceived": "Nothing yet? Look in your spam folder, or send the email again.",
+    "resend": "Send the email again",
+    "resending": "Sending…",
+    "resent": "A new email is on its way.",
+    "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+    "failed": "The email was not sent again. Try again in a moment."
   }
 }
