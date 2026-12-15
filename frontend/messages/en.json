@@ -42,5 +42,18 @@
     "resent": "A new email is on its way.",
     "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
     "failed": "The email was not sent again. Try again in a moment."
+  },
+  "ConfirmEmail": {
+    "metaTitle": "Confirm your address",
+    "title": "Confirm your address",
+    "intro": "One click, and your account is ready.",
+    "submit": "Confirm my address",
+    "submitting": "Confirming…",
+    "confirmedTitle": "Address confirmed",
+    "confirmed": "Your account is ready.",
+    "invalidTitle": "This link no longer works",
+    "invalid": "It has expired or has already been used. Sign up again to get a new link.",
+    "signup": "Create an account",
+    "failed": "The confirmation did not go through. Try again in a moment."
   }
 }

@@ -42,5 +42,18 @@
     "resent": "Un nouvel e-mail vient de partir.",
     "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
     "failed": "L’e-mail n’est pas reparti. Réessaie dans un instant."
+  },
+  "ConfirmEmail": {
+    "metaTitle": "Confirmer ton adresse",
+    "title": "Confirme ton adresse",
+    "intro": "Un clic, et ton compte est prêt.",
+    "submit": "Confirmer mon adresse",
+    "submitting": "Confirmation…",
+    "confirmedTitle": "Adresse confirmée",
+    "confirmed": "Ton compte est prêt.",
+    "invalidTitle": "Ce lien ne fonctionne plus",
+    "invalid": "Il a expiré ou il a déjà servi. Inscris-toi de nouveau pour recevoir un nouveau lien.",
+    "signup": "Créer un compte",
+    "failed": "La confirmation n’a pas abouti. Réessaie dans un instant."
   }
 }
