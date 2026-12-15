@@ -1,6 +1,8 @@
+import { Element } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
+import { TypeSet } from './type-set.js';
 
 // Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
 // ne peuvent pas être inversés par erreur.
@@ -12,12 +14,21 @@ export type ProjectValues = {
   // la version du projet : elle avance à chaque enregistrement
   modificationDate: Date;
   format: Format;
+  // le titre imprimé sur la J-card, et ses mentions (null tant qu'il n'y en a pas)
+  jcardTitle: string;
+  jcardNotes: string | null;
   // les couleurs de la J-card (#RRGGBB) : le fond, le texte, l'accent
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  typeSet: TypeSet;
+  // les options de toutes les listes des titres imprimées
+  numberedTracklist: boolean;
+  showDurations: boolean;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
+  // les éléments de la J-card et des étiquettes, du fond vers le dessus
+  elements: Element[];
   // le nombre de PDF déjà exportés
   exportCount: number;
 };
@@ -31,10 +42,16 @@ export class Project {
   readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
+  readonly jcardTitle: string;
+  readonly jcardNotes: string | null;
   readonly primaryColor: string;
   readonly secondaryColor: string;
   readonly accentColor: string;
+  readonly typeSet: TypeSet;
+  readonly numberedTracklist: boolean;
+  readonly showDurations: boolean;
   private _tracks: Track[];
+  private readonly _elements: Element[];
   private readonly exportCount: number;
 
   constructor(values: ProjectValues) {
@@ -44,11 +61,17 @@ export class Project {
     this.creationDate = values.creationDate;
     this.modificationDate = values.modificationDate;
     this.format = values.format;
+    this.jcardTitle = values.jcardTitle;
+    this.jcardNotes = values.jcardNotes;
     this.primaryColor = values.primaryColor;
     this.secondaryColor = values.secondaryColor;
     this.accentColor = values.accentColor;
-    // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
+    this.typeSet = values.typeSet;
+    this.numberedTracklist = values.numberedTracklist;
+    this.showDurations = values.showDurations;
+    // des copies, pour que les tableaux reçus ne soient pas partagés avec l'appelant
     this._tracks = [...values.tracks];
+    this._elements = [...values.elements];
     this.exportCount = values.exportCount;
   }
 
@@ -65,6 +88,11 @@ export class Project {
   // La liste en lecture seule : elle ne change que par les méthodes du projet.
   get tracks(): readonly Track[] {
     return this._tracks;
+  }
+
+  // Les éléments en lecture seule, du fond vers le dessus.
+  get elements(): readonly Element[] {
+    return this._elements;
   }
 
   // Le morceau de cette position ; undefined s'il n'y en a pas, et le service répond 404.

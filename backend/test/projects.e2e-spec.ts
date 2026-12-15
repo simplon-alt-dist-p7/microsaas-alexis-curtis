@@ -16,6 +16,9 @@ const OTHER_EMAIL = 'sam.carter@example.com';
 
 type ConnectedUser = { userId: number; sessionToken: string };
 
+// La réponse de GET /projects/:id, telle que les tests la lisent : ses éléments, à part.
+type ProjectRead = { elements: { number: number }[] };
+
 // La réponse de GET /projects, telle que les tests la lisent.
 type ProjectList = {
   projects: { title: string }[];
@@ -186,6 +189,45 @@ describe('Les projets', () => {
       });
     });
 
+    it('pose les éléments de départ du modèle Sombre, au recto et au verso de la J-card', async () => {
+      const { sessionToken } = await connectedUser();
+
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+
+      const elements = await prisma.element.findMany({
+        select: {
+          number: true,
+          type: true,
+          surface: true,
+          displayedData: true,
+          stackRank: true,
+        },
+        orderBy: { number: 'asc' },
+      });
+      const linkedBlock = (
+        number: number,
+        surface: string,
+        displayedData: string,
+      ) => ({
+        number,
+        type: 'linked_block',
+        surface,
+        displayedData,
+        stackRank: number,
+      });
+      expect(elements).toEqual([
+        linkedBlock(1, 'jcard_front', 'title'),
+        linkedBlock(2, 'jcard_front', 'duration_a'),
+        linkedBlock(3, 'jcard_front', 'title'),
+        linkedBlock(4, 'jcard_front', 'tracklist_a'),
+        linkedBlock(5, 'jcard_front', 'notes'),
+        linkedBlock(6, 'jcard_back', 'tracklist_b'),
+      ]);
+    });
+
     it('refuse un format inconnu, sans créer de projet', async () => {
       const { sessionToken } = await connectedUser();
 
@@ -289,11 +331,20 @@ describe('Les projets', () => {
 
       const response = await readProject(sessionToken, projectId);
 
+      const { elements, ...project } = response.body as ProjectRead;
       expect(response.status).toBe(200);
-      expect(response.body).toEqual({
+      // les éléments de la J-card sont décrits par le test suivant
+      expect(elements).toHaveLength(6);
+      expect(project).toEqual({
         id: projectId,
         title: 'Nuit blanche',
         format: { code: 'C60', sideCapacitySeconds: 1800 },
+        jcardTitle: 'Nuit blanche',
+        jcardNotes: null,
+        typeSet: 'dark',
+        colors: { primary: '#1A1C1B', secondary: '#F1F1EE', accent: '#FFED00' },
+        numberedTracklist: true,
+        showDurations: true,
         tracks: [
           {
             id: trackIds[0].id,
@@ -312,6 +363,40 @@ describe('Les projets', () => {
             listeningSide: 'B',
           },
         ],
+      });
+    });
+
+    it('rend les éléments de la J-card dans leur ordre d’empilement, cotes en millimètres', async () => {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      const projectId = await projectIdOf('Nuit blanche');
+      // l'élément du dessus passe au fond : la lecture suit les rangs, pas les numéros
+      await prisma.element.update({
+        where: { projectId_number: { projectId, number: 1 } },
+        data: { stackRank: 7 },
+      });
+
+      const response = await readProject(sessionToken, projectId);
+
+      const { elements } = response.body as ProjectRead;
+      expect(elements.map((element) => element.number)).toEqual([
+        2, 3, 4, 5, 6, 1,
+      ]);
+      // une cote décimale de la base revient en nombre
+      expect(elements[5]).toEqual({
+        number: 1,
+        type: 'linked_block',
+        displayedData: 'title',
+        surface: 'jcard_front',
+        posXMm: 5.9,
+        posYMm: 30,
+        widthMm: 89.6,
+        heightMm: 9,
+        rotationDegrees: 0,
+        stackRank: 7,
       });
     });
 

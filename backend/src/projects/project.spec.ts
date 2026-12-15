@@ -44,10 +44,16 @@ function buildProject(
     creationDate: new Date('2026-12-01T09:00:00Z'),
     modificationDate: new Date('2026-12-15T09:00:00Z'),
     format,
+    jcardTitle: 'Nuit blanche',
+    jcardNotes: null,
     primaryColor: '#1A1C1B',
     secondaryColor: '#F1F1EE',
     accentColor: '#FFED00',
+    typeSet: 'dark',
+    numberedTracklist: true,
+    showDurations: true,
     tracks,
+    elements: [],
     exportCount,
   });
 }

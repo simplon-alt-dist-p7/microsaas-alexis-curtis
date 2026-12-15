@@ -1,12 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  type Element,
+  isDisplayedData,
+  isSurface,
+  LinkedBlock,
+} from '../elements/element.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
 import { type ProjectFilter } from './project-filter.js';
-import { NEW_PROJECT_SETTINGS, NEW_STICKER_SETTINGS } from './new-project.js';
+import {
+  NEW_PROJECT_SETTINGS,
+  NEW_STICKER_SETTINGS,
+  newProjectElements,
+} from './new-project.js';
 import { Project } from './project.js';
+import { isTypeSet } from './type-set.js';
 
 export type NewProject = {
   ownerId: number;
@@ -15,8 +26,8 @@ export type NewProject = {
   creationDate: Date;
 };
 
-// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les couleurs
-// de sa J-card, sa liste dans l'ordre et le nombre de ses exports.
+// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les réglages de
+// sa J-card, sa liste dans l'ordre, ses éléments du fond vers le dessus et le nombre de ses exports.
 const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
@@ -24,9 +35,14 @@ const PROJECT_COLUMNS = {
   creationDate: true,
   modificationDate: true,
   format: { select: { code: true, sideCapacitySeconds: true } },
+  jcardTitle: true,
+  jcardNotes: true,
   primaryColor: true,
   secondaryColor: true,
   accentColor: true,
+  typeSet: true,
+  numberedTracklist: true,
+  showDurations: true,
   tracks: {
     select: {
       id: true,
@@ -37,6 +53,21 @@ const PROJECT_COLUMNS = {
       listeningSide: true,
     },
     orderBy: { position: 'asc' },
+  },
+  elements: {
+    select: {
+      number: true,
+      type: true,
+      surface: true,
+      posXMm: true,
+      posYMm: true,
+      widthMm: true,
+      heightMm: true,
+      rotationDegrees: true,
+      stackRank: true,
+      displayedData: true,
+    },
+    orderBy: { stackRank: 'asc' },
   },
   _count: { select: { exports: true } },
 } as const;
@@ -50,6 +81,20 @@ type TrackRow = {
   listeningSide: string;
 };
 
+// Les cotes sont des décimaux en base (numeric) : Prisma les rend en Decimal, pas en nombre.
+type ElementRow = {
+  number: number;
+  type: string;
+  surface: string;
+  posXMm: Prisma.Decimal;
+  posYMm: Prisma.Decimal;
+  widthMm: Prisma.Decimal;
+  heightMm: Prisma.Decimal;
+  rotationDegrees: Prisma.Decimal;
+  stackRank: number;
+  displayedData: string | null;
+};
+
 type ProjectRow = {
   id: number;
   ownerId: number;
@@ -57,10 +102,16 @@ type ProjectRow = {
   creationDate: Date;
   modificationDate: Date;
   format: { code: string; sideCapacitySeconds: number };
+  jcardTitle: string;
+  jcardNotes: string | null;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  typeSet: string;
+  numberedTracklist: boolean;
+  showDurations: boolean;
   tracks: TrackRow[];
+  elements: ElementRow[];
   _count: { exports: number };
 };
 
@@ -95,8 +146,38 @@ function toTrack(row: TrackRow): Track {
   });
 }
 
-// Traduit un projet lu en base, avec son format et sa liste, en objet du domaine.
+// Traduit une ligne de t_elements en objet du domaine, selon sa nature. Le bloc lié est la seule
+// nature que Curtis pose pour l'instant ; le texte et l'image viendront avec leurs outils.
+function toElement(row: ElementRow): Element {
+  if (!isSurface(row.surface)) {
+    throw new Error(`Emplacement inconnu : ${row.surface}`);
+  }
+  const placement = {
+    number: row.number,
+    surface: row.surface,
+    posXMm: row.posXMm.toNumber(),
+    posYMm: row.posYMm.toNumber(),
+    widthMm: row.widthMm.toNumber(),
+    heightMm: row.heightMm.toNumber(),
+    rotationDegrees: row.rotationDegrees.toNumber(),
+    stackRank: row.stackRank,
+  };
+  if (
+    row.type === 'linked_block' &&
+    row.displayedData !== null &&
+    isDisplayedData(row.displayedData)
+  ) {
+    return new LinkedBlock(placement, row.displayedData);
+  }
+  throw new Error(`Élément de nature inconnue : ${row.type}`);
+}
+
+// Traduit un projet lu en base, avec son format, sa liste et ses éléments, en objet du domaine.
 function toProject(row: ProjectRow): Project {
+  // la base n'accepte que les trois jeux : cette vérification le rend visible à TypeScript
+  if (!isTypeSet(row.typeSet)) {
+    throw new Error(`Jeu typographique inconnu : ${row.typeSet}`);
+  }
   return new Project({
     id: row.id,
     ownerId: row.ownerId,
@@ -104,23 +185,29 @@ function toProject(row: ProjectRow): Project {
     creationDate: row.creationDate,
     modificationDate: row.modificationDate,
     format: new Format(row.format.code, row.format.sideCapacitySeconds),
+    jcardTitle: row.jcardTitle,
+    jcardNotes: row.jcardNotes,
     primaryColor: row.primaryColor,
     secondaryColor: row.secondaryColor,
     accentColor: row.accentColor,
+    typeSet: row.typeSet,
+    numberedTracklist: row.numberedTracklist,
+    showDurations: row.showDurations,
     tracks: row.tracks.map(toTrack),
+    elements: row.elements.map(toElement),
     exportCount: row._count.exports,
   });
 }
 
 // Seul point d'accès aux projets dans la base : un projet s'y lit et s'y écrit avec ses
-// parties composées (morceaux, étiquettes).
+// parties composées (morceaux, étiquettes, éléments).
 @Injectable()
 export class ProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Crée un projet, avec les réglages d'un nouveau projet, et ses deux étiquettes, d'un seul
-  // tenant : une écriture imbriquée de Prisma est une transaction. Renvoie son identifiant,
-  // ou null si son propriétaire a déjà un projet de ce titre.
+  // Crée un projet, avec les réglages d'un nouveau projet, ses deux étiquettes et ses éléments de
+  // départ, d'un seul tenant : une écriture imbriquée de Prisma est une transaction. Renvoie son
+  // identifiant, ou null si son propriétaire a déjà un projet de ce titre.
   async createProject(newProject: NewProject): Promise<number | null> {
     try {
       const project = await this.prisma.project.create({
@@ -139,6 +226,9 @@ export class ProjectsRepository {
               { side: 'B', ...NEW_STICKER_SETTINGS },
             ],
           },
+          elements: {
+            create: newProjectElements().map((element) => element.values()),
+          },
         },
         select: { id: true },
       });
@@ -156,7 +246,7 @@ export class ProjectsRepository {
     }
   }
 
-  // Le projet, son format et sa liste dans l'ordre ; null s'il n'existe pas.
+  // Le projet, son format, sa liste dans l'ordre et ses éléments ; null s'il n'existe pas.
   async findProject(id: number): Promise<Project | null> {
     const row = await this.prisma.project.findUnique({
       where: { id },
