@@ -63,8 +63,13 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | US01-21 | US-01 | Compte confirmé, connecté | Déconnexion sans cookie | 204 ; aucune session fermée | Conforme |
 | US01-22 | US-01 | Compte confirmé | Cinq connexions avec un mot de passe faux en une minute, puis une avec le bon | 429 à la sixième ; aucune session ouverte | Conforme |
 | US01-23 | US-01 | — | Six lectures du compte (`GET /auth/me`) en une minute | Jamais 429 : cette route n'est pas limitée | Conforme |
+| SEC-01 | Toutes | — | Écriture (déconnexion) avec l'en-tête `Origin` du front | 204 | Conforme |
+| SEC-02 | Toutes | — | Écriture avec l'en-tête `Origin` d'un autre site, puis sans en-tête `Origin` | 403 dans les deux cas | Conforme |
+| SEC-03 | Toutes | — | Lecture (`GET /health`) sans en-tête `Origin` | 200 | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
+
+Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

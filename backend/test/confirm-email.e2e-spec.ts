@@ -10,6 +10,7 @@ import {
 } from '../src/auth/account-token.js';
 import { createSecretToken } from '../src/auth/secret-token.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { FRONTEND_ORIGIN } from './factories.js';
 
 type AccountChanges = {
   email?: string;
@@ -66,6 +67,7 @@ describe("La confirmation de l'adresse", () => {
   function confirmEmail(token: string) {
     return request(app.getHttpServer())
       .post('/auth/confirm-email')
+      .set('Origin', FRONTEND_ORIGIN)
       .send({ token });
   }
 

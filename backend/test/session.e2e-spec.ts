@@ -11,6 +11,7 @@ import {
 } from '../src/auth/secret-token.js';
 import { SESSION_VALIDITY_HOURS } from '../src/auth/session.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { FRONTEND_ORIGIN } from './factories.js';
 
 const EMAIL = 'marie.dubois@example.com';
 const PASSWORD = 'essai-curtis-2026';
@@ -91,7 +92,9 @@ describe('La session', () => {
 
   // La déconnexion, avec le cookie de session s'il y a un jeton.
   function logout(sessionToken: string | null) {
-    const call = request(app.getHttpServer()).post('/auth/logout');
+    const call = request(app.getHttpServer())
+      .post('/auth/logout')
+      .set('Origin', FRONTEND_ORIGIN);
     if (sessionToken === null) {
       return call;
     }
@@ -101,6 +104,7 @@ describe('La session', () => {
   function login(email: string, password: string) {
     return request(app.getHttpServer())
       .post('/auth/login')
+      .set('Origin', FRONTEND_ORIGIN)
       .send({ email, password });
   }
 
@@ -224,6 +228,7 @@ describe('La session', () => {
     it('refuse un formulaire sans mot de passe', async () => {
       const response = await request(app.getHttpServer())
         .post('/auth/login')
+        .set('Origin', FRONTEND_ORIGIN)
         .send({ email: EMAIL });
 
       expect(response.status).toBe(400);

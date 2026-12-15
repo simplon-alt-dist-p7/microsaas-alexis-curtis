@@ -5,10 +5,11 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
 import { AuthModule } from './auth/auth.module.js';
+import { OriginGuard } from './auth/origin.guard.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -42,6 +43,8 @@ const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
         transform: true,
       }),
     },
+    // Toute écriture doit venir du front (en-tête Origin), sur toutes les routes de l'API.
+    { provide: APP_GUARD, useClass: OriginGuard },
   ],
 })
 export class AppModule implements NestModule {

@@ -15,7 +15,11 @@ import {
 import { AppModule } from '../src/app.module.js';
 import { hashSecretToken } from '../src/auth/secret-token.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { buildRegistration, type RegistrationInput } from './factories.js';
+import {
+  buildRegistration,
+  FRONTEND_ORIGIN,
+  type RegistrationInput,
+} from './factories.js';
 
 type SentEmail = { from: string; to: string; subject: string; text: string };
 
@@ -51,6 +55,7 @@ describe("L'inscription", () => {
   function register(registration: RegistrationInput) {
     return request(app.getHttpServer())
       .post('/auth/register')
+      .set('Origin', FRONTEND_ORIGIN)
       .send(registration);
   }
 
