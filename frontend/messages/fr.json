@@ -143,10 +143,6 @@
     "signOutFailed": "La déconnexion n’a pas abouti. Réessaie dans un instant."
   },
   "Tracklist": {
-    "title": "Liste des titres",
-    "step": "Étape {step} / {stepCount}",
-    "backToProjects": "Mes projets",
-    "back": "Retour",
     "sidesLabel": "Faces de la cassette",
     "sides": {
       "A": "Face A",
@@ -159,12 +155,6 @@
     "emptyTitle": "Aucun titre pour l’instant",
     "emptyText": "Ajoute tes titres un par un.",
     "emptySide": "Aucun titre sur cette face",
-    "loading": "Chargement du projet…",
-    "notFound": "Ce projet est introuvable.",
-    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
-    "signIn": "Se connecter",
-    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
-    "retry": "Réessayer",
     "addTrack": "Ajouter un titre",
     "trackTitle": "Titre",
     "artist": "Artiste",
@@ -217,6 +207,16 @@
       "export": "Export"
     },
     "home": "Curtis",
-    "homeTarget": "Mes projets"
+    "homeTarget": "Mes projets",
+    "step": "Étape {step} / {stepCount}",
+    "backToProjects": "Mes projets",
+    "back": "Retour",
+    "loading": "Chargement du projet…",
+    "notFound": "Ce projet est introuvable.",
+    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
+    "signIn": "Se connecter",
+    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
+    "retry": "Réessayer",
+    "next": "Suivant"
   }
 }

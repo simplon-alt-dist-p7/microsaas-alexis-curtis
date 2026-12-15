@@ -1,7 +1,7 @@
 import { vi, type Mock } from 'vitest';
-import type { Project, ProjectTrack } from '../../project';
+import type { Project, ProjectTrack } from './project';
 
-// Données et doublure partagées par les tests de l'étape « Liste des titres ».
+// Données et doublure partagées par les tests des étapes de l'éditeur.
 
 export function trackOf(
   position: number,

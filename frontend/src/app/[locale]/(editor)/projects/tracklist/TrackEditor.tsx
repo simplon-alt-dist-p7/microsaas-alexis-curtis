@@ -50,6 +50,8 @@ export default function TrackEditor({
   onSideChanged,
 }: TrackEditorProps) {
   const t = useTranslations('Tracklist');
+  // « Se connecter » est commun aux étapes de l'éditeur
+  const tEditor = useTranslations('Editor');
   const validateTrack = useTrackValidation();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [savedMessage, setSavedMessage] = useState('');
@@ -160,7 +162,7 @@ export default function TrackEditor({
         </p>
         {isUnauthorized && (
           <Link href="/login" className={styles.link}>
-            {t('signIn')}
+            {tEditor('signIn')}
           </Link>
         )}
         <div className={styles.editorButtons}>

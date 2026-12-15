@@ -3,7 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import type { Project } from '../../project';
-import { apiReplies, NUIT_BLANCHE, trackOf } from './fixtures';
+import { apiReplies, NUIT_BLANCHE, trackOf } from '../../fixtures';
 import Tracklist from './Tracklist';
 
 // Le formulaire vit dans l'étape : il se teste dans l'écran entier, qui change de face

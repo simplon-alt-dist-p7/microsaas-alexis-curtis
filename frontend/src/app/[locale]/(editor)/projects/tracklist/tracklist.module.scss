@@ -3,149 +3,13 @@
 @use '../../../../../styles/typography';
 @use '../../../../../styles/visually-hidden' as *;
 
-// La barre du projet : 56 px sur un téléphone (M05), 72 px sur un grand écran (D03).
-.projectBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  min-height: rem(56);
-  padding: 0 var(--space-lg);
-  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
-}
-
-// Le retour à « Mes projets », puis le titre du projet. Le lien de la flèche fait déjà
-// 44 px de large : le titre le suit sans autre écart.
-.barStart {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-// La flèche, sur un téléphone seulement ; « Curtis » et le rail, sur un grand écran.
-.mobileOnly {
-  display: contents;
-}
-
-.homeLink,
-.rail {
-  display: none;
-}
-
-@media (min-width: $desktop) {
-  .projectBar {
-    min-height: rem(72);
-    padding: 0 var(--space-xl);
-  }
-
-  .barStart {
-    gap: var(--space-md);
-  }
-
-  .mobileOnly {
-    display: none;
-  }
-
-  .rail {
-    display: block;
-  }
-
-  // « Curtis », puis un filet qui le sépare du titre du projet (maquette D03).
-  .homeLink {
-    display: block;
-    padding-right: var(--space-md);
-    border-right: var(--stroke-hairline) solid var(--border-subtle);
-    color: var(--text-primary);
-    text-decoration: none;
-    @include typography.mono-label-md;
-  }
-
-  .homeLink:hover {
-    text-decoration: underline;
-  }
-}
-
-// Un titre long s'arrête en points de suspension, pour laisser sa place au bouton des
-// préférences.
-.projectTitle {
-  overflow: hidden;
-  margin: 0;
-  color: var(--text-variant);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  @include typography.body-md-medium;
-}
-
-// L'en-tête de l'étape, le contenu, puis les boutons du bas, sur toute la hauteur de l'écran
-// moins la barre du haut (56 px et son filet).
-.main {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: calc(100dvh - rem(57));
-}
-
-// Sur un grand écran, le contenu prend toute la hauteur sous la barre (72 px et son filet).
-@media (min-width: $desktop) {
-  .main {
-    grid-template-rows: 1fr;
-    min-height: calc(100dvh - rem(73));
-  }
-}
-
-.stepHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-}
-
-// Sur un grand écran, le rail dit l'étape : l'en-tête n'est plus lu que par un lecteur
-// d'écran.
-@media (min-width: $desktop) {
-  .stepHeader {
-    @include visually-hidden;
-  }
-}
-
-.step {
-  margin: 0;
-  color: var(--text-muted);
-  @include typography.mono-label-sm;
-}
-
-.title {
-  margin: 0;
-  @include typography.headline;
-}
-
-// Cinq segments, un par étape : ceux des étapes faites sont foncés.
-.progress {
-  display: flex;
-  gap: var(--space-xs);
-}
-
-.segmentDone,
-.segmentToDo {
-  flex: 1;
-  height: rem(4);
-}
-
-.segmentDone {
-  background-color: var(--text-primary);
-}
-
-.segmentToDo {
-  background-color: var(--surface-high);
-}
-
 // Sur un téléphone, les blocs de l'étape s'empilent : la bascule des faces, la jauge de la
 // face affichée, la liste (M05). Sur un grand écran, une grille les range : la bascule et la
 // liste au centre, la durée des deux faces dans une colonne de 320 px à droite (D03).
-.body {
+.layout {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
-  padding: var(--space-lg);
 }
 
 .listArea {
@@ -177,7 +41,7 @@
 }
 
 @media (min-width: $desktop) {
-  .body {
+  .layout {
     display: grid;
     grid-template-areas:
       'sides gauges'
@@ -185,7 +49,6 @@
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr) rem(320);
     gap: 0;
-    padding: 0;
   }
 
   .sidesArea {
@@ -205,20 +68,9 @@
   }
 }
 
-.text {
-  margin: 0;
-  @include typography.body-md;
-}
-
 .muted {
   margin: 0;
   color: var(--text-muted);
-  @include typography.body-md;
-}
-
-.alert {
-  margin: 0;
-  color: var(--text-alert);
   @include typography.body-md;
 }
 
@@ -524,23 +376,4 @@
 
 .link:hover {
   text-decoration: underline;
-}
-
-// Le bas de l'écran, toujours à portée de pouce (maquette : StepNav).
-.stepNav {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: rem(160) 1fr;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
-  background-color: var(--surface-background);
-}
-
-// Sur un grand écran, « Curtis » mène à « Mes projets » : le retour du bas laisse sa place.
-@media (min-width: $desktop) {
-  .stepNav {
-    display: none;
-  }
 }

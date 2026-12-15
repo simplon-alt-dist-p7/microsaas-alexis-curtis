@@ -35,6 +35,8 @@ export default function AddTrackForm({
   onAdded,
 }: AddTrackFormProps) {
   const t = useTranslations('Tracklist');
+  // « Se connecter » est commun aux étapes de l'éditeur
+  const tEditor = useTranslations('Editor');
   const validateTrack = useTrackValidation();
   const [isOpen, setIsOpen] = useState(startsOpen);
   // Fermé au départ, le formulaire ne s'ouvre que par son bouton, qui disparaît : le champ
@@ -139,7 +141,7 @@ export default function AddTrackForm({
         </p>
         {isUnauthorized && (
           <Link href="/login" className={styles.link}>
-            {t('signIn')}
+            {tEditor('signIn')}
           </Link>
         )}
         <Button variant="secondary" type="submit" disabled={addition.isPending}>

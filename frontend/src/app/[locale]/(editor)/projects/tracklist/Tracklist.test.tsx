@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import type { Project } from '../../project';
-import { apiReplies, NUIT_BLANCHE, trackOf } from './fixtures';
+import { apiReplies, NUIT_BLANCHE, trackOf } from '../../fixtures';
 import Tracklist from './Tracklist';
 
 // L'adresse de la page, lue par useSearchParams : chaque test y met le projet ouvert.

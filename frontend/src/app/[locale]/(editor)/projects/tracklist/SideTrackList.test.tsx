@@ -3,7 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import type { Project } from '../../project';
-import { apiReplies, NUIT_BLANCHE } from './fixtures';
+import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
 import Tracklist from './Tracklist';
 
 // Le déplacement se fait dans la liste de l'étape : il se teste dans l'écran entier.

@@ -4,9 +4,9 @@ import { Suspense } from 'react';
 import Tracklist from './Tracklist';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('Tracklist');
+  const t = await getTranslations('Editor');
 
-  return { title: t('title') };
+  return { title: t('steps.tracklist') };
 }
 
 export default function TracklistPage() {
