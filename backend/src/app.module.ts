@@ -1,6 +1,12 @@
-import { Module, ValidationPipe } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  ValidationPipe,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
+import cookieParser from 'cookie-parser';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
@@ -27,4 +33,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  // Lit les cookies de chaque requête dans request.cookies, dont celui de la session.
+  // Branché ici plutôt que dans main.ts pour que les tests, qui démarrent AppModule, l'aient aussi.
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(cookieParser()).forRoutes('*');
+  }
+}
