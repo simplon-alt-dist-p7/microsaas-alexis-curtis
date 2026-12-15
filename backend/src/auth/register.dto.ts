@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { normalizeEmail } from '../users/email-address.js';
 import {
   INTERFACE_LANGUAGES,
   type InterfaceLanguage,
@@ -25,10 +26,7 @@ export class RegisterDto {
   @MaxLength(50)
   name: string;
 
-  // rangée en minuscules : une même adresse, quelle que soit sa casse, ne fait qu'un compte
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => normalizeEmail(value))
   @IsEmail()
   @MaxLength(250)
   email: string;

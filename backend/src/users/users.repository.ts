@@ -5,7 +5,11 @@ import {
 } from '../auth/account-token.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { InterfaceLanguage } from './interface-language.js';
+import {
+  isInterfaceLanguage,
+  type InterfaceLanguage,
+} from './interface-language.js';
+import { User } from './user.js';
 
 export type NewUser = {
   email: string;
@@ -18,6 +22,48 @@ export type NewConfirmationToken = {
   tokenHash: string;
   expirationDate: Date;
 };
+
+export type NewSession = {
+  userId: number;
+  tokenHash: string;
+  creationDate: Date;
+  expirationDate: Date;
+};
+
+// Les colonnes de t_users dont le domaine a besoin.
+const USER_COLUMNS = {
+  id: true,
+  email: true,
+  name: true,
+  interfaceLanguage: true,
+  passwordHash: true,
+  emailConfirmationDate: true,
+} as const;
+
+type UserRow = {
+  id: number;
+  email: string;
+  name: string;
+  interfaceLanguage: string;
+  passwordHash: string;
+  emailConfirmationDate: Date | null;
+};
+
+// Traduit une ligne de t_users en objet du domaine.
+function toUser(row: UserRow): User {
+  // la base n'accepte que fr et en : cette vérification le rend visible à TypeScript
+  if (!isInterfaceLanguage(row.interfaceLanguage)) {
+    throw new Error(`Langue d'interface inconnue : ${row.interfaceLanguage}`);
+  }
+  return new User(
+    row.id,
+    row.email,
+    row.name,
+    row.interfaceLanguage,
+    row.passwordHash,
+    row.emailConfirmationDate,
+  );
+}
 
 // Seul point d'accès aux comptes dans la base : le reste du back ne parle pas à Prisma.
 @Injectable()
@@ -86,6 +132,31 @@ export class UsersRepository {
       }
       throw error;
     }
+  }
+
+  // Le compte d'une adresse ; null si aucun compte ne la porte.
+  async findUserByEmail(email: string): Promise<User | null> {
+    // l'adresse arrive en minuscules (LoginDto), comme toutes celles de la base
+    const row = await this.prisma.user.findFirst({
+      where: { email },
+      select: USER_COLUMNS,
+    });
+    if (row === null) {
+      return null;
+    }
+    return toUser(row);
+  }
+
+  async createSession(newSession: NewSession): Promise<void> {
+    await this.prisma.session.create({
+      data: {
+        userId: newSession.userId,
+        tokenHash: newSession.tokenHash,
+        creationDate: newSession.creationDate,
+        expirationDate: newSession.expirationDate,
+      },
+      select: { id: true },
+    });
   }
 
   // Le jeton d'un usage donné, retrouvé par son empreinte ; null s'il n'existe pas ou plus.

@@ -1,7 +1,20 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { ConfirmEmailDto } from './confirm-email.dto.js';
+import { LoginDto } from './login.dto.js';
 import { RegisterDto } from './register.dto.js';
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_COOKIE_OPTIONS,
+} from './session-cookie.js';
 
 @Controller('auth')
 export class AuthController {
@@ -20,5 +33,24 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   confirmEmail(@Body() confirmation: ConfirmEmailDto): Promise<void> {
     return this.authService.confirmEmail(confirmation.token);
+  }
+
+  // 204 sans corps, le jeton de session partant dans le cookie ; 401 pour une adresse
+  // inconnue ou un mot de passe faux, 403 pour une adresse pas encore confirmée.
+  // passthrough : Nest garde la main sur la réponse, le controller n'y ajoute que le cookie.
+  @Post('login')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async login(
+    @Body() credentials: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    const sessionToken = await this.authService.login(
+      credentials.email,
+      credentials.password,
+    );
+    response.cookie(SESSION_COOKIE_NAME, sessionToken.value, {
+      ...SESSION_COOKIE_OPTIONS,
+      expires: sessionToken.expirationDate,
+    });
   }
 }
