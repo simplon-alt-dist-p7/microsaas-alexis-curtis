@@ -7,6 +7,11 @@ import * as z from 'zod';
 import Button from '@/components/Button/Button';
 import TextField from '@/components/TextField/TextField';
 import { ApiError, BAD_REQUEST, TOO_MANY_REQUESTS } from '@/lib/api';
+import {
+  errorsByField,
+  focusFirstInvalidField,
+  type FieldErrors,
+} from '@/lib/form';
 import account from '../account.module.scss';
 import { register, type Registration } from './registration';
 
@@ -15,10 +20,6 @@ import { register, type Registration } from './registration';
 const NAME_MAX_LENGTH = 50;
 const EMAIL_MAX_LENGTH = 250;
 const PASSWORD_MIN_LENGTH = 12;
-
-// Dans l'ordre du formulaire : le focus va au premier champ en erreur.
-const FIELD_NAMES = ['name', 'email', 'password'] as const;
-type FieldErrors = Partial<Record<(typeof FIELD_NAMES)[number], string>>;
 
 type SignupFormProps = {
   onRegistered: (registration: Registration) => void;
@@ -51,21 +52,9 @@ export default function SignupForm({ onRegistered }: SignupFormProps) {
     const result = schema.safeParse(Object.fromEntries(new FormData(form)));
 
     if (!result.success) {
-      const errors = z.flattenError(result.error).fieldErrors;
-      const firstErrors: FieldErrors = {
-        name: errors.name?.[0],
-        email: errors.email?.[0],
-        password: errors.password?.[0],
-      };
-      setFieldErrors(firstErrors);
-      const firstInvalidField = FIELD_NAMES.find(
-        (field) => firstErrors[field] !== undefined,
-      );
-      const input =
-        firstInvalidField && form.elements.namedItem(firstInvalidField);
-      if (input instanceof HTMLInputElement) {
-        input.focus();
-      }
+      const errors = errorsByField(result.error);
+      setFieldErrors(errors);
+      focusFirstInvalidField(form, errors);
       return;
     }
 
