@@ -1,5 +1,4 @@
 @use '../../styles/rem' as *;
-@use '../../styles/typography';
 
 .bar {
   display: flex;
@@ -8,28 +7,4 @@
   min-height: rem(56);
   padding: 0 var(--space-lg);
   border-bottom: var(--stroke-hairline) solid var(--border-subtle);
-}
-
-.home {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  // Zone de 44 px de haut au moins, pour le doigt (ARCHITECTURE § 7).
-  min-height: rem(44);
-  color: var(--text-primary);
-  text-decoration: none;
-  @include typography.mono-label-md;
-}
-
-// La flèche de la maquette : un trait de la couleur du texte, qui suit le thème.
-.arrow {
-  width: rem(6);
-  height: rem(6);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-}
-
-.home:hover {
-  text-decoration: underline;
 }
