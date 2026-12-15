@@ -36,7 +36,14 @@ export const NUIT_BLANCHE: Project = {
 };
 
 // Une réponse de l'API : son code, son corps JSON et la version du projet (en-tête ETag).
-export type ApiReply = { status: number; body?: unknown; version?: string };
+// Avec until, elle attend cette promesse : une écriture reste en cours tant que le test
+// ne l'a pas libérée.
+export type ApiReply = {
+  status: number;
+  body?: unknown;
+  version?: string;
+  until?: Promise<void>;
+};
 
 function toResponse({ status, body, version }: ApiReply): Response {
   const headers = new Headers({ 'Content-Type': 'application/json' });
@@ -55,13 +62,14 @@ export function apiReplies(
   reads: ApiReply[],
   writes: ApiReply[] = [],
 ): Mock<typeof fetch> {
-  const fetchMock = vi.fn<typeof fetch>((_input, init) => {
+  const fetchMock = vi.fn<typeof fetch>(async (_input, init) => {
     const replies = init?.method === undefined ? reads : writes;
     const reply = replies.length > 1 ? replies.shift() : replies[0];
     if (reply === undefined) {
       throw new Error('Aucune réponse prévue pour cet appel à l’API');
     }
-    return Promise.resolve(toResponse(reply));
+    await reply.until;
+    return toResponse(reply);
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;

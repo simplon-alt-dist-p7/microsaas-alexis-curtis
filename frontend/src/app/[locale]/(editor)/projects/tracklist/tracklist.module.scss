@@ -200,12 +200,35 @@
 }
 
 .track {
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// La ligne d'un titre est un bouton : un toucher l'ouvre sur place.
+.trackButton {
   display: flex;
   align-items: center;
   gap: var(--space-md);
+  width: 100%;
   min-height: rem(56);
-  padding-right: var(--space-lg);
-  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+  padding: 0 var(--space-lg) 0 0;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+// Le titre ouvert : ses champs, sous sa ligne, sur le fond des cartes.
+.trackButton[aria-expanded='true'] {
+  background-color: var(--surface-lowest);
+}
+
+.trackEditor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background-color: var(--surface-lowest);
 }
 
 .trackNumber {

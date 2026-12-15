@@ -71,3 +71,49 @@ export async function addTrack(
     ),
   );
 }
+
+// La position d'un titre dans le projet tel qu'il est au moment d'écrire. L'API désigne
+// un titre par sa position, qu'une écriture précédente (suppression, déplacement) a pu
+// changer : le front, lui, le suit par son identifiant.
+export function positionOf(project: Project, trackId: number): number {
+  const track = project.tracks.find((each) => each.id === trackId);
+  if (track === undefined) {
+    throw new Error('Ce titre n’est plus dans la liste');
+  }
+  return track.position;
+}
+
+// Les champs modifiés d'un titre, et eux seuls : un champ absent garde sa valeur.
+export type TrackChanges = Partial<NewTrack>;
+
+// Un titre se désigne par sa position dans la liste, comme dans l'API.
+export async function updateTrack(
+  projectId: number,
+  version: string,
+  position: number,
+  changes: TrackChanges,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'PATCH',
+      `/projects/${projectId}/tracks/${position}`,
+      version,
+      changes,
+    ),
+  );
+}
+
+// L'API renumérote la liste, sans trou.
+export async function removeTrack(
+  projectId: number,
+  version: string,
+  position: number,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'DELETE',
+      `/projects/${projectId}/tracks/${position}`,
+      version,
+    ),
+  );
+}

@@ -11,6 +11,8 @@ type TextFieldProps = {
   error?: string;
   // Un exemple de saisie dans le champ vide (« 4:23 ») : il ne remplace jamais le libellé.
   placeholder?: string;
+  // La valeur de départ d'un champ à modifier, que l'utilisateur change ensuite librement.
+  defaultValue?: string;
   // Pour donner le focus au champ ; React 19 passe ref comme une autre prop.
   ref?: Ref<HTMLInputElement>;
 };
@@ -23,6 +25,7 @@ export default function TextField({
   hint,
   error,
   placeholder,
+  defaultValue,
   ref,
 }: TextFieldProps) {
   const inputId = useId();
@@ -41,6 +44,7 @@ export default function TextField({
         type={type}
         autoComplete={autoComplete}
         placeholder={placeholder}
+        defaultValue={defaultValue}
         ref={ref}
         required
         aria-invalid={error !== undefined}

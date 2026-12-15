@@ -181,7 +181,14 @@
       "durationZero": "La durée doit dépasser 0:00",
       "versionConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis ajoute de nouveau.",
       "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
-      "failed": "Le titre n’a pas pu être ajouté. Réessaie dans un instant."
-    }
+      "failed": "Le titre n’a pas pu être ajouté. Réessaie dans un instant.",
+      "editConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis recommence.",
+      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
+      "removeFailed": "Le titre n’a pas pu être supprimé. Réessaie dans un instant."
+    },
+    "trackSaved": "Enregistré.",
+    "removeTrack": "Supprimer ce titre",
+    "removing": "Suppression…",
+    "removed": "« {title} » supprimé."
   }
 }

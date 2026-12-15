@@ -181,7 +181,14 @@
       "durationZero": "The duration must be more than 0:00",
       "versionConflict": "The project changed on another device: check the list, then add again.",
       "signInRequired": "Your session has expired: sign in again.",
-      "failed": "The track could not be added. Try again in a moment."
-    }
+      "failed": "The track could not be added. Try again in a moment.",
+      "editConflict": "The project changed on another device: check the list, then try again.",
+      "saveFailed": "The change could not be saved. Try again in a moment.",
+      "removeFailed": "The track could not be deleted. Try again in a moment."
+    },
+    "trackSaved": "Saved.",
+    "removeTrack": "Delete this track",
+    "removing": "Deleting…",
+    "removed": "“{title}” deleted."
   }
 }

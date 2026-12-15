@@ -7,16 +7,18 @@ import { useState, type ReactNode } from 'react';
 import Button from '@/components/Button/Button';
 import ButtonLink from '@/components/Button/ButtonLink';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
-import { formatDuration } from '@/lib/duration';
+import { focusOnMount } from '@/lib/focus';
 import {
   fetchProject,
   LISTENING_SIDES,
   projectQueryKey,
   type ListeningSide,
+  type ProjectTrack,
 } from '../../project';
 import SideGauge from './SideGauge';
 import { measureSide } from './side-gauge';
 import AddTrackForm from './AddTrackForm';
+import TrackItem from './TrackItem';
 import styles from './tracklist.module.scss';
 import TracklistFrame from './TracklistFrame';
 
@@ -51,6 +53,9 @@ export default function Tracklist() {
 function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
   const t = useTranslations('Tracklist');
   const [side, setSide] = useState<ListeningSide>('A');
+  // un seul titre ouvert à la fois
+  const [openTrackId, setOpenTrackId] = useState<number | null>(null);
+  const [removedTrack, setRemovedTrack] = useState<ProjectTrack | null>(null);
   const projectQuery = useQuery({
     queryKey: projectQueryKey(projectId),
     queryFn: () => fetchProject(projectId),
@@ -129,6 +134,19 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
             capacitySeconds={project.format.sideCapacitySeconds}
           />
         )}
+        {/* La ligne supprimée a disparu avec son bouton : le message prend le focus, un
+            lecteur d'écran le lit, et le clavier repart de là. La key en fait un message
+            neuf à chaque suppression. */}
+        {removedTrack !== null && (
+          <p
+            key={removedTrack.id}
+            ref={focusOnMount}
+            tabIndex={-1}
+            className={styles.muted}
+          >
+            {t('removed', { title: removedTrack.title })}
+          </p>
+        )}
         {sideTracks.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>
@@ -141,19 +159,20 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
         ) : (
           <ol className={styles.tracks}>
             {sideTracks.map((track, index) => (
-              <li key={track.id} className={styles.track}>
-                {/* Chaque face se numérote à partir de 01, comme sur la J-card. */}
-                <span className={styles.trackNumber}>
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className={styles.trackMeta}>
-                  <span className={styles.trackTitle}>{track.title}</span>
-                  <span className={styles.trackArtist}>{track.artist}</span>
-                </span>
-                <span className={styles.trackDuration}>
-                  {formatDuration(track.durationSeconds)}
-                </span>
-              </li>
+              <TrackItem
+                key={track.id}
+                projectId={projectId}
+                track={track}
+                number={index + 1}
+                isOpen={openTrackId === track.id}
+                onToggle={() =>
+                  setOpenTrackId(openTrackId === track.id ? null : track.id)
+                }
+                onRemoved={(removed) => {
+                  setOpenTrackId(null);
+                  setRemovedTrack(removed);
+                }}
+              />
             ))}
           </ol>
         )}
