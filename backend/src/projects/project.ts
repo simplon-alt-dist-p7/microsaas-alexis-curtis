@@ -1,13 +1,6 @@
 import { ListeningSide } from '../tracks/listening-side.js';
-import { Track } from '../tracks/track.js';
+import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
-
-// Ce que l'utilisateur saisit pour un morceau.
-export type TrackDetails = {
-  title: string;
-  artist: string;
-  durationSeconds: number;
-};
 
 // Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
 // ne peuvent pas être inversés par erreur.
@@ -48,30 +41,29 @@ export class Project {
     return this._tracks;
   }
 
+  // Le morceau de cette position ; undefined s'il n'y en a pas, et le service répond 404.
+  trackAt(position: number): Track | undefined {
+    return this._tracks.find((track) => track.position === position);
+  }
+
   // Le morceau se place en fin de liste, sur la face que lui donne la règle de répartition.
+  // Il n'a pas d'identifiant tant que le repository ne l'a pas enregistré.
   addTrack(details: TrackDetails): void {
-    const listeningSide = this.sideForNextTrack(details.durationSeconds);
-    const track = new Track(
-      this._tracks.length + 1,
-      details.title,
-      details.artist,
-      details.durationSeconds,
-      listeningSide,
-    );
+    const track = new Track({
+      id: null,
+      position: this._tracks.length + 1,
+      title: details.title,
+      artist: details.artist,
+      durationSeconds: details.durationSeconds,
+      listeningSide: this.sideForNextTrack(details.durationSeconds),
+    });
     this._tracks.push(track);
   }
 
   // Le morceau garde sa place et sa face.
   updateTrack(position: number, details: TrackDetails): void {
     const index = this.indexOf(position);
-    const listeningSide = this._tracks[index].listeningSide;
-    this._tracks[index] = new Track(
-      position,
-      details.title,
-      details.artist,
-      details.durationSeconds,
-      listeningSide,
-    );
+    this._tracks[index] = this._tracks[index].withDetails(details);
   }
 
   removeTrack(position: number): void {

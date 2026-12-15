@@ -14,12 +14,40 @@ export type NewProject = {
   creationDate: Date;
 };
 
+// Les colonnes d'un projet dont le domaine a besoin : le projet, son format et sa liste dans l'ordre.
+const PROJECT_COLUMNS = {
+  id: true,
+  ownerId: true,
+  title: true,
+  format: { select: { code: true, sideCapacitySeconds: true } },
+  tracks: {
+    select: {
+      id: true,
+      position: true,
+      title: true,
+      artist: true,
+      durationSeconds: true,
+      listeningSide: true,
+    },
+    orderBy: { position: 'asc' },
+  },
+} as const;
+
 type TrackRow = {
+  id: number;
   position: number;
   title: string;
   artist: string;
   durationSeconds: number;
   listeningSide: string;
+};
+
+type ProjectRow = {
+  id: number;
+  ownerId: number;
+  title: string;
+  format: { code: string; sideCapacitySeconds: number };
+  tracks: TrackRow[];
 };
 
 // Traduit une ligne de t_tracks en objet du domaine.
@@ -28,13 +56,25 @@ function toTrack(row: TrackRow): Track {
   if (!isListeningSide(row.listeningSide)) {
     throw new Error(`Face d'écoute inconnue : ${row.listeningSide}`);
   }
-  return new Track(
-    row.position,
-    row.title,
-    row.artist,
-    row.durationSeconds,
-    row.listeningSide,
-  );
+  return new Track({
+    id: row.id,
+    position: row.position,
+    title: row.title,
+    artist: row.artist,
+    durationSeconds: row.durationSeconds,
+    listeningSide: row.listeningSide,
+  });
+}
+
+// Traduit un projet lu en base, avec son format et sa liste, en objet du domaine.
+function toProject(row: ProjectRow): Project {
+  return new Project({
+    id: row.id,
+    ownerId: row.ownerId,
+    title: row.title,
+    format: new Format(row.format.code, row.format.sideCapacitySeconds),
+    tracks: row.tracks.map(toTrack),
+  });
 }
 
 // Seul point d'accès aux projets dans la base : un projet s'y lit et s'y écrit avec ses
@@ -85,32 +125,58 @@ export class ProjectsRepository {
   async findProject(id: number): Promise<Project | null> {
     const row = await this.prisma.project.findUnique({
       where: { id },
-      select: {
-        id: true,
-        ownerId: true,
-        title: true,
-        format: { select: { code: true, sideCapacitySeconds: true } },
-        tracks: {
-          select: {
-            position: true,
-            title: true,
-            artist: true,
-            durationSeconds: true,
-            listeningSide: true,
-          },
-          orderBy: { position: 'asc' },
-        },
-      },
+      select: PROJECT_COLUMNS,
     });
     if (row === null) {
       return null;
     }
-    return new Project({
-      id: row.id,
-      ownerId: row.ownerId,
-      title: row.title,
-      format: new Format(row.format.code, row.format.sideCapacitySeconds),
-      tracks: row.tracks.map(toTrack),
+    return toProject(row);
+  }
+
+  // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu :
+  // les morceaux retirés sont supprimés, les autres mis à jour, les nouveaux créés. L'unicité
+  // des positions n'est vérifiée qu'à la fin de la transaction (migration
+  // deferrable_track_position) : l'ordre des écritures est libre.
+  async saveTracks(project: Project): Promise<Project> {
+    const keptTrackIds: number[] = [];
+    for (const track of project.tracks) {
+      if (track.id !== null) {
+        keptTrackIds.push(track.id);
+      }
+    }
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.track.deleteMany({
+        where: { projectId: project.id, id: { notIn: keptTrackIds } },
+      });
+      for (const track of project.tracks) {
+        const values = {
+          position: track.position,
+          title: track.title,
+          artist: track.artist,
+          durationSeconds: track.durationSeconds,
+          listeningSide: track.listeningSide,
+        };
+        if (track.id === null) {
+          await transaction.track.create({
+            data: { projectId: project.id, ...values },
+            select: { id: true },
+          });
+        } else {
+          // un morceau n'est mis à jour que dans son propre projet
+          await transaction.track.update({
+            where: { id: track.id, projectId: project.id },
+            data: values,
+            select: { id: true },
+          });
+        }
+      }
+      // la date de modification avance, et le projet est relu avec les identifiants des nouveaux morceaux
+      const row = await transaction.project.update({
+        where: { id: project.id },
+        data: { modificationDate: new Date() },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
     });
   }
 }

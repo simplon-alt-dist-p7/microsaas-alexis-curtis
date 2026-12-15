@@ -7,6 +7,9 @@ export type ProjectResponse = {
   title: string;
   format: { code: string; sideCapacitySeconds: number };
   tracks: {
+    // l'identifiant en base, stable d'une modification à l'autre : la clé du morceau pour le front.
+    // Toujours renseigné ici, la liste venant d'être lue en base.
+    id: number | null;
     position: number;
     title: string;
     artist: string;
@@ -24,6 +27,7 @@ export function toProjectResponse(project: Project): ProjectResponse {
       sideCapacitySeconds: project.format.sideCapacitySeconds,
     },
     tracks: project.tracks.map((track) => ({
+      id: track.id,
       position: track.position,
       title: track.title,
       artist: track.artist,

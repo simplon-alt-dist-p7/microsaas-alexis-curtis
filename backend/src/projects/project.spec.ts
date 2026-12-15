@@ -18,18 +18,20 @@ type TrackChanges = {
   listeningSide?: ListeningSide;
 };
 
-// Un projet dont la liste reprend ces morceaux, dans cet ordre, numérotés à partir de 1.
+// Un projet dont la liste reprend ces morceaux, dans cet ordre, numérotés à partir de 1 ;
+// chacun a pour identifiant sa position de départ.
 // Chaque test ne précise que ce qui compte pour lui ; le reste prend une valeur par défaut.
 function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
   const tracks = trackChanges.map(
     (changes, index) =>
-      new Track(
-        index + 1,
-        changes.title ?? `Titre ${index + 1}`,
-        'Artiste',
-        changes.durationSeconds ?? 180,
-        changes.listeningSide ?? 'A',
-      ),
+      new Track({
+        id: index + 1,
+        position: index + 1,
+        title: changes.title ?? `Titre ${index + 1}`,
+        artist: 'Artiste',
+        durationSeconds: changes.durationSeconds ?? 180,
+        listeningSide: changes.listeningSide ?? 'A',
+      }),
   );
   return new Project({
     id: 1,
@@ -80,6 +82,18 @@ describe("La liste des titres d'un projet", () => {
     expect(positionsAndTitles(project)).toEqual(['1. Lithium']);
   });
 
+  it("n'a pas encore d'identifiant pour un morceau ajouté, tant qu'il n'est pas enregistré", () => {
+    const project = buildProject(C60, [{ title: 'Un' }]);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 257,
+    });
+
+    expect(project.tracks.at(-1)?.id).toBeNull();
+  });
+
   it('modifie un morceau, qui garde sa place et sa face', () => {
     const project = buildProject(C60, [
       { title: 'Un' },
@@ -94,8 +108,35 @@ describe("La liste des titres d'un projet", () => {
     });
 
     expect(project.tracks[1]).toEqual(
-      new Track(2, 'Heroes', 'David Bowie', 371, 'B'),
+      new Track({
+        id: 2,
+        position: 2,
+        title: 'Heroes',
+        artist: 'David Bowie',
+        durationSeconds: 371,
+        listeningSide: 'B',
+      }),
     );
+  });
+
+  it("garde l'identifiant d'un morceau déplacé : le front le suit d'une place à l'autre", () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+    ]);
+
+    project.moveTrack(1, 3);
+
+    expect(project.tracks.at(-1)).toMatchObject({ id: 1, title: 'Un' });
+  });
+
+  it('trouve le morceau d’une position, et rien hors de la liste', () => {
+    const project = buildProject(C60, [{ title: 'Un' }, { title: 'Deux' }]);
+
+    expect(project.trackAt(2)?.title).toBe('Deux');
+    expect(project.trackAt(3)).toBeUndefined();
+    expect(project.trackAt(0)).toBeUndefined();
   });
 
   it('renumérote les positions sans trou quand un morceau est supprimé', () => {

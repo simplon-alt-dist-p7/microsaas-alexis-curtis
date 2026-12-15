@@ -72,12 +72,23 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | PRJ-04 | US-03 | — | Création sans session | 401 | Conforme |
 | PRJ-05 | US-02 | Projet de l'utilisateur, avec deux morceaux écrits dans le désordre | Lecture du projet | 200 : titre, format et capacité d'une face, morceaux dans l'ordre de la liste | Conforme |
 | PRJ-06 | US-02 | Projet d'un autre utilisateur ; projet inconnu ; identifiant non numérique | Lecture du projet | 403 ; 404 ; 400 | Conforme |
+| US03-01 | US-03 | Projet de l'utilisateur | Ajout de deux morceaux (titre, artiste, durée) | 201 ; le second se place en fin de liste ; la réponse donne le projet à jour, avec un identifiant par morceau | Conforme |
+| US03-02 | US-03 | Liste de deux morceaux | Modification du deuxième (titre, artiste, durée), puis d'un seul champ d'un morceau | 200 ; le morceau garde sa place et sa face ; un champ absent garde sa valeur | Conforme |
+| US03-03 | US-03 | Liste de trois morceaux | Suppression du deuxième ; déplacement du troisième en tête | Positions renumérotées sans trou ; un morceau déplacé garde son identifiant | Conforme |
+| US03-04 | US-03 | Projet de l'utilisateur | Ajout avec un titre fait d'espaces, un artiste vide et une durée nulle | 400, un message par champ ; rien n'est enregistré | Conforme |
+| US03-05 | US-03 | Liste d'un seul morceau | Suppression de ce morceau | Le projet existe toujours, avec une liste vide | Conforme |
+| US03-06 | US-03 | Liste d'un morceau | Suppression ou déplacement vers une position sans morceau ; ajout sur le projet d'un autre utilisateur ; ajout sans session | 404 ; 403 ; 401 ; la liste ne change pas | Conforme |
+| US05-01 | US-05 | Projet C46 (1 380 s par face) | Ajout de morceaux de 1 000, 300 et 200 s | Faces A, A, puis B : la face A est remplie dans l'ordre de la liste | Conforme |
+| US05-02 | US-05 | Deux morceaux sur la face A | Premier morceau passé sur la face B, puis ajout d'un morceau et suppression d'un autre | Le choix de face est gardé | Conforme |
+| US05-03 | US-05 | Un morceau passé à la main sur la face B | Répartition demandée | Toute la liste est répartie de nouveau, en repartant de zéro | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
 
 Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
 Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
+
+Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

@@ -243,6 +243,12 @@ describe('Les projets', () => {
         ],
       });
 
+      const trackIds = await prisma.track.findMany({
+        where: { projectId },
+        select: { id: true },
+        orderBy: { position: 'asc' },
+      });
+
       const response = await readProject(sessionToken, projectId);
 
       expect(response.status).toBe(200);
@@ -252,6 +258,7 @@ describe('Les projets', () => {
         format: { code: 'C60', sideCapacitySeconds: 1800 },
         tracks: [
           {
+            id: trackIds[0].id,
             position: 1,
             title: 'Lithium',
             artist: 'Nirvana',
@@ -259,6 +266,7 @@ describe('Les projets', () => {
             listeningSide: 'A',
           },
           {
+            id: trackIds[1].id,
             position: 2,
             title: 'Heroes',
             artist: 'David Bowie',
