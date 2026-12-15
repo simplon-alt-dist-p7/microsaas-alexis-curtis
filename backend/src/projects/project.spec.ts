@@ -1,0 +1,383 @@
+import { describe, expect, it } from 'vitest';
+import { ListeningSide } from '../tracks/listening-side.js';
+import { Track } from '../tracks/track.js';
+import { Format } from './format.js';
+import { Project } from './project.js';
+
+// Les trois formats de la table t_formats, avec la durée que tient une face, en secondes.
+const C46 = new Format('C46', 1380);
+const C60 = new Format('C60', 1800);
+const C90 = new Format('C90', 2700);
+
+type TrackChanges = {
+  title?: string;
+  durationSeconds?: number;
+  listeningSide?: ListeningSide;
+};
+
+// Un projet dont la liste reprend ces morceaux, dans cet ordre, numérotés à partir de 1.
+// Chaque test ne précise que ce qui compte pour lui ; le reste prend une valeur par défaut.
+function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
+  const tracks = trackChanges.map(
+    (changes, index) =>
+      new Track(
+        index + 1,
+        changes.title ?? `Titre ${index + 1}`,
+        'Artiste',
+        changes.durationSeconds ?? 180,
+        changes.listeningSide ?? 'A',
+      ),
+  );
+  return new Project(format, tracks);
+}
+
+// La liste telle qu'on la lit : la position et le titre de chaque morceau.
+function positionsAndTitles(project: Project): string[] {
+  return project.tracks.map((track) => `${track.position}. ${track.title}`);
+}
+
+// La face de chaque morceau, dans l'ordre de la liste.
+function sides(project: Project): ListeningSide[] {
+  return project.tracks.map((track) => track.listeningSide);
+}
+
+describe("La liste des titres d'un projet", () => {
+  it('ajoute un morceau en fin de liste', () => {
+    const project = buildProject(C60, [{ title: 'Un' }, { title: 'Deux' }]);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 257,
+    });
+
+    expect(project.tracks.at(-1)).toMatchObject({
+      position: 3,
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 257,
+    });
+  });
+
+  it("numérote 1 le premier morceau d'une liste vide", () => {
+    const project = buildProject(C60, []);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 257,
+    });
+
+    expect(positionsAndTitles(project)).toEqual(['1. Lithium']);
+  });
+
+  it('modifie un morceau, qui garde sa place et sa face', () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux', listeningSide: 'B' },
+      { title: 'Trois' },
+    ]);
+
+    project.updateTrack(2, {
+      title: 'Heroes',
+      artist: 'David Bowie',
+      durationSeconds: 371,
+    });
+
+    expect(project.tracks[1]).toEqual(
+      new Track(2, 'Heroes', 'David Bowie', 371, 'B'),
+    );
+  });
+
+  it('renumérote les positions sans trou quand un morceau est supprimé', () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+      { title: 'Quatre' },
+    ]);
+
+    project.removeTrack(2);
+
+    expect(positionsAndTitles(project)).toEqual([
+      '1. Un',
+      '2. Trois',
+      '3. Quatre',
+    ]);
+  });
+
+  it('garde une liste vide quand son dernier morceau est supprimé', () => {
+    const project = buildProject(C60, [{ title: 'Un' }]);
+
+    project.removeTrack(1);
+
+    expect(project.tracks).toEqual([]);
+  });
+
+  it('déplace un morceau vers le haut de la liste et renumérote', () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+      { title: 'Quatre' },
+    ]);
+
+    project.moveTrack(4, 2);
+
+    expect(positionsAndTitles(project)).toEqual([
+      '1. Un',
+      '2. Quatre',
+      '3. Deux',
+      '4. Trois',
+    ]);
+  });
+
+  it('déplace un morceau vers le bas de la liste et renumérote', () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+      { title: 'Quatre' },
+    ]);
+
+    project.moveTrack(1, 3);
+
+    expect(positionsAndTitles(project)).toEqual([
+      '1. Deux',
+      '2. Trois',
+      '3. Un',
+      '4. Quatre',
+    ]);
+  });
+
+  it("refuse de supprimer un morceau qui n'existe pas, sans toucher à la liste", () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+    ]);
+
+    expect(() => project.removeTrack(4)).toThrow(RangeError);
+    expect(positionsAndTitles(project)).toEqual([
+      '1. Un',
+      '2. Deux',
+      '3. Trois',
+    ]);
+  });
+
+  it('refuse de déplacer un morceau hors de la liste, sans toucher à la liste', () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+    ]);
+
+    expect(() => project.moveTrack(1, 4)).toThrow(RangeError);
+    expect(positionsAndTitles(project)).toEqual([
+      '1. Un',
+      '2. Deux',
+      '3. Trois',
+    ]);
+  });
+
+  it("refuse de modifier un morceau qui n'existe pas", () => {
+    const project = buildProject(C60, [{ title: 'Un' }]);
+
+    expect(() =>
+      project.updateTrack(0, {
+        title: 'Heroes',
+        artist: 'David Bowie',
+        durationSeconds: 371,
+      }),
+    ).toThrow(RangeError);
+  });
+});
+
+describe('La répartition automatique des faces', () => {
+  it("remplit la face A dans l'ordre de la liste et met le reste sur la face B", () => {
+    const project = buildProject(C60, [
+      { durationSeconds: 600 },
+      { durationSeconds: 600 },
+      { durationSeconds: 500 },
+      { durationSeconds: 300 },
+      { durationSeconds: 400 },
+    ]);
+
+    project.distributeTracks();
+
+    expect(sides(project)).toEqual(['A', 'A', 'A', 'B', 'B']);
+  });
+
+  it("garde l'ordre de la liste : un morceau qui tiendrait encore sur la face A suit les précédents sur la face B", () => {
+    const project = buildProject(C60, [
+      { durationSeconds: 1700 },
+      { durationSeconds: 300 },
+      { durationSeconds: 60 },
+    ]);
+
+    project.distributeTracks();
+
+    expect(sides(project)).toEqual(['A', 'B', 'B']);
+  });
+
+  it("remplit la face A jusqu'à sa capacité exacte", () => {
+    const project = buildProject(C60, [
+      { durationSeconds: 900 },
+      { durationSeconds: 900 },
+      { durationSeconds: 60 },
+    ]);
+
+    project.distributeTracks();
+
+    expect(sides(project)).toEqual(['A', 'A', 'B']);
+  });
+
+  it('met toute la liste sur la face A quand elle tient sur une face', () => {
+    const project = buildProject(C60, [
+      { durationSeconds: 600, listeningSide: 'B' },
+      { durationSeconds: 600, listeningSide: 'B' },
+    ]);
+
+    project.distributeTracks();
+
+    expect(sides(project)).toEqual(['A', 'A']);
+  });
+
+  it('répartit selon la capacité du format du projet', () => {
+    const trackChanges = [
+      { durationSeconds: 1000 },
+      { durationSeconds: 1000 },
+      { durationSeconds: 1000 },
+    ];
+    const projectC46 = buildProject(C46, trackChanges);
+    const projectC90 = buildProject(C90, trackChanges);
+
+    projectC46.distributeTracks();
+    projectC90.distributeTracks();
+
+    expect(sides(projectC46)).toEqual(['A', 'B', 'B']);
+    expect(sides(projectC90)).toEqual(['A', 'A', 'B']);
+  });
+
+  it("met sur la face A un premier morceau plus long qu'une face, et la suite sur la face B", () => {
+    const project = buildProject(C46, [
+      { durationSeconds: 1500 },
+      { durationSeconds: 60 },
+    ]);
+
+    project.distributeTracks();
+
+    expect(sides(project)).toEqual(['A', 'B']);
+  });
+
+  it('laisse une liste vide telle quelle', () => {
+    const project = buildProject(C60, []);
+
+    project.distributeTracks();
+
+    expect(project.tracks).toEqual([]);
+  });
+});
+
+describe("Le placement d'un morceau ajouté", () => {
+  it("place un morceau ajouté sur la face A tant qu'il y tient et que la face B est vide", () => {
+    const project = buildProject(C60, [{ durationSeconds: 1500 }]);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 300,
+    });
+
+    expect(sides(project)).toEqual(['A', 'A']);
+  });
+
+  it('place sur la face B un morceau ajouté qui ne tient plus sur la face A', () => {
+    const project = buildProject(C60, [{ durationSeconds: 1500 }]);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 301,
+    });
+
+    expect(sides(project)).toEqual(['A', 'B']);
+  });
+
+  it("place sur la face A le premier morceau d'une liste vide, même s'il est plus long qu'une face", () => {
+    const project = buildProject(C46, []);
+
+    project.addTrack({
+      title: 'Echoes',
+      artist: 'Pink Floyd',
+      durationSeconds: 1411,
+    });
+
+    expect(sides(project)).toEqual(['A']);
+  });
+
+  it("place un morceau ajouté sur la face B dès que la face B a commencé, même s'il tiendrait sur la face A", () => {
+    const project = buildProject(C60, [
+      { durationSeconds: 600, listeningSide: 'A' },
+      { durationSeconds: 600, listeningSide: 'B' },
+    ]);
+
+    project.addTrack({
+      title: 'Lithium',
+      artist: 'Nirvana',
+      durationSeconds: 60,
+    });
+
+    expect(sides(project)).toEqual(['A', 'B', 'B']);
+  });
+
+  it('place les morceaux saisis un à un comme la répartition de toute la liste', () => {
+    const project = buildProject(C60, []);
+
+    for (const durationSeconds of [600, 600, 500, 300, 400]) {
+      project.addTrack({ title: 'Titre', artist: 'Artiste', durationSeconds });
+    }
+
+    expect(sides(project)).toEqual(['A', 'A', 'A', 'B', 'B']);
+  });
+});
+
+describe("Le changement de face d'un morceau", () => {
+  it("change la face d'un morceau", () => {
+    const project = buildProject(C60, [
+      { title: 'Un' },
+      { title: 'Deux' },
+      { title: 'Trois' },
+    ]);
+
+    project.changeTrackSide(2, 'B');
+
+    expect(sides(project)).toEqual(['A', 'B', 'A']);
+  });
+
+  it('garde la face choisie à la main quand un morceau est ajouté, déplacé ou supprimé', () => {
+    const project = buildProject(C60, [
+      { title: 'Un', durationSeconds: 600 },
+      { title: 'Deux', durationSeconds: 600 },
+      { title: 'Trois', durationSeconds: 600 },
+    ]);
+    project.changeTrackSide(1, 'B');
+
+    project.addTrack({
+      title: 'Quatre',
+      artist: 'Artiste',
+      durationSeconds: 60,
+    });
+    project.moveTrack(1, 3);
+    project.removeTrack(1);
+
+    const chosenTrack = project.tracks.find((track) => track.title === 'Un');
+    expect(chosenTrack?.listeningSide).toBe('B');
+  });
+
+  it("refuse de changer la face d'un morceau qui n'existe pas", () => {
+    const project = buildProject(C60, [{ title: 'Un' }]);
+
+    expect(() => project.changeTrackSide(2, 'B')).toThrow(RangeError);
+  });
+});
