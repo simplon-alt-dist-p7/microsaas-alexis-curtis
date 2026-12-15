@@ -19,7 +19,12 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ApiError, PRECONDITION_FAILED, UNAUTHORIZED } from '@/lib/api';
-import { positionOf, updateTrack, type ProjectTrack } from '../../project';
+import {
+  positionOf,
+  updateTrack,
+  type ListeningSide,
+  type ProjectTrack,
+} from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
 import TrackItem from './TrackItem';
 import styles from './tracklist.module.scss';
@@ -46,6 +51,7 @@ type SideTrackListProps = {
   openTrackId: number | null;
   onToggle: (trackId: number) => void;
   onRemoved: (track: ProjectTrack) => void;
+  onSideChanged: (track: ProjectTrack, side: ListeningSide) => void;
 };
 
 // La liste d'une face. Ses titres se déplacent par glisser-déposer (dnd-kit) : à la souris,
@@ -56,6 +62,7 @@ export default function SideTrackList({
   openTrackId,
   onToggle,
   onRemoved,
+  onSideChanged,
 }: SideTrackListProps) {
   const t = useTranslations('Tracklist');
   // Pendant l'envoi d'un déplacement, la liste montre déjà le titre à sa nouvelle place,
@@ -179,6 +186,7 @@ export default function SideTrackList({
                 isOpen={openTrackId === track.id}
                 onToggle={() => onToggle(track.id)}
                 onRemoved={onRemoved}
+                onSideChanged={onSideChanged}
               />
             ))}
           </ol>

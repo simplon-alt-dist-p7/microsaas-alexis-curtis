@@ -185,7 +185,8 @@
       "editConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis recommence.",
       "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
       "removeFailed": "Le titre n’a pas pu être supprimé. Réessaie dans un instant.",
-      "moveFailed": "Le titre n’a pas pu être déplacé. Réessaie dans un instant."
+      "moveFailed": "Le titre n’a pas pu être déplacé. Réessaie dans un instant.",
+      "sideFailed": "Le titre n’a pas pu changer de face. Réessaie dans un instant."
     },
     "trackSaved": "Enregistré.",
     "removeTrack": "Supprimer ce titre",
@@ -199,6 +200,9 @@
       "over": "« {title} » à la place {place} sur {count}.",
       "end": "« {title} » posé à la place {place} sur {count}.",
       "cancel": "Déplacement annulé : « {title} » reste à sa place."
-    }
+    },
+    "moveToSide": "Passer sur la face {side}",
+    "movedToSide": "« {title} » passé sur la face {side}.",
+    "listTooLong": "Ta liste dépasse la cassette de {duration}."
   }
 }

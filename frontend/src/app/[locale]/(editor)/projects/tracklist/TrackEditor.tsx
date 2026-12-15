@@ -10,6 +10,7 @@ import {
   positionOf,
   removeTrack,
   updateTrack,
+  type ListeningSide,
   type NewTrack,
   type ProjectTrack,
   type TrackChanges,
@@ -37,6 +38,7 @@ type TrackEditorProps = {
   projectId: number;
   track: ProjectTrack;
   onRemoved: (track: ProjectTrack) => void;
+  onSideChanged: (track: ProjectTrack, side: ListeningSide) => void;
 };
 
 // Un titre ouvert sur place : ses champs se modifient, et chacun s'enregistre quand on le
@@ -45,6 +47,7 @@ export default function TrackEditor({
   projectId,
   track,
   onRemoved,
+  onSideChanged,
 }: TrackEditorProps) {
   const t = useTranslations('Tracklist');
   const validateTrack = useTrackValidation();
@@ -59,6 +62,18 @@ export default function TrackEditor({
       changes,
     ),
   );
+  // Changer de face est un choix de l'utilisateur, que l'API garde (US-05).
+  const sideChange = useProjectWrite(
+    projectId,
+    (current, side: ListeningSide) =>
+      updateTrack(
+        projectId,
+        current.version,
+        positionOf(current.project, track.id),
+        { listeningSide: side },
+      ),
+  );
+  const otherSide: ListeningSide = track.listeningSide === 'A' ? 'B' : 'A';
   const removal = useProjectWrite(projectId, (current, trackId: number) =>
     removeTrack(
       projectId,
@@ -87,7 +102,7 @@ export default function TrackEditor({
     });
   }
 
-  const failure = removal.error ?? update.error;
+  const failure = removal.error ?? sideChange.error ?? update.error;
   const isUnauthorized =
     failure instanceof ApiError && failure.status === UNAUTHORIZED;
   // Le message d'un refus de l'API, vide tant qu'il n'y en a pas.
@@ -101,6 +116,8 @@ export default function TrackEditor({
     submissionError = t('errors.editConflict');
   } else if (removal.isError) {
     submissionError = t('errors.removeFailed');
+  } else if (sideChange.isError) {
+    submissionError = t('errors.sideFailed');
   } else if (update.isError) {
     submissionError = t('errors.saveFailed');
   }
@@ -146,15 +163,28 @@ export default function TrackEditor({
             {t('signIn')}
           </Link>
         )}
-        <Button
-          variant="secondary"
-          disabled={removal.isPending}
-          onClick={() =>
-            removal.mutate(track.id, { onSuccess: () => onRemoved(track) })
-          }
-        >
-          {removal.isPending ? t('removing') : t('removeTrack')}
-        </Button>
+        <div className={styles.editorButtons}>
+          <Button
+            variant="secondary"
+            disabled={sideChange.isPending}
+            onClick={() =>
+              sideChange.mutate(otherSide, {
+                onSuccess: () => onSideChanged(track, otherSide),
+              })
+            }
+          >
+            {t('moveToSide', { side: otherSide })}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={removal.isPending}
+            onClick={() =>
+              removal.mutate(track.id, { onSuccess: () => onRemoved(track) })
+            }
+          >
+            {removal.isPending ? t('removing') : t('removeTrack')}
+          </Button>
+        </div>
         <p role="status" className={styles.formStatus}>
           {savedMessage}
         </p>

@@ -123,6 +123,17 @@
   color: var(--text-inverse);
 }
 
+// Une liste trop longue pour la cassette ; vide, le message ne prend pas de place.
+.listOverflow {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md-medium;
+}
+
+.listOverflow:not(:empty) {
+  margin-top: var(--space-md);
+}
+
 // La jauge d'une face et ses trois états : de la place, presque pleine, dépassement.
 .gauge {
   display: flex;
@@ -279,6 +290,13 @@
 // Le titre ouvert : ses champs, sous sa ligne, sur le fond des cartes.
 .trackButton[aria-expanded='true'] {
   background-color: var(--surface-lowest);
+}
+
+// Les boutons d'un titre ouvert : changer de face, supprimer.
+.editorButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
 .trackEditor {

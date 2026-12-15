@@ -125,6 +125,55 @@ describe("L'étape « Liste des titres »", () => {
     expect(screen.getByText('32:14 / 30:00')).toBeInTheDocument();
   });
 
+  it('signale une liste trop longue pour la cassette, quelle que soit la face affichée', async () => {
+    // Préparer : 32:14 sur la face A et 30:56 sur la face B, pour 60:00 de cassette
+    apiReplies([
+      {
+        status: 200,
+        body: {
+          ...NUIT_BLANCHE,
+          tracks: [
+            trackOf(1, 'Ceremony', 'Joy Division', 1934, 'A'),
+            trackOf(2, 'Blue Monday', 'New Order', 1856, 'B'),
+          ],
+        },
+        version: '"1"',
+      },
+    ]);
+
+    // Agir
+    renderWithProviders(<Tracklist />);
+
+    // Vérifier
+    expect(
+      await screen.findByText('Ta liste dépasse la cassette de 3:10.'),
+    ).toBeInTheDocument();
+  });
+
+  it('ne dit rien de la cassette quand la liste la remplit tout juste', async () => {
+    // Préparer : 30:00 sur chaque face d'une C60
+    apiReplies([
+      {
+        status: 200,
+        body: {
+          ...NUIT_BLANCHE,
+          tracks: [
+            trackOf(1, 'Ceremony', 'Joy Division', 1800, 'A'),
+            trackOf(2, 'Blue Monday', 'New Order', 1800, 'B'),
+          ],
+        },
+        version: '"1"',
+      },
+    ]);
+
+    // Agir
+    renderWithProviders(<Tracklist />);
+
+    // Vérifier
+    await screen.findByText('Ceremony');
+    expect(screen.queryByText(/dépasse la cassette/)).not.toBeInTheDocument();
+  });
+
   it('invite à ajouter des titres quand la liste est vide', async () => {
     // Préparer
     apiReplies([

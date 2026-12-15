@@ -283,6 +283,43 @@ describe('La modification et la suppression d’un titre', () => {
     expect(within(tracks[0]).getByText('A Forest')).toBeInTheDocument();
   });
 
+  it('donne aussi le focus au message d’une seconde suppression', async () => {
+    // Préparer
+    const [, , ...rest] = NUIT_BLANCHE.tracks;
+    const [, second] = NUIT_BLANCHE.tracks;
+    apiReplies(
+      [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+      [
+        {
+          status: 200,
+          body: { ...NUIT_BLANCHE, tracks: [second, ...rest] },
+          version: '"2"',
+        },
+        {
+          status: 200,
+          body: { ...NUIT_BLANCHE, tracks: rest },
+          version: '"3"',
+        },
+      ],
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<Tracklist />);
+    const ceremony = await openTrack(user, 'Ceremony');
+    await user.click(
+      within(ceremony).getByRole('button', { name: 'Supprimer ce titre' }),
+    );
+    await screen.findByText('« Ceremony » supprimé.');
+    const forest = await openTrack(user, 'A Forest');
+
+    // Agir
+    await user.click(
+      within(forest).getByRole('button', { name: 'Supprimer ce titre' }),
+    );
+
+    // Vérifier
+    expect(await screen.findByText('« A Forest » supprimé.')).toHaveFocus();
+  });
+
   it('modifie le bon titre quand une suppression le précède dans la file', async () => {
     // Préparer : la suppression de Ceremony attend sa réponse. Pendant ce temps, A Forest
     // est modifié ; une fois Ceremony supprimé, A Forest passe en position 1.
@@ -424,6 +461,92 @@ describe('La modification et la suppression d’un titre', () => {
     expect(
       within(ceremony).getByRole('link', { name: 'Se connecter' }),
     ).toHaveAttribute('href', '/fr/login');
+  });
+
+  it('passe un titre sur l’autre face, et le dit', async () => {
+    // Préparer
+    const fetchMock = apiReplies(
+      [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+      [
+        {
+          status: 200,
+          body: withFirstTrack({ listeningSide: 'B' }),
+          version: '"2"',
+        },
+      ],
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<Tracklist />);
+    const ceremony = await openTrack(user, 'Ceremony');
+
+    // Agir
+    await user.click(
+      within(ceremony).getByRole('button', { name: 'Passer sur la face B' }),
+    );
+
+    // Vérifier
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/projects/767/tracks/1',
+      expect.objectContaining({
+        method: 'PATCH',
+        headers: expect.objectContaining({ 'If-Match': '"1"' }) as unknown,
+        body: JSON.stringify({ listeningSide: 'B' }),
+      }),
+    );
+    // Testing Library ramène les espaces fines du texte affiché à des espaces ordinaires.
+    expect(
+      await screen.findByText('« Ceremony » passé sur la face B.'),
+    ).toHaveFocus();
+    expect(
+      screen.queryByRole('button', { name: rowName('Ceremony') }),
+    ).not.toBeInTheDocument();
+
+    // Agir
+    await user.click(screen.getByRole('button', { name: 'Face B' }));
+
+    // Vérifier
+    expect(
+      screen.getByRole('button', { name: rowName('Ceremony') }),
+    ).toBeInTheDocument();
+  });
+
+  it('propose de revenir sur la face A depuis la face B', async () => {
+    // Préparer
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+    const user = userEvent.setup();
+    renderWithProviders(<Tracklist />);
+    await user.click(await screen.findByRole('button', { name: 'Face B' }));
+
+    // Agir
+    const blueMonday = await openTrack(user, 'Blue Monday');
+
+    // Vérifier
+    expect(
+      within(blueMonday).getByRole('button', { name: 'Passer sur la face A' }),
+    ).toBeInTheDocument();
+  });
+
+  it('signale un changement de face refusé', async () => {
+    // Préparer
+    apiReplies(
+      [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+      [{ status: 500 }],
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<Tracklist />);
+    const ceremony = await openTrack(user, 'Ceremony');
+
+    // Agir
+    await user.click(
+      within(ceremony).getByRole('button', { name: 'Passer sur la face B' }),
+    );
+
+    // Vérifier
+    expect(
+      await within(ceremony).findByText(
+        'Le titre n’a pas pu changer de face. Réessaie dans un instant.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('signale l’échec d’une suppression, et garde le titre', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { measureSide } from './side-gauge';
+import { measureSide, overflowOfList } from './side-gauge';
 
 // Une face de C60 dure 30 minutes.
 const C60_SIDE_SECONDS = 1800;
@@ -64,5 +64,31 @@ describe('La jauge d’une face', () => {
       remainingSeconds: 1800,
       state: 'room',
     });
+  });
+});
+
+describe('Le dépassement de toute la liste', () => {
+  it('reste nul ou négatif tant que la liste tient sur les deux faces', () => {
+    // Agir
+    const fits = overflowOfList([trackOf(1800, 'A'), trackOf(1700, 'B')], 1800);
+    const exactlyFull = overflowOfList(
+      [trackOf(1800, 'A'), trackOf(1800, 'B')],
+      1800,
+    );
+
+    // Vérifier
+    expect(fits).toBe(-100);
+    expect(exactlyFull).toBe(0);
+  });
+
+  it('compte les secondes de trop, quelle que soit la face des titres', () => {
+    // Agir
+    const overflow = overflowOfList(
+      [trackOf(2000, 'A'), trackOf(1790, 'A'), trackOf(1, 'B')],
+      1800,
+    );
+
+    // Vérifier
+    expect(overflow).toBe(191);
   });
 });

@@ -185,7 +185,8 @@
       "editConflict": "The project changed on another device: check the list, then try again.",
       "saveFailed": "The change could not be saved. Try again in a moment.",
       "removeFailed": "The track could not be deleted. Try again in a moment.",
-      "moveFailed": "The track could not be moved. Try again in a moment."
+      "moveFailed": "The track could not be moved. Try again in a moment.",
+      "sideFailed": "The track could not change sides. Try again in a moment."
     },
     "trackSaved": "Saved.",
     "removeTrack": "Delete this track",
@@ -199,6 +200,9 @@
       "over": "“{title}” is at position {place} of {count}.",
       "end": "“{title}” dropped at position {place} of {count}.",
       "cancel": "Move cancelled: “{title}” stays in place."
-    }
+    },
+    "moveToSide": "Move to side {side}",
+    "movedToSide": "“{title}” moved to side {side}.",
+    "listTooLong": "Your list runs {duration} over the cassette."
   }
 }

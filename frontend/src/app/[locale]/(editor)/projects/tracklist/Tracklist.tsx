@@ -7,16 +7,16 @@ import { useState, type ReactNode } from 'react';
 import Button from '@/components/Button/Button';
 import ButtonLink from '@/components/Button/ButtonLink';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
+import { formatDuration } from '@/lib/duration';
 import { focusOnMount } from '@/lib/focus';
 import {
   fetchProject,
   LISTENING_SIDES,
   projectQueryKey,
   type ListeningSide,
-  type ProjectTrack,
 } from '../../project';
 import SideGauge from './SideGauge';
-import { measureSide } from './side-gauge';
+import { measureSide, overflowOfList } from './side-gauge';
 import SideTrackList from './SideTrackList';
 import AddTrackForm from './AddTrackForm';
 import styles from './tracklist.module.scss';
@@ -55,11 +55,26 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
   const [side, setSide] = useState<ListeningSide>('A');
   // un seul titre ouvert à la fois
   const [openTrackId, setOpenTrackId] = useState<number | null>(null);
-  const [removedTrack, setRemovedTrack] = useState<ProjectTrack | null>(null);
+  // Le message d'un titre qui a quitté la liste de la face (supprimé, ou passé sur l'autre
+  // face). Sa ligne a disparu avec son bouton : le message prend le focus, un lecteur
+  // d'écran le lit, et le clavier repart de là. Son numéro en fait un nouvel élément à
+  // chaque fois.
+  const [listMessage, setListMessage] = useState<{
+    number: number;
+    text: string;
+  } | null>(null);
   const projectQuery = useQuery({
     queryKey: projectQueryKey(projectId),
     queryFn: () => fetchProject(projectId),
   });
+
+  function announce(text: string): void {
+    setOpenTrackId(null);
+    setListMessage((previous) => ({
+      number: (previous?.number ?? 0) + 1,
+      text,
+    }));
+  }
 
   let content: ReactNode;
   if (projectQuery.isPending) {
@@ -107,20 +122,37 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
     const sideTracks = project.tracks.filter(
       (track) => track.listeningSide === side,
     );
+    const overflowSeconds = overflowOfList(
+      project.tracks,
+      project.format.sideCapacitySeconds,
+    );
     content = (
       <>
-        <div role="group" aria-label={t('sidesLabel')} className={styles.sides}>
-          {LISTENING_SIDES.map((eachSide) => (
-            <button
-              key={eachSide}
-              type="button"
-              aria-pressed={eachSide === side}
-              className={styles.side}
-              onClick={() => setSide(eachSide)}
-            >
-              {t(`sides.${eachSide}`)}
-            </button>
-          ))}
+        <div>
+          <div
+            role="group"
+            aria-label={t('sidesLabel')}
+            className={styles.sides}
+          >
+            {LISTENING_SIDES.map((eachSide) => (
+              <button
+                key={eachSide}
+                type="button"
+                aria-pressed={eachSide === side}
+                className={styles.side}
+                onClick={() => setSide(eachSide)}
+              >
+                {t(`sides.${eachSide}`)}
+              </button>
+            ))}
+          </div>
+          {/* Une liste trop longue se dit quelle que soit la face affichée (US-05).
+              Présent dès l'affichage, vide tant que la liste tient : un lecteur d'écran
+              annonce le message quand il apparaît. */}
+          <p role="status" className={styles.listOverflow}>
+            {overflowSeconds > 0 &&
+              t('listTooLong', { duration: formatDuration(overflowSeconds) })}
+          </p>
         </div>
         {/* Une liste encore vide n'a rien à mesurer (maquette M05a). */}
         {project.tracks.length > 0 && (
@@ -134,17 +166,14 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
             capacitySeconds={project.format.sideCapacitySeconds}
           />
         )}
-        {/* La ligne supprimée a disparu avec son bouton : le message prend le focus, un
-            lecteur d'écran le lit, et le clavier repart de là. La key en fait un message
-            neuf à chaque suppression. */}
-        {removedTrack !== null && (
+        {listMessage !== null && (
           <p
-            key={removedTrack.id}
+            key={listMessage.number}
             ref={focusOnMount}
             tabIndex={-1}
             className={styles.muted}
           >
-            {t('removed', { title: removedTrack.title })}
+            {listMessage.text}
           </p>
         )}
         {sideTracks.length === 0 ? (
@@ -164,10 +193,14 @@ function ProjectTracklist({ projectId }: Readonly<{ projectId: number }>) {
             onToggle={(trackId) =>
               setOpenTrackId(openTrackId === trackId ? null : trackId)
             }
-            onRemoved={(removed) => {
-              setOpenTrackId(null);
-              setRemovedTrack(removed);
-            }}
+            onRemoved={(removed) =>
+              announce(t('removed', { title: removed.title }))
+            }
+            onSideChanged={(changed, newSide) =>
+              announce(
+                t('movedToSide', { title: changed.title, side: newSide }),
+              )
+            }
           />
         )}
         {/* Après un ajout, l'écran montre la face où l'API a rangé le titre. */}

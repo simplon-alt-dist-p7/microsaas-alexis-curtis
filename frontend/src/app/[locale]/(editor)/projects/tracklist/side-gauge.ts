@@ -43,3 +43,20 @@ function stateOf(remainingSeconds: number): SideState {
   }
   return 'room';
 }
+
+// Une cassette a deux faces.
+const SIDES_PER_CASSETTE = 2;
+
+// Ce que toute la liste a de trop pour la cassette, en secondes : zéro ou moins quand elle
+// tient sur ses deux faces. Une face peut déborder sans que la liste dépasse : il suffit
+// alors de changer des titres de face.
+export function overflowOfList(
+  tracks: readonly { durationSeconds: number }[],
+  sideCapacitySeconds: number,
+): number {
+  let totalSeconds = 0;
+  for (const track of tracks) {
+    totalSeconds += track.durationSeconds;
+  }
+  return totalSeconds - SIDES_PER_CASSETTE * sideCapacitySeconds;
+}

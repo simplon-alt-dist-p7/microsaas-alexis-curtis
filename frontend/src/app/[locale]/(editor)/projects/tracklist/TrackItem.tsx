@@ -1,7 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { useTranslations } from 'next-intl';
 import { formatDuration } from '@/lib/duration';
-import type { ProjectTrack } from '../../project';
+import type { ListeningSide, ProjectTrack } from '../../project';
 import TrackEditor from './TrackEditor';
 import styles from './tracklist.module.scss';
 
@@ -13,6 +13,7 @@ type TrackItemProps = {
   isOpen: boolean;
   onToggle: () => void;
   onRemoved: (track: ProjectTrack) => void;
+  onSideChanged: (track: ProjectTrack, side: ListeningSide) => void;
 };
 
 // Un titre de la liste (maquette : TrackRow). Sa poignée le déplace (dnd-kit) ; sa ligne est
@@ -25,6 +26,7 @@ export default function TrackItem({
   isOpen,
   onToggle,
   onRemoved,
+  onSideChanged,
 }: TrackItemProps) {
   const t = useTranslations('Tracklist');
   const {
@@ -103,6 +105,7 @@ export default function TrackItem({
           projectId={projectId}
           track={track}
           onRemoved={onRemoved}
+          onSideChanged={onSideChanged}
         />
       )}
     </li>
