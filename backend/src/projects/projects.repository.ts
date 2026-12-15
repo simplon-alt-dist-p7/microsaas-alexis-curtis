@@ -19,6 +19,7 @@ const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
   title: true,
+  modificationDate: true,
   format: { select: { code: true, sideCapacitySeconds: true } },
   tracks: {
     select: {
@@ -46,6 +47,7 @@ type ProjectRow = {
   id: number;
   ownerId: number;
   title: string;
+  modificationDate: Date;
   format: { code: string; sideCapacitySeconds: number };
   tracks: TrackRow[];
 };
@@ -72,6 +74,7 @@ function toProject(row: ProjectRow): Project {
     id: row.id,
     ownerId: row.ownerId,
     title: row.title,
+    modificationDate: row.modificationDate,
     format: new Format(row.format.code, row.format.sideCapacitySeconds),
     tracks: row.tracks.map(toTrack),
   });
@@ -133,11 +136,16 @@ export class ProjectsRepository {
     return toProject(row);
   }
 
-  // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu :
-  // les morceaux retirés sont supprimés, les autres mis à jour, les nouveaux créés. L'unicité
+  // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu dans
+  // sa nouvelle version. Renvoie null, sans rien enregistrer, si le projet n'est plus à la version
+  // attendue : un autre appareil l'a enregistré entre-temps.
+  // Les morceaux retirés sont supprimés, les autres mis à jour, les nouveaux créés. L'unicité
   // des positions n'est vérifiée qu'à la fin de la transaction (migration
   // deferrable_track_position) : l'ordre des écritures est libre.
-  async saveTracks(project: Project): Promise<Project> {
+  async saveTracks(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
     const keptTrackIds: number[] = [];
     for (const track of project.tracks) {
       if (track.id !== null) {
@@ -145,6 +153,15 @@ export class ProjectsRepository {
       }
     }
     return this.prisma.$transaction(async (transaction) => {
+      // C'est la base qui tranche : la version n'avance que si elle est encore celle attendue.
+      // De deux enregistrements simultanés, le second attend le premier, puis ne la trouve plus.
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: { modificationDate: new Date() },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
+      }
       await transaction.track.deleteMany({
         where: { projectId: project.id, id: { notIn: keptTrackIds } },
       });
@@ -170,10 +187,9 @@ export class ProjectsRepository {
           });
         }
       }
-      // la date de modification avance, et le projet est relu avec les identifiants des nouveaux morceaux
-      const row = await transaction.project.update({
+      // le projet relu, avec les identifiants des nouveaux morceaux et sa nouvelle version
+      const row = await transaction.project.findUniqueOrThrow({
         where: { id: project.id },
-        data: { modificationDate: new Date() },
         select: PROJECT_COLUMNS,
       });
       return toProject(row);

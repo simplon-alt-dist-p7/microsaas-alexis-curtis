@@ -8,6 +8,8 @@ export type ProjectValues = {
   id: number;
   ownerId: number;
   title: string;
+  // la version du projet : elle avance à chaque enregistrement
+  modificationDate: Date;
   format: Format;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
@@ -19,6 +21,7 @@ export class Project {
   readonly id: number;
   readonly ownerId: number;
   readonly title: string;
+  readonly modificationDate: Date;
   readonly format: Format;
   private _tracks: Track[];
 
@@ -26,6 +29,7 @@ export class Project {
     this.id = values.id;
     this.ownerId = values.ownerId;
     this.title = values.title;
+    this.modificationDate = values.modificationDate;
     this.format = values.format;
     // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
     this._tracks = [...values.tracks];

@@ -58,7 +58,7 @@ Les **services** portent la logique métier : créer un projet, répartir une li
 
 Les **repositories** sont une fine abstraction au-dessus de Prisma, qui expose des méthodes orientées métier (`findProjectsByUser`, `saveProject`) plutôt que des requêtes brutes. Cela garde les services indépendants du choix d'ORM.
 
-Deux appareils peuvent enregistrer le même projet. Chaque sauvegarde transmet la date de modification qu'elle a lue, et le back refuse celle qui part d'une version dépassée (code HTTP 409, conflit) : l'éditeur recharge alors le projet.
+Deux appareils peuvent enregistrer le même projet. Le back donne la version du projet, l'instant de sa dernière modification, dans l'en-tête `ETag` de chaque réponse qui le renvoie ; chaque écriture la renvoie dans l'en-tête `If-Match`, comme le prévoit HTTP. Le back refuse une écriture qui part d'une version dépassée (412, *Precondition Failed*) ou qui n'en porte pas (428, *Precondition Required*) : l'éditeur recharge alors le projet. La vérification se refait dans la transaction qui enregistre : de deux enregistrements simultanés partis de la même version, un seul passe.
 
 ### 4.4 Base de données
 

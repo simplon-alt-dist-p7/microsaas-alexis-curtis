@@ -2,26 +2,32 @@ import {
   Body,
   Controller,
   Delete,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { CurrentUserId } from '../auth/current-user-id.decorator.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import {
-  toProjectResponse,
+  respondWithProject,
   type ProjectResponse,
 } from '../projects/project-response.js';
+import { readIfMatch } from '../projects/project-version.js';
 import { AddTrackDto } from './add-track.dto.js';
 import { TracksService } from './tracks.service.js';
 import { UpdateTrackDto } from './update-track.dto.js';
 
 // La liste des titres d'un projet. Un morceau se désigne par sa position, comme dans le
-// domaine ; chaque route demande une session et renvoie le projet à jour.
+// domaine ; chaque route demande une session, et chaque écriture la version du projet que le
+// front a lue (en-tête If-Match). Toutes renvoient le projet à jour, avec sa nouvelle version
+// (en-tête ETag). passthrough : Nest garde la main sur la réponse, la route n'y ajoute que l'en-tête.
 @Controller('projects/:projectId/tracks')
 @UseGuards(SessionGuard)
 export class TracksController {
@@ -32,10 +38,17 @@ export class TracksController {
   async add(
     @CurrentUserId() userId: number,
     @Param('projectId', ParseIntPipe) projectId: number,
+    @Headers('if-match') ifMatch: string | undefined,
     @Body() track: AddTrackDto,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<ProjectResponse> {
-    const project = await this.tracksService.addTrack(userId, projectId, track);
-    return toProjectResponse(project);
+    const project = await this.tracksService.addTrack(
+      userId,
+      projectId,
+      readIfMatch(ifMatch),
+      track,
+    );
+    return respondWithProject(response, project);
   }
 
   // 200 : rien n'est créé, les faces de la liste sont recalculées
@@ -44,12 +57,15 @@ export class TracksController {
   async distribute(
     @CurrentUserId() userId: number,
     @Param('projectId', ParseIntPipe) projectId: number,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<ProjectResponse> {
     const project = await this.tracksService.distributeTracks(
       userId,
       projectId,
+      readIfMatch(ifMatch),
     );
-    return toProjectResponse(project);
+    return respondWithProject(response, project);
   }
 
   @Patch(':position')
@@ -57,15 +73,18 @@ export class TracksController {
     @CurrentUserId() userId: number,
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('position', ParseIntPipe) position: number,
+    @Headers('if-match') ifMatch: string | undefined,
     @Body() changes: UpdateTrackDto,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<ProjectResponse> {
     const project = await this.tracksService.updateTrack(
       userId,
       projectId,
+      readIfMatch(ifMatch),
       position,
       changes,
     );
-    return toProjectResponse(project);
+    return respondWithProject(response, project);
   }
 
   // 200 avec le projet à jour, pour que le front affiche la liste renumérotée
@@ -74,12 +93,15 @@ export class TracksController {
     @CurrentUserId() userId: number,
     @Param('projectId', ParseIntPipe) projectId: number,
     @Param('position', ParseIntPipe) position: number,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<ProjectResponse> {
     const project = await this.tracksService.removeTrack(
       userId,
       projectId,
+      readIfMatch(ifMatch),
       position,
     );
-    return toProjectResponse(project);
+    return respondWithProject(response, project);
   }
 }

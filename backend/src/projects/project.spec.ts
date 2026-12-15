@@ -37,6 +37,7 @@ function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
     id: 1,
     ownerId: OWNER_ID,
     title: 'Nuit blanche',
+    modificationDate: new Date('2026-12-15T09:00:00Z'),
     format,
     tracks,
   });

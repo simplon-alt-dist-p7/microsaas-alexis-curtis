@@ -277,6 +277,23 @@ describe('Les projets', () => {
       });
     });
 
+    it('pose la version du projet dans l’en-tête ETag', async () => {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      const project = await prisma.project.findFirstOrThrow({
+        select: { id: true, modificationDate: true },
+      });
+
+      const response = await readProject(sessionToken, project.id);
+
+      expect(response.get('ETag')).toBe(
+        `"${project.modificationDate.getTime()}"`,
+      );
+    });
+
     it("refuse le projet d'un autre utilisateur", async () => {
       const owner = await connectedUser();
       const other = await connectedUser(OTHER_EMAIL);

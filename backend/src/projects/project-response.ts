@@ -1,4 +1,6 @@
+import type { Response } from 'express';
 import { ListeningSide } from '../tracks/listening-side.js';
+import { projectETag } from './project-version.js';
 import { Project } from './project.js';
 
 // Ce que l'API renvoie d'un projet : ce que l'écran affiche, sans son propriétaire.
@@ -35,4 +37,14 @@ export function toProjectResponse(project: Project): ProjectResponse {
       listeningSide: track.listeningSide,
     })),
   };
+}
+
+// La réponse d'un projet, avec sa version dans l'en-tête ETag : le front la renverra
+// dans l'en-tête If-Match de sa prochaine écriture.
+export function respondWithProject(
+  response: Response,
+  project: Project,
+): ProjectResponse {
+  response.setHeader('ETag', projectETag(project));
+  return toProjectResponse(project);
 }
