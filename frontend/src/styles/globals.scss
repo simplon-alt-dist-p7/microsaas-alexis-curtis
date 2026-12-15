@@ -1,0 +1,22 @@
+// Styles communs à tout le site : les tokens de la charte et les réglages de base.
+@use 'tokens';
+@use 'typography';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-background);
+  color: var(--text-primary);
+  @include typography.body-lg;
+}
+
+// Anneau de focus de 3 px (DESIGN § 1.4). :focus-visible le réserve à la navigation
+// au clavier : un clic de souris ne l'affiche pas.
+:focus-visible {
+  outline: 3px solid var(--text-primary);
+}

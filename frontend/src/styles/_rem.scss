@@ -1,0 +1,7 @@
+@use 'sass:math';
+
+// La charte donne ses mesures en pixels. Converties en rem, elles suivent la taille de texte
+// choisie dans le navigateur : rem(16) vaut 1rem, soit 16 px avec le réglage par défaut.
+@function rem($pixels) {
+  @return math.div($pixels, 16) * 1rem;
+}

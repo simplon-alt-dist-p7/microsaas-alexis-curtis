@@ -1,0 +1,86 @@
+// Tokens de la charte, en variables CSS. Les styles des écrans les lisent avec var(--…) :
+// aucune couleur ni aucun espacement n'y est écrit à la main, et le thème sombre change
+// les valeurs sans toucher aux écrans.
+@use 'rem' as *;
+
+// Couleurs du thème sombre, partagées par ses deux déclencheurs, en bas du fichier.
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --surface-background: #121311;
+  --surface-lowest: #1a1c1b;
+  --surface-low: #1f211f;
+  --surface-container: #262825;
+  --surface-high: #2f312f;
+  --surface-inverse: #f1f1ee;
+
+  --text-primary: #f1f1ee;
+  --text-variant: #ccc7aa;
+  --text-muted: #9a9781;
+  --text-inverse: #1a1c1b;
+  --text-accent: #ffed00;
+  --text-on-accent: #1f1c00;
+  --text-alert: #ff8a7d;
+
+  --border-default: #6b6852;
+  --border-subtle: #73715f;
+
+  --accent-mustard: #ffed00;
+  --accent-vermilion: #ff8a7d;
+
+  --state-error: #ffb4ab;
+}
+
+:root {
+  // Les éléments natifs (champs, barres de défilement) suivent le thème.
+  color-scheme: light;
+
+  --surface-background: #f9f9f6;
+  --surface-lowest: #ffffff;
+  --surface-low: #f4f4f1;
+  --surface-container: #eeeeeb;
+  --surface-high: #e8e8e5;
+  --surface-inverse: #2f312f;
+
+  --text-primary: #1a1c1b;
+  --text-variant: #4a4731;
+  --text-muted: #706c56;
+  --text-inverse: #f1f1ee;
+  --text-accent: #686000;
+  --text-on-accent: #1f1c00;
+  --text-alert: #93000a;
+
+  --border-default: #706c56;
+  --border-subtle: #888571;
+
+  --accent-mustard: #ffed00;
+  --accent-vermilion: #b81211;
+
+  --state-error: #ba1a1a;
+
+  // Échelle d'espacement, base 4 px.
+  --space-xs: #{rem(4)};
+  --space-sm: #{rem(8)};
+  --space-md: #{rem(12)};
+  --space-lg: #{rem(16)};
+  --space-xl: #{rem(24)};
+  --space-2xl: #{rem(32)};
+  --space-3xl: #{rem(48)};
+  --space-4xl: #{rem(64)};
+
+  // Épaisseurs de trait. Elles restent en pixels : un filet doit rester fin.
+  --stroke-hairline: 1px;
+  --stroke-thick: 2px;
+}
+
+// Thème par défaut : celui du système, sauf si l'utilisateur a choisi le thème clair.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+// Thème sombre choisi par l'utilisateur, quel que soit le réglage du système.
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
