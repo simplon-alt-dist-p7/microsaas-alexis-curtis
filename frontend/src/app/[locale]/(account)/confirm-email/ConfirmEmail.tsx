@@ -53,6 +53,9 @@ export default function ConfirmEmail() {
           {t('confirmedTitle')}
         </h1>
         <p className={account.text}>{t('confirmed')}</p>
+        <Link href="/login" className={account.link}>
+          {t('login')}
+        </Link>
       </>
     );
   }

@@ -200,4 +200,29 @@ describe("L'écran d'inscription", () => {
       }),
     );
   });
+
+  it('propose la connexion à qui a déjà un compte', () => {
+    // Agir
+    renderWithProviders(<Signup />);
+
+    // Vérifier
+    expect(
+      screen.getByRole('link', { name: 'J’ai déjà un compte' }),
+    ).toHaveAttribute('href', '/fr/login');
+  });
+
+  it("propose de revenir à la connexion une fois l'e-mail envoyé", async () => {
+    // Préparer
+    apiRespondsWith(201);
+    const user = userEvent.setup();
+    renderWithProviders(<Signup />);
+
+    // Agir
+    await submitForm(user, VALID_VALUES);
+
+    // Vérifier
+    expect(
+      await screen.findByRole('link', { name: 'Retour à la connexion' }),
+    ).toHaveAttribute('href', '/fr/login');
+  });
 });

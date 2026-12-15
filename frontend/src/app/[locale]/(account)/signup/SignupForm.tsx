@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import * as z from 'zod';
 import Button from '@/components/Button/Button';
 import TextField from '@/components/TextField/TextField';
+import { Link } from '@/i18n/navigation';
 import { ApiError, BAD_REQUEST, TOO_MANY_REQUESTS } from '@/lib/api';
 import {
   errorsByField,
@@ -118,6 +119,9 @@ export default function SignupForm({ onRegistered }: SignupFormProps) {
           </p>
         </div>
       </form>
+      <Link href="/login" className={account.link}>
+        {t('login')}
+      </Link>
     </>
   );
 }

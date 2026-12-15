@@ -31,7 +31,8 @@
       "invalid": "Vérifie les champs du formulaire.",
       "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
       "failed": "L’inscription n’a pas abouti. Réessaie dans un instant."
-    }
+    },
+    "login": "J’ai déjà un compte"
   },
   "EmailSent": {
     "title": "Vérifie ta boîte",
@@ -41,7 +42,8 @@
     "resending": "Envoi…",
     "resent": "Un nouvel e-mail vient de partir.",
     "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
-    "failed": "L’e-mail n’est pas reparti. Réessaie dans un instant."
+    "failed": "L’e-mail n’est pas reparti. Réessaie dans un instant.",
+    "login": "Retour à la connexion"
   },
   "ConfirmEmail": {
     "metaTitle": "Confirmer ton adresse",
@@ -54,6 +56,23 @@
     "invalidTitle": "Ce lien ne fonctionne plus",
     "invalid": "Il a expiré ou il a déjà servi. Inscris-toi de nouveau pour recevoir un nouveau lien.",
     "signup": "Créer un compte",
-    "failed": "La confirmation n’a pas abouti. Réessaie dans un instant."
+    "failed": "La confirmation n’a pas abouti. Réessaie dans un instant.",
+    "login": "Se connecter"
+  },
+  "Login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "signup": "Pas encore de compte ? Créer un compte",
+    "errors": {
+      "emailInvalid": "Cette adresse e-mail n’est pas valide",
+      "passwordRequired": "Le mot de passe est obligatoire",
+      "invalidCredentials": "Adresse ou mot de passe incorrect.",
+      "unconfirmed": "Confirme d’abord ton adresse : ouvre le lien de l’e-mail que tu as reçu.",
+      "tooManyAttempts": "Trop d’essais en peu de temps. Réessaie dans une minute.",
+      "failed": "La connexion n’a pas abouti. Réessaie dans un instant."
+    }
   }
 }

@@ -110,4 +110,22 @@ describe('La page de confirmation de l’adresse', () => {
       screen.getByRole('button', { name: 'Confirmer mon adresse' }),
     ).toBeEnabled();
   });
+
+  it("propose de se connecter une fois l'adresse confirmée", async () => {
+    // Préparer
+    page.searchParams = new URLSearchParams({ token: 'jeton-du-lien' });
+    apiRespondsWith(204);
+    const user = userEvent.setup();
+    renderWithProviders(<ConfirmEmail />);
+
+    // Agir
+    await user.click(
+      screen.getByRole('button', { name: 'Confirmer mon adresse' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByRole('link', { name: 'Se connecter' }),
+    ).toHaveAttribute('href', '/fr/login');
+  });
 });

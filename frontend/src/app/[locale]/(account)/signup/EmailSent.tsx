@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Button from '@/components/Button/Button';
+import { Link } from '@/i18n/navigation';
 import { ApiError, TOO_MANY_REQUESTS } from '@/lib/api';
 import { focusOnMount } from '@/lib/focus';
 import account from '../account.module.scss';
@@ -51,6 +52,9 @@ export default function EmailSent({ registration }: EmailSentProps) {
           {resendError()}
         </p>
       </div>
+      <Link href="/login" className={account.link}>
+        {t('login')}
+      </Link>
     </>
   );
 }

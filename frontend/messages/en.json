@@ -31,7 +31,8 @@
       "invalid": "Check the fields of the form.",
       "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
       "failed": "Your account could not be created. Try again in a moment."
-    }
+    },
+    "login": "I already have an account"
   },
   "EmailSent": {
     "title": "Check your inbox",
@@ -41,7 +42,8 @@
     "resending": "Sending…",
     "resent": "A new email is on its way.",
     "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
-    "failed": "The email was not sent again. Try again in a moment."
+    "failed": "The email was not sent again. Try again in a moment.",
+    "login": "Back to sign in"
   },
   "ConfirmEmail": {
     "metaTitle": "Confirm your address",
@@ -54,6 +56,23 @@
     "invalidTitle": "This link no longer works",
     "invalid": "It has expired or has already been used. Sign up again to get a new link.",
     "signup": "Create an account",
-    "failed": "The confirmation did not go through. Try again in a moment."
+    "failed": "The confirmation did not go through. Try again in a moment.",
+    "login": "Sign in"
+  },
+  "Login": {
+    "title": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "signup": "No account yet? Create an account",
+    "errors": {
+      "emailInvalid": "This email address is not valid",
+      "passwordRequired": "Your password is required",
+      "invalidCredentials": "Wrong email address or password.",
+      "unconfirmed": "Confirm your address first: open the link in the email you received.",
+      "tooManyAttempts": "Too many attempts in a short time. Try again in a minute.",
+      "failed": "Signing in did not go through. Try again in a moment."
+    }
   }
 }
