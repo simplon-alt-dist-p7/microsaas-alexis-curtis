@@ -123,5 +123,19 @@
       "signInRequired": "Your session has expired: sign in again."
     },
     "signIn": "Sign in"
+  },
+  "Preferences": {
+    "title": "Preferences",
+    "language": "Language",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import Preferences from '@/components/Preferences/Preferences';
 import TopBar from '@/components/TopBar/TopBar';
 import Projects from './Projects';
 import styles from './projects.module.scss';
@@ -23,6 +24,7 @@ export default function ProjectsPage() {
       <div className={styles.mobileBar}>
         <TopBar>
           <h1 className={styles.barTitle}>{t('title')}</h1>
+          <Preferences />
         </TopBar>
       </div>
       <Projects />

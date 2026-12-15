@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import * as z from 'zod';
 import Button from '@/components/Button/Button';
+import Preferences from '@/components/Preferences/Preferences';
 import TextField from '@/components/TextField/TextField';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError, CONFLICT, postToApi, UNAUTHORIZED } from '@/lib/api';
@@ -94,7 +95,12 @@ export default function NewProjectForm() {
 
   return (
     <main id="main" className={styles.main}>
-      <h1 className={styles.pageTitle}>{t('title')}</h1>
+      {/* Sur un grand écran, le titre et les préférences en tête ; sur un téléphone, ils
+          sont dans la barre du haut. */}
+      <div className={styles.header}>
+        <h1 className={styles.pageTitle}>{t('title')}</h1>
+        <Preferences />
+      </div>
       {/* noValidate : les messages viennent de la vérification ci-dessus, dans la langue
           de la page, plutôt que des bulles du navigateur. */}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>

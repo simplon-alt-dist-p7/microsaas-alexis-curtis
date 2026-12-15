@@ -23,14 +23,16 @@
   min-height: calc(100dvh - rem(57));
 }
 
-// Sur un grand écran : le titre et le bouton en tête, puis le contenu (maquette D02).
+// Sur un grand écran : le titre, les préférences et le bouton en tête, puis le contenu
+// (maquette D02). L'écart entre les éléments de tête vient de chacun : sans bouton (liste
+// vide, chargement), les préférences restent au bord.
 @media (min-width: $desktop) {
   .main {
-    grid-template-areas: 'title action' 'content content';
+    grid-template-areas: 'title preferences action' 'content content content';
     grid-template-rows: auto 1fr;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     align-content: start;
-    gap: var(--space-xl);
+    row-gap: var(--space-xl);
     min-height: auto;
     padding: var(--space-3xl);
   }
@@ -47,6 +49,20 @@
 @media (min-width: $desktop) {
   .pageTitle {
     display: block;
+  }
+}
+
+// Les préférences en tête du contenu, sur un grand écran seulement.
+.desktopPreferences {
+  display: none;
+  grid-area: preferences;
+  align-self: center;
+}
+
+@media (min-width: $desktop) {
+  .desktopPreferences {
+    display: flex;
+    margin-left: var(--space-xl);
   }
 }
 
@@ -202,6 +218,7 @@
 @media (min-width: $desktop) {
   .newProjectBar {
     position: static;
+    margin-left: var(--space-xl);
     padding: 0;
     border-top: none;
   }

@@ -1,0 +1,165 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+@use '../../styles/visually-hidden' as *;
+
+// Le bouton : le glyphe du thème et la langue en cours (maquette M11). 44 px de haut,
+// pour le doigt (ARCHITECTURE § 7). Il sert d'ancre au panneau : une page porte deux
+// boutons (barre du téléphone, tête du grand écran), mais un seul s'affiche, et un bouton
+// caché ne peut pas servir d'ancre.
+.button {
+  anchor-name: --preferences-button;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: rem(44);
+  padding: 0 var(--space-md);
+  border: var(--stroke-hairline) solid var(--border-default);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+// Le nom du bouton : lu par un lecteur d'écran, caché à l'œil.
+.label {
+  @include visually-hidden;
+}
+
+// Un carré à moitié plein, au même dessin dans les deux thèmes (maquette : variantes Clair
+// et Sombre) : la moitié foncée à gauche. En thème sombre, le trait est clair, donc la
+// moitié pleine passe à droite.
+.themeGlyph {
+  width: rem(14);
+  height: rem(14);
+  border: var(--stroke-hairline) solid currentColor;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .themeGlyph {
+    background: linear-gradient(to left, currentColor 50%, transparent 50%);
+  }
+}
+
+:root[data-theme='dark'] .themeGlyph {
+  background: linear-gradient(to left, currentColor 50%, transparent 50%);
+}
+
+// Le panneau, que le navigateur pose au-dessus de la page. Son contenu le remplit : un
+// clic qui vise la fenêtre elle-même vient du voile.
+.panel {
+  width: rem(260);
+  padding: 0;
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+}
+
+// La fenêtre reçoit le focus à l'ouverture, mais n'est pas un contrôle : pas d'anneau,
+// son trait épais la signale déjà.
+.panel:focus-visible {
+  outline: none;
+}
+
+// Le voile sur la page, sous le panneau ouvert.
+.panel::backdrop {
+  background-color: var(--surface-scrim);
+}
+
+// Là où le positionnement par ancre existe, le panneau s'accroche sous son bouton, bord
+// droit contre bord droit (maquette M11). Ailleurs, le navigateur le centre dans l'écran.
+@supports (position-area: bottom) {
+  .panel {
+    position-anchor: --preferences-button;
+    position-area: bottom span-left;
+    margin: var(--space-md) 0 0;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-md;
+}
+
+// Une section par réglage.
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+// Le filet entre deux sections.
+.divider {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+.sectionLabel {
+  margin: 0 0 var(--space-xs);
+  padding: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+.choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Une ligne de 44 px de haut par choix : le repère, puis le nom.
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: rem(44);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  @include typography.body-md;
+}
+
+.choice[aria-current] {
+  cursor: default;
+}
+
+.choice[href]:hover {
+  text-decoration: underline;
+}
+
+// Le bouton radio est caché : c'est la ligne qui montre le focus du clavier.
+.radio {
+  @include visually-hidden;
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+}
+
+// Le repère : un carré vide, ou, pour le choix en cours, un trait épais autour d'un carré
+// plein de 8 px (le fond, cerné d'une bande de la couleur du panneau).
+.marker {
+  flex-shrink: 0;
+  width: rem(20);
+  height: rem(20);
+  border: var(--stroke-hairline) solid var(--border-default);
+}
+
+.choice:has(:checked) .marker,
+.choice[aria-current] .marker {
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--text-primary);
+  box-shadow: inset 0 0 0 rem(4) var(--surface-lowest);
+}

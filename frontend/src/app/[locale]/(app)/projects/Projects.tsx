@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import Button from '@/components/Button/Button';
 import ButtonLink from '@/components/Button/ButtonLink';
+import Preferences from '@/components/Preferences/Preferences';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
 import EmptyProjects from './EmptyProjects';
 import ProjectCard from './ProjectCard';
@@ -126,12 +127,16 @@ export default function Projects() {
   }
 
   // Une seule grille pour les deux formats : sur un téléphone, le contenu puis le bouton,
-  // collé en bas de l'écran ; sur un grand écran, le titre et le bouton en tête, puis le
-  // contenu (maquettes M03 et D02). Un seul bouton dans la page, donc un seul pour un
-  // lecteur d'écran.
+  // collé en bas de l'écran ; sur un grand écran, le titre, les préférences et le bouton en
+  // tête, puis le contenu (maquettes M03 et D02). Un seul bouton dans la page, donc un seul
+  // pour un lecteur d'écran.
   return (
     <main id="main" className={styles.main}>
       <h1 className={styles.pageTitle}>{t('title')}</h1>
+      {/* Sur un téléphone, les préférences sont dans la barre du haut. */}
+      <div className={styles.desktopPreferences}>
+        <Preferences />
+      </div>
       {showsNewProjectBar && (
         <div className={styles.newProjectBar}>
           <ButtonLink href="/projects/new" variant="primary">

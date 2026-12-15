@@ -29,17 +29,24 @@
   }
 }
 
-// Le titre du contenu, sur un grand écran seulement : sur un téléphone, il est dans la barre.
-.pageTitle {
+// La tête du contenu, sur un grand écran seulement : sur un téléphone, le titre et les
+// préférences sont dans la barre.
+.header {
   display: none;
-  margin: 0;
-  @include typography.headline;
 }
 
 @media (min-width: $desktop) {
-  .pageTitle {
-    display: block;
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xl);
   }
+}
+
+.pageTitle {
+  margin: 0;
+  @include typography.headline;
 }
 
 // Sur un téléphone : les champs, puis « Commencer » en bas de l'écran (toute la hauteur,

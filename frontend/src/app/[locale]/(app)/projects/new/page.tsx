@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import BackLink from '@/components/BackLink/BackLink';
+import Preferences from '@/components/Preferences/Preferences';
 import TopBar from '@/components/TopBar/TopBar';
 import NewProjectForm from './NewProjectForm';
 import styles from './new-project.module.scss';
@@ -25,6 +26,7 @@ export default function NewProjectPage() {
             <BackLink href="/projects" label={t('back')} />
             <h1 className={styles.barTitle}>{t('title')}</h1>
           </div>
+          <Preferences />
         </TopBar>
       </div>
       <NewProjectForm />
