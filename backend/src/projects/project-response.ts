@@ -2,6 +2,8 @@ import type { Response } from 'express';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { projectETag } from './project-version.js';
 import { Project } from './project.js';
+import type { ProjectCounts } from './projects.repository.js';
+import type { ProjectList } from './projects.service.js';
 
 // Ce que l'API renvoie d'un projet : ce que l'écran affiche, sans son propriétaire.
 export type ProjectResponse = {
@@ -36,6 +38,49 @@ export function toProjectResponse(project: Project): ProjectResponse {
       durationSeconds: track.durationSeconds,
       listeningSide: track.listeningSide,
     })),
+  };
+}
+
+// Ce que « Mes projets » affiche d'un projet : sa carte, sans sa liste.
+export type ProjectSummaryResponse = {
+  id: number;
+  title: string;
+  formatCode: string;
+  creationDate: Date;
+  trackCount: number;
+  totalDurationSeconds: number;
+  isReady: boolean;
+};
+
+export type ProjectListResponse = {
+  projects: ProjectSummaryResponse[];
+  counts: ProjectCounts;
+  page: number;
+  pageCount: number;
+};
+
+function toProjectSummary(project: Project): ProjectSummaryResponse {
+  let totalDurationSeconds = 0;
+  for (const track of project.tracks) {
+    totalDurationSeconds += track.durationSeconds;
+  }
+  return {
+    id: project.id,
+    title: project.title,
+    formatCode: project.format.code,
+    creationDate: project.creationDate,
+    trackCount: project.tracks.length,
+    totalDurationSeconds,
+    isReady: project.isReady(),
+  };
+}
+
+export function toProjectListResponse(list: ProjectList): ProjectListResponse {
+  return {
+    projects: list.projects.map(toProjectSummary),
+    counts: list.counts,
+    page: list.page,
+    pageCount: list.pageCount,
   };
 }
 

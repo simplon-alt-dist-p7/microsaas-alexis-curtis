@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { isListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
+import { type ProjectFilter } from './project-filter.js';
 import { NEW_PROJECT_SETTINGS, NEW_STICKER_SETTINGS } from './new-project.js';
 import { Project } from './project.js';
 
@@ -14,11 +15,13 @@ export type NewProject = {
   creationDate: Date;
 };
 
-// Les colonnes d'un projet dont le domaine a besoin : le projet, son format et sa liste dans l'ordre.
+// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, sa liste dans
+// l'ordre et le nombre de ses exports.
 const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
   title: true,
+  creationDate: true,
   modificationDate: true,
   format: { select: { code: true, sideCapacitySeconds: true } },
   tracks: {
@@ -32,6 +35,7 @@ const PROJECT_COLUMNS = {
     },
     orderBy: { position: 'asc' },
   },
+  _count: { select: { exports: true } },
 } as const;
 
 type TrackRow = {
@@ -47,10 +51,27 @@ type ProjectRow = {
   id: number;
   ownerId: number;
   title: string;
+  creationDate: Date;
   modificationDate: Date;
   format: { code: string; sideCapacitySeconds: number };
   tracks: TrackRow[];
+  _count: { exports: number };
 };
+
+// Les effectifs de « Mes projets », un par filtre.
+export type ProjectCounts = { all: number; draft: number; ready: number };
+
+// La condition qui retient les projets d'un filtre. Un projet prêt a au moins un export
+// (Project.isReady) ; un brouillon n'en a aucun.
+function exportsCondition(filter: ProjectFilter): Prisma.ProjectWhereInput {
+  if (filter === 'ready') {
+    return { exports: { some: {} } };
+  }
+  if (filter === 'draft') {
+    return { exports: { none: {} } };
+  }
+  return {};
+}
 
 // Traduit une ligne de t_tracks en objet du domaine.
 function toTrack(row: TrackRow): Track {
@@ -74,9 +95,11 @@ function toProject(row: ProjectRow): Project {
     id: row.id,
     ownerId: row.ownerId,
     title: row.title,
+    creationDate: row.creationDate,
     modificationDate: row.modificationDate,
     format: new Format(row.format.code, row.format.sideCapacitySeconds),
     tracks: row.tracks.map(toTrack),
+    exportCount: row._count.exports,
   });
 }
 
@@ -134,6 +157,40 @@ export class ProjectsRepository {
       return null;
     }
     return toProject(row);
+  }
+
+  // Une page des projets d'un utilisateur, du plus récemment modifié au plus ancien, et les
+  // effectifs de ses trois filtres. Les trois lectures se font dans une même transaction :
+  // la page et les effectifs décrivent la base au même instant.
+  async findProjectsByUser(
+    ownerId: number,
+    filter: ProjectFilter,
+    page: number,
+    projectsPerPage: number,
+  ): Promise<{ projects: Project[]; counts: ProjectCounts }> {
+    const [rows, allCount, readyCount] = await this.prisma.$transaction([
+      this.prisma.project.findMany({
+        where: { ownerId, ...exportsCondition(filter) },
+        // l'identifiant départage deux projets modifiés au même instant : l'ordre ne change
+        // pas d'une page à l'autre
+        orderBy: [{ modificationDate: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * projectsPerPage,
+        take: projectsPerPage,
+        select: PROJECT_COLUMNS,
+      }),
+      this.prisma.project.count({ where: { ownerId } }),
+      this.prisma.project.count({
+        where: { ownerId, ...exportsCondition('ready') },
+      }),
+    ]);
+    return {
+      projects: rows.map(toProject),
+      counts: {
+        all: allCount,
+        draft: allCount - readyCount,
+        ready: readyCount,
+      },
+    };
   }
 
   // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu dans

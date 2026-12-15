@@ -16,6 +16,14 @@ const OTHER_EMAIL = 'sam.carter@example.com';
 
 type ConnectedUser = { userId: number; sessionToken: string };
 
+// La réponse de GET /projects, telle que les tests la lisent.
+type ProjectList = {
+  projects: { title: string }[];
+  counts: { all: number; draft: number; ready: number };
+  page: number;
+  pageCount: number;
+};
+
 // Test d'intégration des projets : la vraie application et la vraie base de test.
 describe('Les projets', () => {
   let app: INestApplication<App>;
@@ -64,6 +72,36 @@ describe('Les projets', () => {
       select: { id: true },
     });
     return project.id;
+  }
+
+  function listProjects(sessionToken: string, query = '') {
+    return request(app.getHttpServer())
+      .get(`/projects${query}`)
+      .set('Cookie', `session=${sessionToken}`);
+  }
+
+  // Fixe la date de la dernière modification d'un projet, qui décide de sa place dans la liste.
+  async function setModificationDate(
+    title: string,
+    date: string,
+  ): Promise<void> {
+    await prisma.project.updateMany({
+      where: { title },
+      data: { modificationDate: new Date(date) },
+    });
+  }
+
+  // Enregistre un premier export du projet : il devient prêt.
+  async function addExport(title: string): Promise<void> {
+    const projectId = await projectIdOf(title);
+    await prisma.export.create({
+      data: {
+        projectId,
+        number: 1,
+        date: new Date(),
+        pdfFile: `exports/${projectId}-1.pdf`,
+      },
+    });
   }
 
   describe("La création d'un projet", () => {
@@ -324,6 +362,163 @@ describe('Les projets', () => {
       const response = await readProject(sessionToken, 'nuit-blanche');
 
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe('La liste de mes projets', () => {
+    it('rend mes projets, du plus récemment modifié au plus ancien, sans ceux des autres', async () => {
+      const owner = await connectedUser();
+      const other = await connectedUser(OTHER_EMAIL);
+      await createProject(owner.sessionToken, {
+        title: 'Été 94',
+        formatCode: 'C90',
+      });
+      await createProject(owner.sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      await createProject(other.sessionToken, {
+        title: 'Pour la route',
+        formatCode: 'C46',
+      });
+      await setModificationDate('Été 94', '2026-12-10T10:00:00Z');
+      await setModificationDate('Nuit blanche', '2026-12-12T10:00:00Z');
+
+      const response = await listProjects(owner.sessionToken);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        projects: [{ title: 'Nuit blanche' }, { title: 'Été 94' }],
+      });
+    });
+
+    it('décrit chaque projet : format, titre, date de création, nombre de titres, durée totale et état', async () => {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      const project = await prisma.project.findFirstOrThrow({
+        select: { id: true, creationDate: true },
+      });
+      await prisma.track.createMany({
+        data: [
+          {
+            projectId: project.id,
+            position: 1,
+            title: 'Lithium',
+            artist: 'Nirvana',
+            durationSeconds: 257,
+            listeningSide: 'A',
+          },
+          {
+            projectId: project.id,
+            position: 2,
+            title: 'Heroes',
+            artist: 'David Bowie',
+            durationSeconds: 371,
+            listeningSide: 'B',
+          },
+        ],
+      });
+      await addExport('Nuit blanche');
+
+      const response = await listProjects(sessionToken);
+
+      expect(response.body).toEqual({
+        projects: [
+          {
+            id: project.id,
+            title: 'Nuit blanche',
+            formatCode: 'C60',
+            creationDate: project.creationDate.toISOString(),
+            trackCount: 2,
+            totalDurationSeconds: 628,
+            isReady: true,
+          },
+        ],
+        counts: { all: 1, draft: 0, ready: 1 },
+        page: 1,
+        pageCount: 1,
+      });
+    });
+
+    it('filtre les brouillons et les projets prêts, avec leurs effectifs', async () => {
+      const { sessionToken } = await connectedUser();
+      for (const title of ['Nuit blanche', 'Pour la route', 'Été 94']) {
+        await createProject(sessionToken, { title, formatCode: 'C60' });
+      }
+      await addExport('Nuit blanche');
+      await addExport('Été 94');
+
+      const drafts = await listProjects(sessionToken, '?status=draft');
+      const ready = await listProjects(sessionToken, '?status=ready');
+
+      const counts = { all: 3, draft: 1, ready: 2 };
+      expect(drafts.body).toMatchObject({
+        projects: [{ title: 'Pour la route' }],
+        counts,
+      });
+      const readyList = ready.body as ProjectList;
+      expect(readyList.counts).toEqual(counts);
+      expect(readyList.projects.map((project) => project.title).sort()).toEqual(
+        ['Nuit blanche', 'Été 94'].sort(),
+      );
+    });
+
+    it('découpe la liste en pages de 20 projets', async () => {
+      const { sessionToken } = await connectedUser();
+      for (let number = 1; number <= 21; number++) {
+        await createProject(sessionToken, {
+          title: `Mixtape ${number}`,
+          formatCode: 'C60',
+        });
+      }
+
+      const firstPage = (await listProjects(sessionToken)).body as ProjectList;
+      const secondPage = (await listProjects(sessionToken, '?page=2'))
+        .body as ProjectList;
+      const pageAfterTheLast = (await listProjects(sessionToken, '?page=3'))
+        .body as ProjectList;
+
+      expect(firstPage.projects).toHaveLength(20);
+      expect(firstPage.pageCount).toBe(2);
+      expect(secondPage.projects).toHaveLength(1);
+      expect(secondPage.page).toBe(2);
+      expect(pageAfterTheLast.projects).toHaveLength(0);
+    });
+
+    it('rend une liste vide à qui n’a pas encore de projet', async () => {
+      const { sessionToken } = await connectedUser();
+
+      const response = await listProjects(sessionToken);
+
+      expect(response.body).toEqual({
+        projects: [],
+        counts: { all: 0, draft: 0, ready: 0 },
+        page: 1,
+        pageCount: 1,
+      });
+    });
+
+    it('refuse un filtre inconnu, une page invalide et un paramètre inconnu', async () => {
+      const { sessionToken } = await connectedUser();
+
+      for (const query of [
+        '?status=archived',
+        '?page=0',
+        '?page=deux',
+        '?sort=title',
+      ]) {
+        const response = await listProjects(sessionToken, query);
+        expect(response.status).toBe(400);
+      }
+    });
+
+    it('refuse la liste sans session', async () => {
+      const response = await request(app.getHttpServer()).get('/projects');
+
+      expect(response.status).toBe(401);
     });
   });
 });

@@ -21,7 +21,11 @@ type TrackChanges = {
 // Un projet dont la liste reprend ces morceaux, dans cet ordre, numérotés à partir de 1 ;
 // chacun a pour identifiant sa position de départ.
 // Chaque test ne précise que ce qui compte pour lui ; le reste prend une valeur par défaut.
-function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
+function buildProject(
+  format: Format,
+  trackChanges: TrackChanges[],
+  exportCount = 0,
+): Project {
   const tracks = trackChanges.map(
     (changes, index) =>
       new Track({
@@ -37,9 +41,11 @@ function buildProject(format: Format, trackChanges: TrackChanges[]): Project {
     id: 1,
     ownerId: OWNER_ID,
     title: 'Nuit blanche',
+    creationDate: new Date('2026-12-01T09:00:00Z'),
     modificationDate: new Date('2026-12-15T09:00:00Z'),
     format,
     tracks,
+    exportCount,
   });
 }
 
@@ -444,5 +450,19 @@ describe("L'appartenance d'un projet", () => {
     const project = buildProject(C60, []);
 
     expect(project.belongsTo(OWNER_ID + 1)).toBe(false);
+  });
+});
+
+describe("L'état d'un projet", () => {
+  it('est un brouillon tant qu’il n’a pas été exporté', () => {
+    const project = buildProject(C60, [{ title: 'Un' }], 0);
+
+    expect(project.isReady()).toBe(false);
+  });
+
+  it('est prêt dès son premier export', () => {
+    const project = buildProject(C60, [{ title: 'Un' }], 1);
+
+    expect(project.isReady()).toBe(true);
   });
 });
