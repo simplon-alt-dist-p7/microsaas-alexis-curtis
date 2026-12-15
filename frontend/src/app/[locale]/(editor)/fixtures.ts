@@ -1,5 +1,10 @@
 import { vi, type Mock } from 'vitest';
-import type { Project, ProjectTrack } from './project';
+import type {
+  DisplayedData,
+  Project,
+  ProjectElement,
+  ProjectTrack,
+} from './project';
 
 // Données et doublure partagées par les tests des étapes de l'éditeur.
 
@@ -20,11 +25,47 @@ export function trackOf(
   };
 }
 
-// La face A de la maquette (20:44), et un titre sur la face B.
+// Un bloc lié du modèle Sombre, à sa place sur la J-card.
+function linkedBlock(
+  number: number,
+  surface: 'jcard_front' | 'jcard_back',
+  displayedData: DisplayedData,
+  [posXMm, posYMm, widthMm, heightMm]: [number, number, number, number],
+): ProjectElement {
+  return {
+    number,
+    type: 'linked_block',
+    displayedData,
+    surface,
+    posXMm,
+    posYMm,
+    widthMm,
+    heightMm,
+    rotationDegrees: 0,
+    stackRank: number,
+  };
+}
+
+// La face A de la maquette (20:44), et un titre sur la face B ; la J-card d'un nouveau projet,
+// telle que l'API la pose (modèle Sombre).
 export const NUIT_BLANCHE: Project = {
   id: 767,
   title: 'Nuit blanche',
   format: { code: 'C60', sideCapacitySeconds: 1800 },
+  jcardTitle: 'Nuit blanche',
+  jcardNotes: null,
+  typeSet: 'dark',
+  colors: { primary: '#1A1C1B', secondary: '#F1F1EE', accent: '#FFED00' },
+  numberedTracklist: true,
+  showDurations: true,
+  elements: [
+    linkedBlock(1, 'jcard_front', 'title', [5.9, 30, 89.6, 9]),
+    linkedBlock(2, 'jcard_front', 'duration_a', [5.9, 55.3, 89.6, 3.5]),
+    linkedBlock(3, 'jcard_front', 'title', [5.9, 68.75, 89.6, 5]),
+    linkedBlock(4, 'jcard_front', 'tracklist_a', [5.9, 80.5, 55, 20]),
+    linkedBlock(5, 'jcard_front', 'notes', [62.9, 80.5, 32.6, 3.2]),
+    linkedBlock(6, 'jcard_back', 'tracklist_b', [5.9, 6, 89.6, 30]),
+  ],
   tracks: [
     trackOf(1, 'Ceremony', 'Joy Division', 263, 'A'),
     trackOf(2, 'A Forest', 'The Cure', 355, 'A'),

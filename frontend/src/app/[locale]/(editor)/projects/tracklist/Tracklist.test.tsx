@@ -221,6 +221,12 @@ describe("L'étape « Liste des titres »", () => {
     ]);
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).not.toHaveAttribute('aria-current');
+    // l'étape J-card existe : elle est un lien ; les étapes à venir restent du texte
+    expect(within(steps[1]).getByRole('link')).toHaveAttribute(
+      'href',
+      '/fr/projects/jcard?id=767',
+    );
+    expect(within(steps[2]).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('montre la durée des deux faces dans « Durée par face »', async () => {
@@ -268,6 +274,22 @@ describe("L'étape « Liste des titres »", () => {
       'href',
       '/fr/projects',
     );
+  });
+
+  it('mène à l’étape J-card par « Suivant », en haut sur un grand écran, en bas sur un téléphone', async () => {
+    // Préparer
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+
+    // Agir
+    renderWithProviders(<Tracklist />);
+
+    // Vérifier
+    await screen.findByText('Ceremony');
+    const nextLinks = screen.getAllByRole('link', { name: 'Suivant' });
+    expect(nextLinks).toHaveLength(2);
+    for (const link of nextLinks) {
+      expect(link).toHaveAttribute('href', '/fr/projects/jcard?id=767');
+    }
   });
 
   it('invite à se connecter sans session', async () => {

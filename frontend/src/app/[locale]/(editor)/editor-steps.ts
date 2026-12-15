@@ -2,7 +2,7 @@
 // les autres l'auront avec leur écran.
 export const EDITOR_STEPS = [
   { key: 'tracklist', path: '/projects/tracklist' },
-  { key: 'jcard', path: null },
+  { key: 'jcard', path: '/projects/jcard' },
   { key: 'sideA', path: null },
   { key: 'sideB', path: null },
   { key: 'export', path: null },

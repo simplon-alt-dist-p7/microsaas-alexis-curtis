@@ -218,5 +218,13 @@
     "failed": "The project could not be loaded. Try again in a moment.",
     "retry": "Try again",
     "next": "Next"
+  },
+  "Jcard": {
+    "previewLabel": "Front of the J-card",
+    "caption": "Unfolded J-card · 101.5 × 104 mm · front 65 · spine 12.5 · flap 26.5",
+    "printed": {
+      "sideHeading": "Side {side}",
+      "sideDuration": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}"
+    }
   }
 }

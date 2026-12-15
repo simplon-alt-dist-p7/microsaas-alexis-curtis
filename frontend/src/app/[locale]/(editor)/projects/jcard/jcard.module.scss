@@ -1,0 +1,49 @@
+@use '../../../../../styles/breakpoints' as *;
+@use '../../../../../styles/rem' as *;
+@use '../../../../../styles/typography';
+
+// Sur un téléphone, la J-card prend la largeur de l'écran (M06) ; sur un grand écran, elle se
+// centre sur un fond plus soutenu, comme posée sur une table (D04).
+.layout {
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: $desktop) {
+  .layout {
+    align-items: center;
+    padding: var(--space-2xl);
+    background-color: var(--surface-container);
+  }
+}
+
+// La J-card et sa légende ; 550 px au plus, sa largeur dans la maquette D04.
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: rem(550);
+  margin: 0;
+}
+
+// Un filet autour de la J-card la détache du fond, en thème sombre surtout (maquette D04b).
+.preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// Le texte de la J-card : ni ligature ni variante contextuelle, comme dans le PDF, et ses
+// espaces gardés tels quels (les deux espaces entre le numéro et le titre d'un morceau).
+.preview text {
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+
+.caption {
+  color: var(--text-muted);
+  text-align: center;
+  @include typography.mono-label-sm;
+}

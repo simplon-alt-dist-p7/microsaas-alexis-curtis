@@ -5,8 +5,40 @@ export const LISTENING_SIDES = ['A', 'B'] as const;
 
 export type ListeningSide = (typeof LISTENING_SIDES)[number];
 
+// Les données du projet qu'un bloc lié affiche sur la J-card.
+export const DISPLAYED_DATA = [
+  'title',
+  'notes',
+  'tracklist_a',
+  'tracklist_b',
+  'duration_a',
+  'duration_b',
+] as const;
+
+export type DisplayedData = (typeof DISPLAYED_DATA)[number];
+
+// Une couleur de la palette, en #RRGGBB.
+const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+
+// Un élément posé sur la J-card ou sur une étiquette : son cadre en millimètres depuis le coin
+// haut gauche de son emplacement, sa rotation et son rang d'empilement. Le bloc lié est, pour
+// l'instant, la seule nature que l'API pose.
+const elementSchema = z.object({
+  number: z.number().int().positive(),
+  type: z.literal('linked_block'),
+  displayedData: z.enum(DISPLAYED_DATA),
+  surface: z.enum(['jcard_front', 'jcard_back', 'label_a', 'label_b']),
+  posXMm: z.number(),
+  posYMm: z.number(),
+  widthMm: z.number().positive(),
+  heightMm: z.number().positive(),
+  rotationDegrees: z.number(),
+  stackRank: z.number().int().positive(),
+});
+
 // Un projet tel que l'API le rend (GET /projects/:id), vérifié avant usage : la réponse vient
-// d'un autre service.
+// d'un autre service. Le jeu typographique Sombre est le seul que l'écran sait dessiner pour
+// l'instant, comme le seul modèle que l'API pose.
 const projectSchema = z.object({
   id: z.number().int(),
   title: z.string(),
@@ -14,6 +46,17 @@ const projectSchema = z.object({
     code: z.string(),
     sideCapacitySeconds: z.number().int().positive(),
   }),
+  jcardTitle: z.string(),
+  jcardNotes: z.string().nullable(),
+  typeSet: z.literal('dark'),
+  colors: z.object({
+    primary: colorSchema,
+    secondary: colorSchema,
+    accent: colorSchema,
+  }),
+  numberedTracklist: z.boolean(),
+  showDurations: z.boolean(),
+  elements: z.array(elementSchema),
   tracks: z.array(
     z.object({
       id: z.number().int(),
@@ -29,6 +72,8 @@ const projectSchema = z.object({
 export type Project = z.infer<typeof projectSchema>;
 
 export type ProjectTrack = Project['tracks'][number];
+
+export type ProjectElement = Project['elements'][number];
 
 // Le projet et sa version : chaque écriture renverra la version qu'elle modifie.
 export type VersionedProject = { project: Project; version: string };
