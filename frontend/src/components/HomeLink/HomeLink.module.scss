@@ -15,12 +15,3 @@
 .home:hover {
   text-decoration: underline;
 }
-
-// La flèche de la maquette : un trait de la couleur du texte, qui suit le thème.
-.arrow {
-  width: rem(6);
-  height: rem(6);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-}
