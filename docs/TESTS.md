@@ -91,6 +91,7 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | LANG-04 | Toutes | — | Page d'accueil avec les messages français, puis anglais | Nom de Curtis et slogan dans la langue de la page | Conforme |
 | LANG-05 | Toutes | — | Comparaison des messages français et anglais | Chaque texte français a sa traduction anglaise | Conforme |
 | API-01 | Toutes | — | Appel de `/api/auth/me` sur le domaine du front | Le proxy des langues le laisse passer : aucune redirection vers `/fr/api/…` | Conforme |
+| A11Y-01 | Toutes | — | Lien d'évitement de la page d'accueil | Lien « Aller au contenu » vers `#main`, l'identifiant du contenu principal | Conforme |
 
 Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../backend/test/register.e2e-spec.ts), [`backend/test/confirm-email.e2e-spec.ts`](../backend/test/confirm-email.e2e-spec.ts) et [`backend/test/session.e2e-spec.ts`](../backend/test/session.e2e-spec.ts) (routes et base), [`backend/src/auth/register.dto.spec.ts`](../backend/src/auth/register.dto.spec.ts) (règles de saisie), [`backend/src/auth/secret-token.spec.ts`](../backend/src/auth/secret-token.spec.ts), [`backend/src/auth/account-token.spec.ts`](../backend/src/auth/account-token.spec.ts) et [`backend/src/auth/session.spec.ts`](../backend/src/auth/session.spec.ts) (jetons et sessions), [`backend/src/users/user.spec.ts`](../backend/src/users/user.spec.ts) et [`backend/src/users/interface-language.spec.ts`](../backend/src/users/interface-language.spec.ts) (comptes).
 
@@ -101,6 +102,8 @@ Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../back
 Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base), avec les cas CONF ; la lecture de la version (CONF-01) aussi dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts).
 
 Les cas LANG et API-01 sont automatisés dans le front : [`frontend/src/proxy.test.ts`](../frontend/src/proxy.test.ts) (LANG-01 à 03, API-01), [`frontend/src/app/[locale]/page.test.tsx`](../frontend/src/app/%5Blocale%5D/page.test.tsx) (LANG-04) et [`frontend/src/i18n/messages.test.ts`](../frontend/src/i18n/messages.test.ts) (LANG-05).
+
+Le cas A11Y-01 est automatisé dans [`frontend/src/components/SkipLink/SkipLink.test.tsx`](../frontend/src/components/SkipLink/SkipLink.test.tsx) (le lien) et [`frontend/src/app/[locale]/page.test.tsx`](../frontend/src/app/%5Blocale%5D/page.test.tsx) (sa cible).
 
 Les 40 cas de la base sont dans [`db/tests.sql`](../db/tests.sql) : chacun nomme la règle de gestion qu'il vérifie et, pour un refus, la contrainte attendue.
 

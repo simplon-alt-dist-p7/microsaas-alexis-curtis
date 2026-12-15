@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import SkipLink from '@/components/SkipLink/SkipLink';
 import { routing } from '@/i18n/routing';
 import '@/styles/globals.scss';
 
@@ -39,7 +40,10 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <SkipLink />
+        {children}
+      </body>
     </html>
   );
 }

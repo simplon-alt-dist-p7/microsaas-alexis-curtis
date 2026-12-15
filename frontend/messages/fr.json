@@ -3,6 +3,9 @@
     "title": "Curtis",
     "description": "L’éditeur de J-cards et d’étiquettes pour cassette audio."
   },
+  "SkipLink": {
+    "label": "Aller au contenu"
+  },
   "HomePage": {
     "title": "Curtis",
     "tagline": "Tes mixtapes méritent une belle bobine."

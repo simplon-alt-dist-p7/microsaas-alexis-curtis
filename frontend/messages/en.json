@@ -3,6 +3,9 @@
     "title": "Curtis",
     "description": "The J-card and label editor for audio cassettes."
   },
+  "SkipLink": {
+    "label": "Skip to content"
+  },
   "HomePage": {
     "title": "Curtis",
     "tagline": "Your mixtapes deserve a beautiful reel."

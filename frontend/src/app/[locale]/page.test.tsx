@@ -34,4 +34,16 @@ describe("La page d'accueil", () => {
       screen.getByText('Your mixtapes deserve a beautiful reel.'),
     ).toBeInTheDocument();
   });
+
+  it("place la cible du lien d'évitement sur le contenu principal", () => {
+    // Agir
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr}>
+        <HomePage />
+      </NextIntlClientProvider>,
+    );
+
+    // Vérifier : le lien d'évitement mène à #main
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
 });
