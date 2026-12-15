@@ -4,10 +4,25 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { type ProjectFilter } from './project-filter.js';
 import { Project } from './project.js';
-import { ProjectsRepository } from './projects.repository.js';
+import {
+  ProjectsRepository,
+  type ProjectCounts,
+} from './projects.repository.js';
 
 const TITLE_TAKEN_MESSAGE = 'A project with this title already exists';
+
+// 20 cartes par page : deux à trois écrans de « Mes projets » sur un téléphone.
+const PROJECTS_PER_PAGE = 20;
+
+// Une page de « Mes projets » : ses projets, les effectifs des filtres et le nombre de pages.
+export type ProjectList = {
+  projects: Project[];
+  counts: ProjectCounts;
+  page: number;
+  pageCount: number;
+};
 
 @Injectable()
 export class ProjectsService {
@@ -42,5 +57,26 @@ export class ProjectsService {
       throw new ForbiddenException();
     }
     return project;
+  }
+
+  // Une page des projets de l'utilisateur, filtrée. Une page au-delà de la dernière est vide.
+  async list(
+    userId: number,
+    filter: ProjectFilter,
+    page: number,
+  ): Promise<ProjectList> {
+    const { projects, counts } =
+      await this.projectsRepository.findProjectsByUser(
+        userId,
+        filter,
+        page,
+        PROJECTS_PER_PAGE,
+      );
+    // une liste vide a tout de même sa première page
+    const pageCount = Math.max(
+      1,
+      Math.ceil(counts[filter] / PROJECTS_PER_PAGE),
+    );
+    return { projects, counts, page, pageCount };
   }
 }

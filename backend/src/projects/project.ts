@@ -8,11 +8,14 @@ export type ProjectValues = {
   id: number;
   ownerId: number;
   title: string;
+  creationDate: Date;
   // la version du projet : elle avance à chaque enregistrement
   modificationDate: Date;
   format: Format;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
+  // le nombre de PDF déjà exportés
+  exportCount: number;
 };
 
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
@@ -21,23 +24,32 @@ export class Project {
   readonly id: number;
   readonly ownerId: number;
   readonly title: string;
+  readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
   private _tracks: Track[];
+  private readonly exportCount: number;
 
   constructor(values: ProjectValues) {
     this.id = values.id;
     this.ownerId = values.ownerId;
     this.title = values.title;
+    this.creationDate = values.creationDate;
     this.modificationDate = values.modificationDate;
     this.format = values.format;
     // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
     this._tracks = [...values.tracks];
+    this.exportCount = values.exportCount;
   }
 
   // Seul son propriétaire lit ou modifie un projet ; le service répond 403 aux autres.
   belongsTo(userId: number): boolean {
     return this.ownerId === userId;
+  }
+
+  // Un projet est prêt dès qu'il a été exporté une fois ; jusque-là, c'est un brouillon.
+  isReady(): boolean {
+    return this.exportCount > 0;
   }
 
   // La liste en lecture seule : elle ne change que par les méthodes du projet.

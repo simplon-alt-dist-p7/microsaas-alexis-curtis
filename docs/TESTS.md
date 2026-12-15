@@ -72,6 +72,12 @@ Chaque user story reçoit ses cas, tirés de ses critères d'acceptation : préc
 | PRJ-04 | US-03 | — | Création sans session | 401 | Conforme |
 | PRJ-05 | US-02 | Projet de l'utilisateur, avec deux morceaux écrits dans le désordre | Lecture du projet | 200 : titre, format et capacité d'une face, morceaux dans l'ordre de la liste | Conforme |
 | PRJ-06 | US-02 | Projet d'un autre utilisateur ; projet inconnu ; identifiant non numérique | Lecture du projet | 403 ; 404 ; 400 | Conforme |
+| PRJ-07 | US-02 | Deux projets de l'utilisateur, un projet d'un autre | Lecture de la liste (`GET /projects`) | 200 : ses deux projets seulement, du plus récemment modifié au plus ancien | Conforme |
+| PRJ-08 | US-02 | Projet de deux morceaux (257 et 371 s), exporté une fois | Lecture de la liste | Format, titre, date de création, 2 titres, 628 s, prêt | Conforme |
+| PRJ-09 | US-02 | Trois projets, dont deux exportés | Liste filtrée sur les brouillons, puis sur les projets prêts | Le brouillon, puis les deux projets prêts ; les effectifs 3, 1 et 2 dans les deux réponses | Conforme |
+| PRJ-10 | US-02 | 21 projets | Lecture des pages 1, 2 et 3 | 20 projets et 2 pages, puis 1 projet, puis aucun | Conforme |
+| PRJ-11 | US-02 | Aucun projet | Lecture de la liste | Liste vide, effectifs à zéro, une page | Conforme |
+| PRJ-12 | US-02 | — | Filtre inconnu, page 0, page « deux », paramètre inconnu ; puis lecture sans session | 400 dans les quatre cas ; 401 | Conforme |
 | US03-01 | US-03 | Projet de l'utilisateur | Ajout de deux morceaux (titre, artiste, durée) | 201 ; le second se place en fin de liste ; la réponse donne le projet à jour, avec un identifiant par morceau | Conforme |
 | US03-02 | US-03 | Liste de deux morceaux | Modification du deuxième (titre, artiste, durée), puis d'un seul champ d'un morceau | 200 ; le morceau garde sa place et sa face ; un champ absent garde sa valeur | Conforme |
 | US03-03 | US-03 | Liste de trois morceaux | Suppression du deuxième ; déplacement du troisième en tête | Positions renumérotées sans trou ; un morceau déplacé garde son identifiant | Conforme |
@@ -90,7 +96,7 @@ Les cas d'US-01 sont automatisés dans [`backend/test/register.e2e-spec.ts`](../
 
 Les cas SEC sont automatisés dans [`backend/test/origin.e2e-spec.ts`](../backend/test/origin.e2e-spec.ts).
 
-Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
+Les cas PRJ sont automatisés dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts) ; l'appartenance d'un projet, son état (prêt ou brouillon) et les règles de sa liste des titres (US-03, US-05), dans les tests unitaires de [`backend/src/projects/project.spec.ts`](../backend/src/projects/project.spec.ts).
 
 Les cas US03 et US05 sont automatisés dans [`backend/test/tracks.e2e-spec.ts`](../backend/test/tracks.e2e-spec.ts) (routes et base), avec les cas CONF ; la lecture de la version (CONF-01) aussi dans [`backend/test/projects.e2e-spec.ts`](../backend/test/projects.e2e-spec.ts).
 
