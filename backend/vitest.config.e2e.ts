@@ -12,6 +12,9 @@ export default defineConfig({
       FRONTEND_URL: 'http://localhost:3000',
       // les tests remplacent Resend par une doublure : cette clé ne part jamais
       RESEND_API_KEY: 'cle-de-test',
+      // et le stockage de Supabase aussi : cette adresse n'est jamais appelée
+      SUPABASE_URL: 'https://stockage-de-test.supabase.co',
+      SUPABASE_SECRET_KEY: 'cle-de-test',
     },
     // les migrations sont appliquées à la base de test avant le premier test
     globalSetup: ['./test/global-setup.ts'],

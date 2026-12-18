@@ -25,6 +25,15 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   RESEND_API_KEY: string;
+
+  // le projet Supabase dont le stockage garde les visuels déposés, et sa clé secrète (sb_secret_…),
+  // que seul le back connaît
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  SUPABASE_URL: string;
+
+  @IsString()
+  @IsNotEmpty()
+  SUPABASE_SECRET_KEY: string;
 }
 
 export function validateEnvironment(
