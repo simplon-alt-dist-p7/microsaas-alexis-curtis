@@ -180,7 +180,7 @@ describe('Les projets', () => {
       });
     });
 
-    it('pose les éléments de départ du modèle Sombre, au recto et au verso de la J-card', async () => {
+    it('pose les éléments de départ du modèle Sombre, au recto et au verso de la J-card, puis sur les étiquettes', async () => {
       const { sessionToken } = await connectedUser();
 
       await createProject(sessionToken, {
@@ -202,12 +202,13 @@ describe('Les projets', () => {
       });
       const image = (
         number: number,
+        surface: string,
         visualFile: string,
         darkened: boolean,
       ) => ({
         number,
         type: 'image',
-        surface: 'jcard_front',
+        surface,
         displayedData: null,
         visualFile,
         darkened,
@@ -226,16 +227,25 @@ describe('Les projets', () => {
         darkened: null,
         stackRank: number,
       });
-      // l'image de couverture tout au fond, assombrie, puis la barre au-dessus du titre
+      // l'image de couverture tout au fond, assombrie, puis la barre au-dessus du titre ; sur
+      // chaque étiquette, le badge de sa face, le titre, les mentions et la durée de la face
       expect(elements).toEqual([
-        image(1, 'library/grain', true),
-        image(2, 'library/bar', false),
+        image(1, 'jcard_front', 'library/grain', true),
+        image(2, 'jcard_front', 'library/bar', false),
         linkedBlock(3, 'jcard_front', 'title'),
         linkedBlock(4, 'jcard_front', 'duration_a'),
         linkedBlock(5, 'jcard_front', 'title'),
         linkedBlock(6, 'jcard_front', 'tracklist_a'),
         linkedBlock(7, 'jcard_front', 'notes'),
         linkedBlock(8, 'jcard_back', 'tracklist_b'),
+        image(9, 'label_a', 'library/side-a', false),
+        linkedBlock(10, 'label_a', 'title'),
+        linkedBlock(11, 'label_a', 'notes'),
+        linkedBlock(12, 'label_a', 'duration_a'),
+        image(13, 'label_b', 'library/side-b', false),
+        linkedBlock(14, 'label_b', 'title'),
+        linkedBlock(15, 'label_b', 'notes'),
+        linkedBlock(16, 'label_b', 'duration_b'),
       ]);
     });
 
@@ -344,8 +354,8 @@ describe('Les projets', () => {
 
       const { elements, ...project } = response.body as ProjectRead;
       expect(response.status).toBe(200);
-      // les éléments de la J-card sont décrits par le test suivant
-      expect(elements).toHaveLength(8);
+      // les éléments sont décrits par les tests suivants
+      expect(elements).toHaveLength(16);
       expect(project).toEqual({
         id: projectId,
         title: 'Nuit blanche',
@@ -384,7 +394,7 @@ describe('Les projets', () => {
       });
     });
 
-    it('rend les éléments de la J-card dans leur ordre d’empilement, cotes en millimètres', async () => {
+    it('rend les éléments dans leur ordre d’empilement, cotes en millimètres', async () => {
       const { sessionToken } = await connectedUser();
       await createProject(sessionToken, {
         title: 'Nuit blanche',
@@ -394,17 +404,17 @@ describe('Les projets', () => {
       // le titre de la façade passe tout devant : la lecture suit les rangs, pas les numéros
       await prisma.element.update({
         where: { projectId_number: { projectId, number: 3 } },
-        data: { stackRank: 9 },
+        data: { stackRank: 17 },
       });
 
       const response = await readProject(sessionToken, projectId);
 
       const { elements } = response.body as ProjectRead;
       expect(elements.map((element) => element.number)).toEqual([
-        1, 2, 4, 5, 6, 7, 8, 3,
+        1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 3,
       ]);
       // une cote décimale de la base revient en nombre
-      expect(elements[7]).toEqual({
+      expect(elements[15]).toEqual({
         number: 3,
         type: 'linked_block',
         displayedData: 'title',
@@ -414,7 +424,7 @@ describe('Les projets', () => {
         widthMm: 89.6,
         heightMm: 9,
         rotationDegrees: 0,
-        stackRank: 9,
+        stackRank: 17,
         // tenu sur la façade, à 3 mm de ses bords ; un bloc lié n'a pas de définition
         crossesFold: false,
         crossesWindow: false,
@@ -423,7 +433,7 @@ describe('Les projets', () => {
       });
     });
 
-    it('ne signale aucun élément de départ', async () => {
+    it('ne signale aucun élément de départ, sur la J-card comme sur les étiquettes', async () => {
       const { sessionToken } = await connectedUser();
       await createProject(sessionToken, {
         title: 'Nuit blanche',
@@ -716,10 +726,18 @@ describe('Les projets', () => {
       showDurations: true,
     };
 
-    // Les ordonnées des éléments de départ, du premier au huitième : l'image de couverture, la
-    // barre, le titre, la durée de la face A, le titre du dos, la liste de la face A et les
-    // mentions au recto ; la liste de la face B au verso.
-    const ORDINATES_AT_CREATION = [0, 23, 30, 55.3, 68.75, 80.5, 80.5, 6];
+    // Les ordonnées des éléments de départ de la J-card, du premier au huitième : l'image de
+    // couverture, la barre, le titre, la durée de la face A, le titre du dos, la liste de la face A
+    // et les mentions au recto ; la liste de la face B au verso.
+    const JCARD_ORDINATES_AT_CREATION = [0, 23, 30, 55.3, 68.75, 80.5, 80.5, 6];
+    // Puis ceux de chaque étiquette : le badge, le titre, les mentions et la durée.
+    const STICKER_ORDINATES_AT_CREATION = [
+      19.55, 5, 34.56, 34.56, 19.55, 5, 34.56, 34.56,
+    ];
+    const ORDINATES_AT_CREATION = [
+      ...JCARD_ORDINATES_AT_CREATION,
+      ...STICKER_ORDINATES_AT_CREATION,
+    ];
 
     // Un projet « Nuit blanche » de l'utilisateur connecté : la session et l'identifiant.
     async function ownProject(): Promise<{
@@ -984,9 +1002,18 @@ describe('Les projets', () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toMatchObject({ panelCount: 5 });
-      // 63,4125 et 61,825 mm de volets intérieurs, soit 125,2375 mm, gardés au centième
+      // 63,4125 et 61,825 mm de volets intérieurs, soit 125,2375 mm, gardés au centième ; les
+      // étiquettes ne bougent pas
       expect(await savedOrdinates(projectId)).toEqual([
-        125.24, 148.24, 155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
+        125.24,
+        148.24,
+        155.24,
+        180.54,
+        193.99,
+        205.74,
+        205.74,
+        131.24,
+        ...STICKER_ORDINATES_AT_CREATION,
       ]);
     });
 
@@ -1033,7 +1060,15 @@ describe('Les projets', () => {
         jcardTitle: 'Nuit blanche',
       });
       expect(await savedOrdinates(projectId)).toEqual([
-        63.41, 86.41, 10, 118.71, 132.16, 143.91, 143.91, 69.41,
+        63.41,
+        86.41,
+        10,
+        118.71,
+        132.16,
+        143.91,
+        143.91,
+        69.41,
+        ...STICKER_ORDINATES_AT_CREATION,
       ]);
     });
 
@@ -1196,7 +1231,7 @@ describe('Les projets', () => {
         await prisma.element.create({
           data: {
             projectId,
-            number: 9,
+            number: 17,
             type: 'text',
             surface: 'jcard_back',
             posXMm: 10,
@@ -1204,7 +1239,7 @@ describe('Les projets', () => {
             widthMm: 60,
             heightMm: 10,
             rotationDegrees: 0,
-            stackRank: 9,
+            stackRank: 17,
             content: 'Pour Théo',
           },
         });
@@ -1224,12 +1259,14 @@ describe('Les projets', () => {
           panelCount: 4,
           showDurations: false,
         });
-        // les six blocs de départ, sous le volet intérieur de 63,41 mm ; le texte n'est plus là
-        expect(await savedOrdinates(projectId)).toEqual(
-          ORDINATES_AT_CREATION.map(
+        // les éléments des étiquettes restent ; ceux de départ de la J-card prennent les numéros
+        // suivants, sous le volet intérieur de 63,41 mm ; le texte n'est plus là
+        expect(await savedOrdinates(projectId)).toEqual([
+          ...STICKER_ORDINATES_AT_CREATION,
+          ...JCARD_ORDINATES_AT_CREATION.map(
             (ordinate) => Math.round((ordinate + 63.4125) * 100) / 100,
           ),
-        );
+        ]);
         expect(await stickerBackgrounds(projectId)).toEqual([
           '#F9F9F6',
           '#F9F9F6',

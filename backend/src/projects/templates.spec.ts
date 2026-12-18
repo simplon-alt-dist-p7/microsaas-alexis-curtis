@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { STARTING_ELEMENTS, TEMPLATES } from './templates.js';
+import {
+  STARTING_ELEMENTS,
+  STICKER_STARTING_ELEMENTS,
+  TEMPLATES,
+} from './templates.js';
 
 describe('Les modèles de départ', () => {
   it('donnent à chaque modèle le jeu typographique de son nom, et sa palette', () => {
@@ -43,5 +47,28 @@ describe('Les modèles de départ', () => {
     });
     // la barre se tient au-dessus du titre de la façade
     expect(bar.posYMm + bar.heightMm).toBeLessThan(title.posYMm);
+  });
+
+  it('posent les mêmes éléments sur les deux étiquettes, chacune avec le badge et la durée de sa face', () => {
+    const sideA = STICKER_STARTING_ELEMENTS.slice(0, 4);
+    const sideB = STICKER_STARTING_ELEMENTS.slice(4);
+
+    expect(STICKER_STARTING_ELEMENTS).toHaveLength(8);
+    expect(sideA[0]).toMatchObject({
+      type: 'image',
+      visualFile: 'library/side-a',
+      surface: 'label_a',
+    });
+    expect(sideB[0]).toMatchObject({
+      type: 'image',
+      visualFile: 'library/side-b',
+      surface: 'label_b',
+    });
+    expect(sideA[3]).toMatchObject({ displayedData: 'duration_a' });
+    expect(sideB[3]).toMatchObject({ displayedData: 'duration_b' });
+    // les mêmes cadres sur les deux étiquettes
+    expect(sideB.map((element) => element.posYMm)).toEqual(
+      sideA.map((element) => element.posYMm),
+    );
   });
 });

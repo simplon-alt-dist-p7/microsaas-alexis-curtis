@@ -1,5 +1,9 @@
 import type { Element } from '../elements/element.js';
-import { placeStartingElement, TEMPLATES } from './templates.js';
+import {
+  placeStartingElement,
+  STICKER_STARTING_ELEMENTS,
+  TEMPLATES,
+} from './templates.js';
 
 // Un nouveau projet part du modèle Sombre (SPECS § 2.2) : sa palette, son jeu typographique et ses
 // éléments de départ, une J-card de 3 volets à rabat standard et une liste numérotée avec les durées.
@@ -24,10 +28,11 @@ export const NEW_STICKER_SETTINGS = {
   windowShape: 'round',
 };
 
-// Les éléments de départ d'un nouveau projet, numérotés de 1 à 8 et empilés dans cet ordre, sans
-// rotation : l'image de couverture tout au fond.
+// Les éléments de départ d'un nouveau projet, numérotés de 1 à 16 et empilés dans cet ordre, sans
+// rotation : ceux de la J-card, l'image de couverture tout au fond, puis ceux des étiquettes.
 export function newProjectElements(): Element[] {
-  return DARK.elements.map((element, index) =>
+  const startingElements = [...DARK.elements, ...STICKER_STARTING_ELEMENTS];
+  return startingElements.map((element, index) =>
     placeStartingElement(element, {
       number: index + 1,
       surface: element.surface,

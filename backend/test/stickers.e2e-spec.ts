@@ -20,6 +20,7 @@ const STICKERS_AT_CREATION = ['A #1A1C1B round', 'B #1A1C1B round'];
 // La réponse d'une écriture, telle que les tests la lisent.
 type ProjectRead = {
   stickers: { side: string; backgroundColor: string; windowShape: string }[];
+  elements: { number: number; leavesSafeArea: boolean }[];
 };
 
 // Test d'intégration des étiquettes d'un projet (US-09) : la vraie application et la vraie base de
@@ -139,6 +140,17 @@ describe('Les étiquettes d’un projet', () => {
         'A #B81211 square',
         'B #1A1C1B round',
       ]);
+    });
+
+    it('signale les éléments que la fenêtre rectangulaire, plus courte, rapproche du bas', async () => {
+      const response = await updateSticker('A', { windowShape: 'square' });
+
+      // sur l'étiquette A, les mentions (11) et la durée (12) ; le titre (10) reste loin des bords
+      const { elements } = response.body as ProjectRead;
+      const flagged = elements
+        .filter((element) => element.leavesSafeArea)
+        .map((element) => element.number);
+      expect(flagged).toEqual([11, 12]);
     });
   });
 

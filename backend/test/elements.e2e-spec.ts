@@ -15,7 +15,8 @@ const OWNER_EMAIL = 'marie.dubois@example.com';
 const OTHER_EMAIL = 'sam.carter@example.com';
 
 // Test d'intégration des éléments d'un projet (US-06) : la vraie application et la vraie base
-// de test. Un nouveau projet a huit éléments de départ, numérotés et empilés de 1 à 8.
+// de test. Un nouveau projet a seize éléments de départ, numérotés et empilés de 1 à 16 : huit sur
+// la J-card, puis quatre sur chaque étiquette.
 describe('Les éléments d’un projet', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -130,18 +131,16 @@ describe('Les éléments d’un projet', () => {
     heightMm: 9,
     rotationDegrees: 0,
   };
-  const STACK_AT_CREATION = [
-    '1:1',
-    '2:2',
-    '3:3',
-    '4:4',
-    '5:5',
-    '6:6',
-    '7:7',
-    '8:8',
-  ];
-  // un nouvel élément prend le numéro qui suit les huit éléments de départ
-  const NEW_NUMBER = 9;
+  // La pile attendue, du fond vers le dessus : « rang:numéro » pour ces numéros, dans cet ordre.
+  function stackOf(numbers: number[]): string[] {
+    return numbers.map((number, index) => `${index + 1}:${number}`);
+  }
+  // les seize éléments de départ : huit sur la J-card, puis quatre sur chaque étiquette
+  const STACK_AT_CREATION = stackOf(
+    Array.from({ length: 16 }, (_, index) => index + 1),
+  );
+  // un nouvel élément prend le numéro qui suit les seize éléments de départ
+  const NEW_NUMBER = 17;
 
   describe('Le cadre d’un élément', () => {
     it('déplace, redimensionne et fait pivoter un élément', async () => {
@@ -210,49 +209,29 @@ describe('Les éléments d’un projet', () => {
 
   describe('La pile des éléments', () => {
     it('passe un élément tout devant : les autres descendent d’un rang', async () => {
-      const response = await write('patch', FRONT_TITLE, { stackRank: 8 });
+      const response = await write('patch', FRONT_TITLE, { stackRank: 16 });
 
       expect(response.status).toBe(200);
-      expect(await savedStack()).toEqual([
-        '1:1',
-        '2:2',
-        '3:4',
-        '4:5',
-        '5:6',
-        '6:7',
-        '7:8',
-        '8:3',
-      ]);
+      expect(await savedStack()).toEqual(
+        stackOf([1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 3]),
+      );
     });
 
     it('passe un élément tout au fond : les autres montent d’un rang', async () => {
       await write('patch', 8, { stackRank: 1 });
 
-      expect(await savedStack()).toEqual([
-        '1:8',
-        '2:1',
-        '3:2',
-        '4:3',
-        '5:4',
-        '6:5',
-        '7:6',
-        '8:7',
-      ]);
+      expect(await savedStack()).toEqual(
+        stackOf([8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16]),
+      );
     });
 
     it('supprime un élément : les suivants descendent d’un rang, sans trou', async () => {
       const response = await write('delete', 2);
 
       expect(response.status).toBe(200);
-      expect(await savedStack()).toEqual([
-        '1:1',
-        '2:3',
-        '3:4',
-        '4:5',
-        '5:6',
-        '6:7',
-        '7:8',
-      ]);
+      expect(await savedStack()).toEqual(
+        stackOf([1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]),
+      );
     });
   });
 
@@ -497,7 +476,7 @@ describe('Les éléments d’un projet', () => {
     it('répond 404 à un élément inconnu ou à un rang hors de la pile', async () => {
       expect((await write('patch', 99, { posXMm: 10 })).status).toBe(404);
       expect((await write('delete', 99)).status).toBe(404);
-      expect((await write('patch', 1, { stackRank: 9 })).status).toBe(404);
+      expect((await write('patch', 1, { stackRank: 17 })).status).toBe(404);
       expect(await savedStack()).toEqual(STACK_AT_CREATION);
     });
 
