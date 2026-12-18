@@ -70,6 +70,6 @@ Curtis annonce pour chaque option le nombre de feuilles, le nombre de passages e
 
 ### 2.5 Supports et grammages
 
-- À l'écran d'export, Curtis propose un support et un grammage pour chaque pièce. Le grammage de la J-card est contraint par le nombre de volets : 200 à 250 g/m² jusqu'à 4 volets, 200 g/m² au maximum à 5, parce que le boîtier n'offre que 14 mm intérieurs dont la cassette occupe 12,7 et que chaque pli ajoute de l'épaisseur.
-- Trois supports pour la J-card : papier ordinaire (80 à 120 g/m², le plus simple, moins rigide), cartonné, papier photo ; trois pour les étiquettes : papier ordinaire à coller, vinyle adhésif, papier photo autocollant.
+- À l'écran d'export, Curtis propose un support et un grammage pour chaque pièce : le cartonné pour la J-card, le vinyle adhésif pour les étiquettes. Le grammage de la J-card est contraint par le nombre de volets : 200 à 250 g/m² jusqu'à 4 volets, 200 g/m² au maximum à 5, parce que le boîtier n'offre que 14 mm intérieurs dont la cassette occupe 12,7 et que chaque pli ajoute de l'épaisseur.
+- Trois supports pour la J-card : papier ordinaire (80 à 120 g/m², le plus simple, moins rigide), cartonné, papier photo (180 à 230 g/m²) ; trois pour les étiquettes : papier ordinaire à coller, vinyle adhésif, papier photo autocollant.
 - **La finition mate ou brillante est un choix de l'utilisateur : Curtis ne la recommande pas.** Curtis ne cite jamais de marque ni de référence produit.
