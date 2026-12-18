@@ -41,6 +41,17 @@ describe('Les lignes d’un bloc lié', () => {
     ]);
   });
 
+  it('n’imprime rien pour une face sans titre, pas même son nom', () => {
+    const project = {
+      ...NUIT_BLANCHE,
+      tracks: NUIT_BLANCHE.tracks.filter(
+        (track) => track.listeningSide === 'A',
+      ),
+    };
+
+    expect(linesOf('tracklist_b', project, PRINTED)).toEqual([]);
+  });
+
   it('retire les numéros et les durées quand le projet les retire', () => {
     const project = {
       ...NUIT_BLANCHE,

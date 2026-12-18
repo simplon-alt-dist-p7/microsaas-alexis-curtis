@@ -33,10 +33,15 @@ function tracklistLines(
   side: ListeningSide,
   printed: PrintedTexts,
 ): TextLine[] {
+  const tracks = tracksOfSide(project, side);
+  // une face sans titre n'imprime rien, pas même son nom : seul, il remplirait tout le cadre
+  if (tracks.length === 0) {
+    return [];
+  }
   const lines: TextLine[] = [
     { key: 'heading', start: printed.sideHeading(side), end: null },
   ];
-  for (const [index, track] of tracksOfSide(project, side).entries()) {
+  for (const [index, track] of tracks.entries()) {
     const number = String(index + 1).padStart(2, '0');
     lines.push({
       key: `track-${track.id}`,

@@ -265,6 +265,32 @@ describe('La composition de la J-card', () => {
     );
   });
 
+  it('n’imprime rien d’une face sans titre, mais nomme sa liste par sa face', async () => {
+    // Préparer : tous les titres sont sur la face A
+    const project = {
+      ...NUIT_BLANCHE,
+      tracks: NUIT_BLANCHE.tracks.filter(
+        (track) => track.listeningSide === 'A',
+      ),
+    };
+    apiReplies([{ status: 200, body: project, version: '"1"' }]);
+    const user = userEvent.setup();
+    renderWithProviders(<Jcard />);
+    const column = await elementsColumn();
+
+    // Agir
+    await user.click(screen.getByRole('radio', { name: 'Verso' }));
+
+    // Vérifier
+    const verso = screen.getByRole('img', { name: 'Verso de la J-card' });
+    expect(within(verso).queryByText('FACE B')).not.toBeInTheDocument();
+    expect(
+      within(column)
+        .getAllByRole('button', { pressed: false })
+        .map((button) => button.textContent),
+    ).toEqual(['Liste des titres · Face B · Façade']);
+  });
+
   it('signale en mots un élément à cheval sur un pli, dans la liste et dans son panneau', async () => {
     // Préparer : l'API dit que le titre de la façade franchit un pli
     apiReplies([
