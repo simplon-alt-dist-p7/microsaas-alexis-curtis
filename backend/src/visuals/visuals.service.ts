@@ -4,9 +4,9 @@ import sharp from 'sharp';
 import { StorageService } from '../storage/storage.service.js';
 import {
   storageFolderOf,
-  storagePathOf,
   visualDetailsOf,
   visualFileOf,
+  VISUALS_BUCKET,
 } from './visual-file.js';
 
 // Un visuel déposé pèse 5 Mo au plus (SPECS § 2.2) : au-delà, la route répond 413.
@@ -58,21 +58,20 @@ export class VisualsService {
       normalized.info.width,
       normalized.info.height,
     );
-    await this.storageService.upload(
-      storagePathOf(visualFile),
-      normalized.data,
-      'image/webp',
-    );
+    await this.storageService.upload(visualFile, normalized.data, 'image/webp');
     return this.toVisual(visualFile);
   }
 
   // Les visuels de l'utilisateur, du plus ancien au plus récent, réutilisables d'un projet à
   // l'autre.
   async visualsOf(userId: number): Promise<Visual[]> {
-    const files = await this.storageService.list(storageFolderOf(userId));
+    const files = await this.storageService.list(
+      VISUALS_BUCKET,
+      storageFolderOf(userId),
+    );
     const visualFiles: string[] = [];
     for (const file of files) {
-      const visualFile = `visuals/${storageFolderOf(userId)}/${file.name}`;
+      const visualFile = `${VISUALS_BUCKET}/${storageFolderOf(userId)}/${file.name}`;
       // le stockage peut ranger d'autres fichiers dans le dossier : seuls les visuels comptent
       if (visualDetailsOf(visualFile) !== null) {
         visualFiles.push(visualFile);
@@ -108,7 +107,7 @@ export class VisualsService {
       throw new Error(`Référence de visuel mal formée : ${visualFile}`);
     }
     const url = await this.storageService.signedUrl(
-      storagePathOf(visualFile),
+      visualFile,
       SIGNED_URL_LIFETIME_SECONDS,
     );
     return {

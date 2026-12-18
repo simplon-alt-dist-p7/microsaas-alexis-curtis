@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-// Le seul bucket de Curtis : privé, il garde les visuels déposés, rangés par utilisateur.
-const BUCKET = 'visuals';
-
 // Un fichier du stockage, tel que la liste le rend.
 export type StoredFile = { name: string };
 
 // Le stockage des fichiers (Supabase Storage), appelé par son API HTTP : le seul endroit du back
 // qui lui parle (ARCHITECTURE § 1). La clé secrète va dans l'en-tête apikey, comme le demande la
 // documentation de Supabase ; elle ne quitte jamais le back.
+// Un fichier se désigne par son bucket puis son chemin : « visuals/7/….webp » pour un visuel
+// déposé, « exports/7/….pdf » pour un PDF exporté. Les deux buckets sont privés, et chacun range
+// ses fichiers par utilisateur.
 @Injectable()
 export class StorageService {
   private readonly storageUrl: string;
@@ -22,20 +22,20 @@ export class StorageService {
 
   // Range un fichier ; un chemin déjà pris est refusé par le stockage, rien n'est écrasé.
   async upload(
-    path: string,
+    file: string,
     content: Buffer,
     contentType: string,
   ): Promise<void> {
-    await this.call(`/object/${BUCKET}/${path}`, {
+    await this.call(`/object/${file}`, {
       method: 'POST',
       headers: { 'Content-Type': contentType },
       body: new Uint8Array(content),
     });
   }
 
-  // Les fichiers d'un dossier, du plus ancien au plus récent.
-  async list(folder: string): Promise<StoredFile[]> {
-    const response = await this.call(`/object/list/${BUCKET}`, {
+  // Les fichiers d'un dossier d'un bucket, du plus ancien au plus récent.
+  async list(bucket: string, folder: string): Promise<StoredFile[]> {
+    const response = await this.call(`/object/list/${bucket}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -51,8 +51,8 @@ export class StorageService {
 
   // Un lien de lecture d'un fichier privé, valable quelques minutes : le navigateur lit le fichier
   // sans jamais connaître la clé (ARCHITECTURE, stockage fichiers).
-  async signedUrl(path: string, lifetimeSeconds: number): Promise<string> {
-    const response = await this.call(`/object/sign/${BUCKET}/${path}`, {
+  async signedUrl(file: string, lifetimeSeconds: number): Promise<string> {
+    const response = await this.call(`/object/sign/${file}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ expiresIn: lifetimeSeconds }),

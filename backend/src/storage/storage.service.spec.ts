@@ -33,10 +33,10 @@ describe('Le stockage des fichiers', () => {
     };
   }
 
-  it('range un fichier dans le bucket des visuels, la clé secrète dans l’en-tête apikey', async () => {
+  it('range un fichier dans son bucket, la clé secrète dans l’en-tête apikey', async () => {
     fetchMock.mockResolvedValue(Response.json({ Key: 'visuals/7/a.webp' }));
 
-    await storage.upload('7/a.webp', Buffer.from('RIFF'), 'image/webp');
+    await storage.upload('visuals/7/a.webp', Buffer.from('RIFF'), 'image/webp');
 
     const { url, init } = sentRequest();
     expect(url).toBe(
@@ -50,12 +50,12 @@ describe('Le stockage des fichiers', () => {
     expect(init.body).toEqual(new Uint8Array(Buffer.from('RIFF')));
   });
 
-  it('liste les fichiers d’un dossier, du plus ancien au plus récent', async () => {
+  it('liste les fichiers d’un dossier d’un bucket, du plus ancien au plus récent', async () => {
     fetchMock.mockResolvedValue(
       Response.json([{ name: 'a.webp', id: '1', metadata: { size: 10 } }]),
     );
 
-    const files = await storage.list('7');
+    const files = await storage.list('visuals', '7');
 
     const { url, json } = sentRequest();
     expect(url).toBe(
@@ -75,7 +75,7 @@ describe('Le stockage des fichiers', () => {
       Response.json({ signedURL: '/object/sign/visuals/7/a.webp?token=jeton' }),
     );
 
-    const url = await storage.signedUrl('7/a.webp', 600);
+    const url = await storage.signedUrl('visuals/7/a.webp', 600);
 
     expect(sentRequest().url).toBe(
       'https://projet.supabase.co/storage/v1/object/sign/visuals/7/a.webp',
@@ -90,7 +90,7 @@ describe('Le stockage des fichiers', () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 400 }));
 
     await expect(
-      storage.upload('7/a.webp', Buffer.from('RIFF'), 'image/webp'),
+      storage.upload('visuals/7/a.webp', Buffer.from('RIFF'), 'image/webp'),
     ).rejects.toThrow('HTTP 400');
   });
 });
