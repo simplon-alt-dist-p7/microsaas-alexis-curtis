@@ -169,65 +169,6 @@
   @include typography.label-md;
 }
 
-// Les choix de la forme : une case par valeur, de 64 px de haut, foncée quand elle est choisie
-// (maquette D04). Deux ou trois cases côte à côte, de même largeur.
-.choices {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: var(--space-sm);
-}
-
-.choice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: rem(64);
-  padding: var(--space-md) 0;
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  background-color: var(--surface-lowest);
-  color: var(--text-primary);
-  text-align: center;
-  cursor: pointer;
-}
-
-.choice:has(:checked) {
-  border-color: var(--text-primary);
-  background-color: var(--text-primary);
-  color: var(--text-inverse);
-}
-
-// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
-.choice:has(:focus-visible) {
-  outline: 3px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-// État désactivé de la maquette, comme un bouton : lisible, à 38 % d'opacité.
-.choice:has(:disabled) {
-  opacity: 0.38;
-  cursor: not-allowed;
-}
-
-.radio {
-  @include visually-hidden;
-}
-
-.choiceName {
-  @include typography.mono-data;
-}
-
-.choiceDetail {
-  color: var(--text-muted);
-  @include typography.mono-label-xs;
-}
-
-.choice:has(:checked) .choiceDetail {
-  color: inherit;
-}
-
 // La liste des éléments, du dessus vers le fond (D04) : une ligne par élément, qui le sélectionne.
 .elementList {
   display: flex;
@@ -465,6 +406,11 @@
 .surfaceChoice:has(:focus-visible) {
   outline: 3px solid var(--text-primary);
   outline-offset: 2px;
+}
+
+// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
+.radio {
+  @include visually-hidden;
 }
 
 // « + Texte » (D04) : une action discrète, puis le choix de ce qu'on pose.

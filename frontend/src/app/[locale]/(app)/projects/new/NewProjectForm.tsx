@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import * as z from 'zod';
 import Button from '@/components/Button/Button';
+import ChoiceCards from '@/components/ChoiceCards/ChoiceCards';
 import Preferences from '@/components/Preferences/Preferences';
 import TextField from '@/components/TextField/TextField';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -22,14 +23,15 @@ const FORMATS = [
   { code: 'C60', minutesPerSide: 30 },
   { code: 'C90', minutesPerSide: 45 },
 ] as const;
-const DEFAULT_FORMAT = 'C60';
+type FormatCode = (typeof FORMATS)[number]['code'];
+const DEFAULT_FORMAT: FormatCode = 'C60';
 
 // La longueur maximale de l'API (CreateProjectDto), celle de t_projects.project_title.
 const TITLE_MAX_LENGTH = 100;
 
 type NewProject = {
   title: string;
-  formatCode: (typeof FORMATS)[number]['code'];
+  formatCode: FormatCode;
 };
 
 function createProject(newProject: NewProject): Promise<void> {
@@ -41,6 +43,8 @@ export default function NewProjectForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // le format que montrent les cases ; le formulaire l'envoie avec le titre
+  const [formatCode, setFormatCode] = useState(DEFAULT_FORMAT);
   const creation = useMutation({
     mutationFn: createProject,
     onSuccess: async () => {
@@ -112,27 +116,19 @@ export default function NewProjectForm() {
             autoComplete="off"
             error={fieldErrors.title}
           />
-          {/* Des boutons radio, comme le veut un choix unique : le clavier passe d'un
-              format à l'autre avec les flèches, et chacun s'annonce avec sa durée. */}
           <fieldset className={styles.formats}>
             <legend className={styles.legend}>{t('format')}</legend>
-            <div className={styles.formatChoices}>
-              {FORMATS.map((format) => (
-                <label key={format.code} className={styles.formatChoice}>
-                  <input
-                    type="radio"
-                    name="formatCode"
-                    value={format.code}
-                    defaultChecked={format.code === DEFAULT_FORMAT}
-                    className={styles.radio}
-                  />
-                  <span className={styles.formatCode}>{format.code}</span>{' '}
-                  <span className={styles.formatSides}>
-                    {t('sides', { minutes: format.minutesPerSide })}
-                  </span>
-                </label>
-              ))}
-            </div>
+            <ChoiceCards
+              name="formatCode"
+              choices={FORMATS.map((format) => ({
+                value: format.code,
+                name: format.code,
+                detail: t('sides', { minutes: format.minutesPerSide }),
+              }))}
+              checkedValue={formatCode}
+              onChange={setFormatCode}
+              variant="form"
+            />
           </fieldset>
         </div>
         <div className={styles.actionBar}>

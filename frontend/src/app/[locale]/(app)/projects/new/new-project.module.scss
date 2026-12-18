@@ -1,7 +1,6 @@
 @use '../../../../../styles/breakpoints' as *;
 @use '../../../../../styles/rem' as *;
 @use '../../../../../styles/typography';
-@use '../../../../../styles/visually-hidden' as *;
 
 @media (min-width: $desktop) {
   .mobileBar {
@@ -92,56 +91,6 @@
   padding: 0;
   color: var(--text-muted);
   @include typography.mono-label-sm;
-}
-
-.formatChoices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-md);
-}
-
-// Une case par format, de 76 px de haut ; la case choisie passe en foncé (maquette M04).
-.formatChoice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: rem(76);
-  padding: var(--space-md) 0;
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  background-color: var(--surface-lowest);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.formatChoice:has(:checked) {
-  border-color: var(--text-primary);
-  background-color: var(--text-primary);
-  color: var(--text-inverse);
-}
-
-// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
-.formatChoice:has(:focus-visible) {
-  outline: 3px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-.radio {
-  @include visually-hidden;
-}
-
-.formatCode {
-  @include typography.mono-data;
-}
-
-.formatSides {
-  color: var(--text-muted);
-  @include typography.label-md;
-}
-
-.formatChoice:has(:checked) .formatSides {
-  color: inherit;
 }
 
 // Le message d'un refus de l'API ; vide, il ne prend pas de place.

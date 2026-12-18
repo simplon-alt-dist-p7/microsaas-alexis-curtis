@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
+import ChoiceCards from '@/components/ChoiceCards/ChoiceCards';
 import {
   FLAP_TYPES,
   INSERT_TYPES,
@@ -15,9 +16,8 @@ import { FLAP_LENGTHS_MM, jcardLengthMm } from './jcard-shape';
 import styles from './jcard.module.scss';
 import { useFailureMessage } from './useFailureMessage';
 
-// La forme de la J-card (maquette D04) : son insert, son rabat et son nombre de volets. Des
-// boutons radio, comme le veut un choix unique : le clavier passe d'une valeur à l'autre avec
-// les flèches. Chaque choix s'enregistre aussitôt, et l'aperçu se redessine à la nouvelle cote.
+// La forme de la J-card (maquette D04) : son insert, son rabat et son nombre de volets. Chaque
+// choix s'enregistre aussitôt, et l'aperçu se redessine à la nouvelle cote.
 export default function ShapeSettings({
   project,
 }: Readonly<{ project: Project }>) {
@@ -70,26 +70,17 @@ export default function ShapeSettings({
         <legend className={styles.settingsLabel}>
           {t('settings.insertType')}
         </legend>
-        <div className={styles.choices}>
-          {INSERT_TYPES.map((type) => (
-            <label key={type} className={styles.choice}>
-              <input
-                type="radio"
-                name="insertType"
-                value={type}
-                checked={type === insertType}
-                onChange={() => insertWrite.mutate(type)}
-                className={styles.radio}
-              />
-              <span className={styles.choiceName}>
-                {t(`settings.insertTypes.${type}.name`)}
-              </span>{' '}
-              <span className={styles.choiceDetail}>
-                {t(`settings.insertTypes.${type}.detail`)}
-              </span>
-            </label>
-          ))}
-        </div>
+        <ChoiceCards
+          name="insertType"
+          choices={INSERT_TYPES.map((type) => ({
+            value: type,
+            name: t(`settings.insertTypes.${type}.name`),
+            detail: t(`settings.insertTypes.${type}.detail`),
+          }))}
+          checkedValue={insertType}
+          onChange={(type) => insertWrite.mutate(type)}
+          variant="settings"
+        />
         {/* L'avertissement relève de l'interface (RG-07) : il s'affiche au choix de la U-card. */}
         {insertType === 'ucard' && (
           <p className={styles.settingsHint}>{t('settings.ucardHint')}</p>
@@ -103,26 +94,17 @@ export default function ShapeSettings({
         <legend className={styles.settingsLabel}>
           {t('settings.flapType')}
         </legend>
-        <div className={styles.choices}>
-          {FLAP_TYPES.map((type) => (
-            <label key={type} className={styles.choice}>
-              <input
-                type="radio"
-                name="flapType"
-                value={type}
-                checked={type === flapType}
-                onChange={() => flapWrite.mutate(type)}
-                className={styles.radio}
-              />
-              <span className={styles.choiceName}>
-                {t(`settings.flapTypes.${type}`)}
-              </span>{' '}
-              <span className={styles.choiceDetail}>
-                {millimetres(FLAP_LENGTHS_MM[type])}
-              </span>
-            </label>
-          ))}
-        </div>
+        <ChoiceCards
+          name="flapType"
+          choices={FLAP_TYPES.map((type) => ({
+            value: type,
+            name: t(`settings.flapTypes.${type}`),
+            detail: millimetres(FLAP_LENGTHS_MM[type]),
+          }))}
+          checkedValue={flapType}
+          onChange={(type) => flapWrite.mutate(type)}
+          variant="settings"
+        />
         {flapHint !== '' && (
           <p id={flapHintId} className={styles.settingsHint}>
             {flapHint}
@@ -133,29 +115,20 @@ export default function ShapeSettings({
         <legend className={styles.settingsLabel}>
           {t('settings.panelCount')}
         </legend>
-        <div className={styles.choices}>
-          {PANEL_COUNTS.map((count) => (
-            <label key={count} className={styles.choice}>
-              <input
-                type="radio"
-                name="panelCount"
-                value={count}
-                checked={count === panelCount}
-                onChange={() => panelsWrite.mutate(count)}
-                className={styles.radio}
-              />
-              <span className={styles.choiceName}>
-                {t('settings.panels', { count })}
-              </span>{' '}
-              {/* la longueur dépliée, avec l'insert et le rabat choisis */}
-              <span className={styles.choiceDetail}>
-                {millimetres(
-                  jcardLengthMm({ insertType, flapType, panelCount: count }),
-                )}
-              </span>
-            </label>
-          ))}
-        </div>
+        <ChoiceCards
+          name="panelCount"
+          choices={PANEL_COUNTS.map((count) => ({
+            value: count,
+            name: t('settings.panels', { count }),
+            // la longueur dépliée, avec l'insert et le rabat choisis
+            detail: millimetres(
+              jcardLengthMm({ insertType, flapType, panelCount: count }),
+            ),
+          }))}
+          checkedValue={panelCount}
+          onChange={(count) => panelsWrite.mutate(count)}
+          variant="settings"
+        />
       </fieldset>
       {/* Présent dès l'affichage, vide : un lecteur d'écran annonce le texte qui y apparaît. */}
       <p role="alert" className={styles.settingsAlert}>
