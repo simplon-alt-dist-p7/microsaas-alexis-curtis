@@ -46,13 +46,13 @@ INSERT INTO t_tracks (id_project, track_position, track_title, artist_name, dura
     (3, 1, 'Kitchen Demo',       'Sam Carter',   142, 'A'),
     (3, 2, 'Window Seat',        'Sam Carter',   188, 'B');
 
-INSERT INTO t_stickers (id_project, sticker_side, background_color, rounded_corners, hub_holes) VALUES
-    (1, 'A', '#1A1C1B', true,  true),
-    (1, 'B', '#1A1C1B', true,  true),
-    (2, 'A', '#F9F9F6', false, true),
-    (2, 'B', '#FFED00', false, true),
-    (3, 'A', '#B81211', true,  false),
-    (3, 'B', '#B81211', true,  false);
+INSERT INTO t_stickers (id_project, sticker_side, background_color, window_shape) VALUES
+    (1, 'A', '#1A1C1B', 'round'),
+    (1, 'B', '#1A1C1B', 'round'),
+    (2, 'A', '#F9F9F6', 'square'),
+    (2, 'B', '#FFED00', 'square'),
+    (3, 'A', '#B81211', 'round'),
+    (3, 'B', '#B81211', 'square');
 
 -- les trois natures d'élément : bloc lié, texte, image (visuel personnel ou badge commun)
 INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x_mm, pos_y_mm,

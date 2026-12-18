@@ -108,8 +108,7 @@ model Sticker {
   projectId       Int     @map("id_project")
   side            String  @map("sticker_side") @db.Char(1)
   backgroundColor String  @map("background_color") @db.Char(7)
-  roundedCorners  Boolean @map("rounded_corners")
-  hubHoles        Boolean @map("hub_holes")
+  windowShape     String  @map("window_shape") @db.VarChar(6)
   project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "t_stickers_id_project_fk")
 
   @@unique([projectId, side], map: "t_stickers_sticker_side_uk")

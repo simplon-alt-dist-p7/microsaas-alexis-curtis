@@ -18,12 +18,10 @@ export const NEW_PROJECT_SETTINGS = {
   showDurations: true,
 };
 
-// Ses deux étiquettes, A et B, prennent la couleur de fond de la J-card,
-// avec les coins arrondis et les trous des moyeux.
+// Ses deux étiquettes, A et B, prennent la couleur de fond de la J-card, avec la fenêtre arrondie.
 export const NEW_STICKER_SETTINGS = {
   backgroundColor: DARK.palette.primary,
-  roundedCorners: true,
-  hubHoles: true,
+  windowShape: 'round',
 };
 
 // Les éléments de départ d'un nouveau projet, numérotés de 1 à 8 et empilés dans cet ordre, sans

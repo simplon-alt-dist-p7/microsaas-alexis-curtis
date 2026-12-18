@@ -9,6 +9,8 @@ import {
   Text,
 } from '../elements/element.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { Sticker } from '../stickers/sticker.js';
+import { isWindowShape } from '../stickers/sticker-shape.js';
 import { isListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
@@ -30,7 +32,8 @@ export type NewProject = {
 };
 
 // Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les réglages de
-// sa J-card, sa liste dans l'ordre, ses éléments du fond vers le dessus et le nombre de ses exports.
+// sa J-card, sa liste dans l'ordre, ses étiquettes A et B, ses éléments du fond vers le dessus et
+// le nombre de ses exports.
 const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
@@ -60,6 +63,10 @@ const PROJECT_COLUMNS = {
     },
     orderBy: { position: 'asc' },
   },
+  stickers: {
+    select: { side: true, backgroundColor: true, windowShape: true },
+    orderBy: { side: 'asc' },
+  },
   elements: {
     select: {
       number: true,
@@ -88,6 +95,12 @@ type TrackRow = {
   artist: string;
   durationSeconds: number;
   listeningSide: string;
+};
+
+type StickerRow = {
+  side: string;
+  backgroundColor: string;
+  windowShape: string;
 };
 
 // Les cotes sont des décimaux en base (numeric) : Prisma les rend en Decimal, pas en nombre.
@@ -126,6 +139,7 @@ type ProjectRow = {
   numberedTracklist: boolean;
   showDurations: boolean;
   tracks: TrackRow[];
+  stickers: StickerRow[];
   elements: ElementRow[];
   _count: { exports: number };
 };
@@ -159,6 +173,38 @@ function toTrack(row: TrackRow): Track {
     durationSeconds: row.durationSeconds,
     listeningSide: row.listeningSide,
   });
+}
+
+// Traduit une ligne de t_stickers en objet du domaine.
+function toSticker(row: StickerRow): Sticker {
+  // la base n'accepte que ces valeurs : cette vérification le rend visible à TypeScript
+  if (!isListeningSide(row.side) || !isWindowShape(row.windowShape)) {
+    throw new Error(`Étiquette inconnue : ${row.side}, ${row.windowShape}`);
+  }
+  return new Sticker({
+    side: row.side,
+    backgroundColor: row.backgroundColor,
+    windowShape: row.windowShape,
+  });
+}
+
+// Écrit les deux étiquettes d'un projet dans une transaction, chacune désignée par sa face.
+async function writeStickers(
+  transaction: Prisma.TransactionClient,
+  project: Project,
+): Promise<void> {
+  for (const sticker of project.stickers) {
+    await transaction.sticker.update({
+      where: {
+        projectId_side: { projectId: project.id, side: sticker.side },
+      },
+      data: {
+        backgroundColor: sticker.backgroundColor,
+        windowShape: sticker.windowShape,
+      },
+      select: { id: true },
+    });
+  }
 }
 
 // Écrit les éléments d'un projet dans une transaction : ceux qu'il n'a plus sont supprimés, les
@@ -255,6 +301,7 @@ function toProject(row: ProjectRow): Project {
     numberedTracklist: row.numberedTracklist,
     showDurations: row.showDurations,
     tracks: row.tracks.map(toTrack),
+    stickers: row.stickers.map(toSticker),
     elements: row.elements.map(toElement),
     exportCount: row._count.exports,
   });
@@ -433,9 +480,8 @@ export class ProjectsRepository {
   }
 
   // Enregistre d'un seul tenant un projet reparti d'un modèle (SPECS § 2.2) : sa palette, son jeu
-  // typographique et ses éléments ; ses deux étiquettes reprennent le fond du modèle, qui les avait
-  // initialisées. Renvoie le projet relu dans sa nouvelle version, ou null, sans rien enregistrer,
-  // si le projet n'est plus à la version attendue.
+  // typographique, le fond de ses étiquettes et ses éléments. Renvoie le projet relu dans sa
+  // nouvelle version, ou null, sans rien enregistrer, si le projet n'est plus à la version attendue.
   async saveTemplateStart(
     project: Project,
     expectedModificationDate: Date,
@@ -455,11 +501,33 @@ export class ProjectsRepository {
       if (versionUpdate.count === 0) {
         return null;
       }
-      await transaction.sticker.updateMany({
-        where: { projectId: project.id },
-        data: { backgroundColor: project.palette.primary },
-      });
+      await writeStickers(transaction, project);
       await writeElements(transaction, project);
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
+  }
+
+  // Enregistre les deux étiquettes d'un projet, leur couleur de fond et leur fenêtre, et renvoie le
+  // projet relu dans sa nouvelle version. Renvoie null, sans rien enregistrer, si le projet n'est
+  // plus à la version attendue.
+  async saveStickers(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // la version n'avance que si elle est encore celle attendue (voir saveTracks)
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: { modificationDate: new Date() },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
+      }
+      await writeStickers(transaction, project);
       const row = await transaction.project.findUniqueOrThrow({
         where: { id: project.id },
         select: PROJECT_COLUMNS,

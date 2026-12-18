@@ -8,6 +8,8 @@ import {
   type Surface,
   Text,
 } from '../elements/element.js';
+import type { Sticker } from '../stickers/sticker.js';
+import type { WindowShape } from '../stickers/sticker-shape.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
@@ -49,6 +51,8 @@ export type ProjectValues = {
   showDurations: boolean;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
+  // ses deux étiquettes, celle de la face A et celle de la face B
+  stickers: Sticker[];
   // les éléments de la J-card et des étiquettes, du fond vers le dessus
   elements: Element[];
   // le nombre de PDF déjà exportés
@@ -60,7 +64,7 @@ export type Palette = { primary: string; secondary: string; accent: string };
 
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
 // des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau. Lui seul change
-// aussi les réglages de sa J-card.
+// aussi les réglages de sa J-card et de ses étiquettes.
 export class Project {
   readonly id: number;
   readonly ownerId: number;
@@ -80,6 +84,7 @@ export class Project {
   private _numberedTracklist: boolean;
   private _showDurations: boolean;
   private _tracks: Track[];
+  private readonly _stickers: Sticker[];
   private readonly _elements: Element[];
   private readonly exportCount: number;
 
@@ -105,6 +110,7 @@ export class Project {
     this._showDurations = values.showDurations;
     // des copies, pour que les tableaux reçus ne soient pas partagés avec l'appelant
     this._tracks = [...values.tracks];
+    this._stickers = [...values.stickers];
     this._elements = [...values.elements];
     this.exportCount = values.exportCount;
   }
@@ -127,6 +133,24 @@ export class Project {
   // Les éléments en lecture seule, du fond vers le dessus.
   get elements(): readonly Element[] {
     return this._elements;
+  }
+
+  get stickers(): readonly Sticker[] {
+    return this._stickers;
+  }
+
+  // La couleur de fond et la fenêtre de l'étiquette d'une face (US-09) ; une valeur absente garde
+  // la sienne. Ses éléments restent où ils sont : les alertes signalent ceux que la nouvelle
+  // fenêtre rapproche d'un bord.
+  changeSticker(
+    side: ListeningSide,
+    changes: { backgroundColor?: string; windowShape?: WindowShape },
+  ): void {
+    const sticker = this._stickers.find((sticker) => sticker.side === side);
+    if (sticker === undefined) {
+      throw new RangeError(`Aucune étiquette sur la face ${side}`);
+    }
+    sticker.change(changes);
   }
 
   get palette(): Readonly<Palette> {
@@ -280,10 +304,14 @@ export class Project {
   // Repart d'un modèle (SPECS § 2.2, RG-06) : sa palette, son jeu typographique et ses éléments de
   // départ remplacent ceux de la J-card, au recto comme au verso ; rien ne distingue un élément de
   // départ d'un élément ajouté. La forme et les options des listes restent, et les éléments se
-  // posent sous les volets intérieurs (RG-26). Les éléments des étiquettes restent, sous les nouveaux.
+  // posent sous les volets intérieurs (RG-26). Les étiquettes reprennent le fond du modèle, qui les
+  // avait initialisées ; leurs éléments restent, sous les nouveaux.
   startFromTemplate(template: Template): void {
     this._palette = { ...template.palette };
     this._typeSet = template.typeSet;
+    for (const sticker of this._stickers) {
+      sticker.change({ backgroundColor: template.palette.primary });
+    }
     const replacedElements = this.jcardElements();
     // les éléments prennent les numéros qui suivent le plus grand, avant que les anciens ne
     // partent : un numéro désigne toujours le même élément

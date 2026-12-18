@@ -155,21 +155,12 @@ describe('Les projets', () => {
           numberedTracklist: true,
           showDurations: true,
           stickers: {
-            select: {
-              side: true,
-              backgroundColor: true,
-              roundedCorners: true,
-              hubHoles: true,
-            },
+            select: { side: true, backgroundColor: true, windowShape: true },
             orderBy: { side: 'asc' },
           },
         },
       });
-      const sticker = {
-        backgroundColor: '#1A1C1B',
-        roundedCorners: true,
-        hubHoles: true,
-      };
+      const sticker = { backgroundColor: '#1A1C1B', windowShape: 'round' };
       expect(project).toEqual({
         jcardTitle: 'Nuit blanche',
         jcardNotes: null,
@@ -368,6 +359,10 @@ describe('Les projets', () => {
         panelCount: 3,
         numberedTracklist: true,
         showDurations: true,
+        stickers: [
+          { side: 'A', backgroundColor: '#1A1C1B', windowShape: 'round' },
+          { side: 'B', backgroundColor: '#1A1C1B', windowShape: 'round' },
+        ],
         tracks: [
           {
             id: trackIds[0].id,

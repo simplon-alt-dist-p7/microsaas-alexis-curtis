@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LinkedBlock, type Surface } from '../elements/element.js';
+import { Sticker } from '../stickers/sticker.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
@@ -58,6 +59,18 @@ function buildProject(
     numberedTracklist: true,
     showDurations: true,
     tracks,
+    stickers: [
+      new Sticker({
+        side: 'A',
+        backgroundColor: '#1A1C1B',
+        windowShape: 'round',
+      }),
+      new Sticker({
+        side: 'B',
+        backgroundColor: '#1A1C1B',
+        windowShape: 'round',
+      }),
+    ],
     elements: [],
     exportCount: 0,
     ...changes,
@@ -997,6 +1010,27 @@ describe('Repartir d’un modèle', () => {
     ).toHaveLength(8);
   });
 
+  it('repose le fond des deux étiquettes, et garde leur fenêtre', () => {
+    const project = buildProject(C60, []);
+    project.changeSticker('B', {
+      backgroundColor: '#B81211',
+      windowShape: 'square',
+    });
+
+    project.startFromTemplate(TEMPLATES.white);
+
+    expect(
+      project.stickers.map((sticker) => [
+        sticker.side,
+        sticker.backgroundColor,
+        sticker.windowShape,
+      ]),
+    ).toEqual([
+      ['A', '#F9F9F6', 'round'],
+      ['B', '#F9F9F6', 'square'],
+    ]);
+  });
+
   it('garde la forme et les options des listes, et pose les éléments sous les volets intérieurs', () => {
     const project = buildProject(C60, [], {
       panelCount: 5,
@@ -1070,5 +1104,38 @@ describe('Les plis et la zone sûre', () => {
 
     expect(element.crossesFold(project)).toBe(false);
     expect(element.leavesSafeArea(project)).toBe(false);
+  });
+});
+
+describe('Les étiquettes', () => {
+  // La couleur de fond et la fenêtre de chaque étiquette, dans l'ordre des faces.
+  function stickerSettings(project: Project): string[] {
+    return project.stickers.map(
+      (sticker) =>
+        `${sticker.side} ${sticker.backgroundColor} ${sticker.windowShape}`,
+    );
+  }
+
+  it('change la couleur de fond et la fenêtre d’une étiquette, sans toucher à l’autre', () => {
+    const project = buildProject(C60, []);
+
+    project.changeSticker('B', {
+      backgroundColor: '#FFED00',
+      windowShape: 'square',
+    });
+
+    expect(stickerSettings(project)).toEqual([
+      'A #1A1C1B round',
+      'B #FFED00 square',
+    ]);
+  });
+
+  it('garde ce qui n’est pas changé', () => {
+    const project = buildProject(C60, []);
+
+    project.changeSticker('A', { windowShape: 'square' });
+    project.changeSticker('A', {});
+
+    expect(stickerSettings(project)[0]).toBe('A #1A1C1B square');
   });
 });
