@@ -79,8 +79,8 @@ export class ProjectsService {
   }
 
   // Change les réglages de la J-card que le front envoie : les textes imprimés, les options des
-  // listes, le jeu typographique et la forme (US-06). Un réglage absent garde sa valeur. 409 si
-  // un volet à retirer porte des éléments : rien n'est enregistré.
+  // listes, la palette, le jeu typographique et la forme (US-06). Un réglage absent garde sa
+  // valeur. 409 si un volet à retirer porte des éléments : rien n'est enregistré.
   async update(
     userId: number,
     projectId: number,
@@ -94,6 +94,7 @@ export class ProjectsService {
     );
     project.changePrintedTexts(changes);
     project.changeTracklistOptions(changes);
+    project.changePalette(changes);
     project.changeTypeSet(changes);
     if (
       changes.panelCount !== undefined &&

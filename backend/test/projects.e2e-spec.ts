@@ -657,6 +657,9 @@ describe('Les projets', () => {
       title: 'Nuit blanche',
       jcardTitle: 'Nuit blanche',
       jcardNotes: null,
+      primaryColor: '#1A1C1B',
+      secondaryColor: '#F1F1EE',
+      accentColor: '#FFED00',
       typeSet: 'dark',
       insertType: 'jcard',
       flapType: 'standard',
@@ -720,6 +723,9 @@ describe('Les projets', () => {
           title: true,
           jcardTitle: true,
           jcardNotes: true,
+          primaryColor: true,
+          secondaryColor: true,
+          accentColor: true,
           typeSet: true,
           insertType: true,
           flapType: true,
@@ -800,6 +806,48 @@ describe('Les projets', () => {
         { typeSet: 'comic' },
         { typeSet: 'Dark' },
         { typeSet: null },
+      ];
+
+      for (const changes of invalidChanges) {
+        const response = await updateProject(sessionToken, projectId, changes);
+        expect(response.status, JSON.stringify(changes)).toBe(400);
+      }
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+    });
+
+    it('change la palette du projet : le fond, le texte et l’accent ensemble', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        colors: { primary: '#FFED00', secondary: '#1A1C1B', accent: '#B81211' },
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        colors: { primary: '#FFED00', secondary: '#1A1C1B', accent: '#B81211' },
+      });
+      expect(await savedSettings(projectId)).toMatchObject({
+        primaryColor: '#FFED00',
+        secondaryColor: '#1A1C1B',
+        accentColor: '#B81211',
+      });
+    });
+
+    it('refuse une palette incomplète, une couleur mal écrite ou une couleur inconnue, sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const palette = {
+        primary: '#FFED00',
+        secondary: '#1A1C1B',
+        accent: '#B81211',
+      };
+      const invalidChanges = [
+        { colors: { primary: '#FFED00', secondary: '#1A1C1B' } },
+        { colors: { ...palette, primary: '#ffed00' } },
+        { colors: { ...palette, secondary: 'noir' } },
+        { colors: { ...palette, accent: '#B8121' } },
+        { colors: { ...palette, border: '#000000' } },
+        { colors: '#FFED00' },
+        { colors: null },
       ];
 
       for (const changes of invalidChanges) {

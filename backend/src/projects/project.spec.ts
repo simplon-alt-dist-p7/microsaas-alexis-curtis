@@ -571,6 +571,34 @@ describe('Le jeu typographique', () => {
   });
 });
 
+describe('La palette', () => {
+  it('change les trois couleurs ensemble : le fond, le texte et l’accent', () => {
+    const project = buildProject(C60, []);
+
+    project.changePalette({
+      colors: { primary: '#FFED00', secondary: '#1A1C1B', accent: '#B81211' },
+    });
+
+    expect(project.palette).toEqual({
+      primary: '#FFED00',
+      secondary: '#1A1C1B',
+      accent: '#B81211',
+    });
+  });
+
+  it('garde sa palette quand il n’en reçoit pas', () => {
+    const project = buildProject(C60, []);
+
+    project.changePalette({});
+
+    expect(project.palette).toEqual({
+      primary: '#1A1C1B',
+      secondary: '#F1F1EE',
+      accent: '#FFED00',
+    });
+  });
+});
+
 // Un bloc titre posé sur cet emplacement, à cette ordonnée ; son numéro l'identifie.
 function titleBlockAt(
   number: number,

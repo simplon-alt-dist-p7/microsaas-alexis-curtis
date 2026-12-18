@@ -53,6 +53,9 @@ export type ProjectValues = {
   exportCount: number;
 };
 
+// Les trois couleurs de la J-card (#RRGGBB) : le fond, le texte et l'accent (RG-05).
+export type Palette = { primary: string; secondary: string; accent: string };
+
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
 // des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau. Lui seul change
 // aussi les réglages de sa J-card.
@@ -63,11 +66,9 @@ export class Project {
   readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
-  readonly primaryColor: string;
-  readonly secondaryColor: string;
-  readonly accentColor: string;
   // les réglages que l'utilisateur change à l'étape 2 : lisibles de partout, modifiables
   // seulement par les méthodes du projet
+  private _palette: Readonly<Palette>;
   private _typeSet: TypeSet;
   private _jcardTitle: string;
   private _jcardNotes: string | null;
@@ -89,9 +90,11 @@ export class Project {
     this.format = values.format;
     this._jcardTitle = values.jcardTitle;
     this._jcardNotes = values.jcardNotes;
-    this.primaryColor = values.primaryColor;
-    this.secondaryColor = values.secondaryColor;
-    this.accentColor = values.accentColor;
+    this._palette = {
+      primary: values.primaryColor,
+      secondary: values.secondaryColor,
+      accent: values.accentColor,
+    };
     this._typeSet = values.typeSet;
     this._insertType = values.insertType;
     this._flapType = values.flapType;
@@ -122,6 +125,10 @@ export class Project {
   // Les éléments en lecture seule, du fond vers le dessus.
   get elements(): readonly Element[] {
     return this._elements;
+  }
+
+  get palette(): Readonly<Palette> {
+    return this._palette;
   }
 
   get typeSet(): TypeSet {
@@ -249,6 +256,14 @@ export class Project {
     }
     if (options.showDurations !== undefined) {
       this._showDurations = options.showDurations;
+    }
+  }
+
+  // La palette change d'un bloc : une couleur de fond va avec le texte et l'accent qui s'y lisent
+  // (SPECS § 2.2). Absente, elle garde sa valeur.
+  changePalette(changes: { colors?: Palette }): void {
+    if (changes.colors !== undefined) {
+      this._palette = { ...changes.colors };
     }
   }
 

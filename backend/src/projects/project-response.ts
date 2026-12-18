@@ -52,11 +52,7 @@ export function toProjectResponse(project: Project): ProjectResponse {
     jcardTitle: project.jcardTitle,
     jcardNotes: project.jcardNotes,
     typeSet: project.typeSet,
-    colors: {
-      primary: project.primaryColor,
-      secondary: project.secondaryColor,
-      accent: project.accentColor,
-    },
+    colors: { ...project.palette },
     insertType: project.insertType,
     flapType: project.flapType,
     panelCount: project.panelCount,
@@ -111,11 +107,7 @@ function toProjectSummary(project: Project): ProjectSummaryResponse {
     trackCount: project.tracks.length,
     totalDurationSeconds,
     isReady: project.isReady(),
-    colors: {
-      primary: project.primaryColor,
-      secondary: project.secondaryColor,
-      accent: project.accentColor,
-    },
+    colors: { ...project.palette },
   };
 }
 
