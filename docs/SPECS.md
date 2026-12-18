@@ -51,7 +51,7 @@ Ces règles fixent les cotes de l'objet et les contraintes d'impression. Le PRD 
 ### 2.3 Export et repères
 
 - **Pièces exportables**, au choix : J-card recto, J-card verso, étiquette A, étiquette B — pour ne réimprimer qu'une étiquette abîmée, par exemple.
-- **Repères imprimés**, chacun au choix : traits de découpe, lignes de pliage, **repère de contrôle de 100 mm** dans la zone libre de chaque page, pour vérifier à la règle que l'impression est bien à l'échelle. Les trous de la U-card, les coins arrondis et la fenêtre des étiquettes ne sont pas des repères : leur découpe est tracée dès que la forme les prévoit.
+- **Repères imprimés**, chacun au choix : traits de découpe, lignes de pliage, **repère de contrôle de 100 mm** dans la zone libre de chaque page, pour vérifier à la règle que l'impression est bien à l'échelle. Les traits de découpe prolongent les bords de chaque pièce à ses quatre coins, les lignes de pliage prolongent les plis de la J-card de part et d'autre, en tirets : les uns et les autres restent en dehors du fond perdu, sans rien imprimer sur la pièce. Les trous de la U-card, les coins arrondis et la fenêtre des étiquettes ne sont pas des repères : leur découpe est tracée dès que la forme les prévoit, d'un filet de la couleur du texte de la pièce, qui se lit sur son fond.
 
 ### 2.4 Mise en page A4
 
