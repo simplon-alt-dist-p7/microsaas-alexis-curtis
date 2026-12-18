@@ -697,9 +697,32 @@
   cursor: not-allowed;
 }
 
+// « Déposer un visuel » : un bouton au trait, le vrai champ de fichier caché dessous.
+.depositButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-thick) solid var(--text-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.depositButton:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.depositButton:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
 .libraryPreview {
   width: 100%;
   height: rem(48);
+  object-fit: contain;
   padding: var(--space-xs);
   border: var(--stroke-hairline) solid var(--border-subtle);
 }

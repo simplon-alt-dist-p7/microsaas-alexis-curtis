@@ -307,7 +307,8 @@
         "duration_a": "Duration",
         "duration_b": "Duration",
         "text": "Text",
-        "image": "Image"
+        "image": "Image",
+        "uploadedVisual": "Uploaded visual"
       },
       "selected": "Selected element · {name}",
       "x": "X",
@@ -369,7 +370,19 @@
       "image": "+ Image",
       "library": "Shared library",
       "libraryLoading": "Opening the library…",
-      "libraryFailed": "The library could not open. Try again in a moment."
+      "libraryFailed": "The library could not open. Try again in a moment.",
+      "myVisuals": "My visuals",
+      "myVisualsDetail": "JPG or PNG · 5 MB maximum",
+      "deposit": "Upload a visual",
+      "depositing": "Uploading…",
+      "visualsLoading": "Reading your visuals…",
+      "visualsFailed": "Your visuals could not be read. Try again in a moment.",
+      "visualNumber": "Visual {number}",
+      "errors": {
+        "tooHeavy": "This file is over 5 MB: choose a lighter one.",
+        "notJpegOrPng": "Only JPG and PNG files are accepted.",
+        "depositFailed": "The visual could not be uploaded. Try again in a moment."
+      }
     },
     "alerts": {
       "crossesFold": "across a fold",
@@ -377,7 +390,9 @@
       "textTooSmall": "text too small",
       "crossesFoldHelp": "This element sits across a fold: part of it will print on the other panel.",
       "leavesSafeAreaHelp": "This element is less than 3 mm from an edge, a fold or a hole: it may be cut or folded.",
-      "textTooSmallHelp": "This text will print smaller than 5 pt, too small to read: enlarge its frame or shorten it."
+      "textTooSmallHelp": "This text will print smaller than 5 pt, too small to read: enlarge its frame or shorten it.",
+      "lowResolution": "resolution too low",
+      "lowResolutionHelp": "This visual will print below 300 dpi and look blurry: shrink its frame or upload a larger image."
     },
     "library": {
       "kinds": {

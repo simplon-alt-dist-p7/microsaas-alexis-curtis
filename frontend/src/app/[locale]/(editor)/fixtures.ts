@@ -1,5 +1,6 @@
 import { vi, type Mock } from 'vitest';
 import type { LibraryItem } from './library';
+import type { Visual } from './visuals';
 import type {
   DisplayedData,
   Project,
@@ -46,6 +47,7 @@ function linkedBlock(
     stackRank: number,
     crossesFold: false,
     leavesSafeArea: false,
+    lowResolution: false,
   };
 }
 
@@ -108,11 +110,16 @@ function toResponse({ status, body, version }: ApiReply): Response {
 export function apiReplies(
   reads: ApiReply[],
   writes: ApiReply[] = [],
+  // les visuels de l'utilisateur, que la doublure sert d'office
+  visuals: Visual[] = [],
 ): Mock<typeof fetch> {
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     // la bibliothèque commune répond toujours la même chose : la doublure la sert d'office
     if (input === '/api/library') {
       return toResponse({ status: 200, body: LIBRARY });
+    }
+    if (input === '/api/visuals' && init?.method === undefined) {
+      return toResponse({ status: 200, body: visuals });
     }
     const replies = init?.method === undefined ? reads : writes;
     const reply = replies.length > 1 ? replies.shift() : replies[0];
@@ -174,5 +181,45 @@ export function libraryImage(
     stackRank: number,
     crossesFold: false,
     leavesSafeArea: false,
+    lowResolution: false,
+  };
+}
+
+// Un visuel déposé de cette définition, tel que l'API le rend, avec son lien de lecture.
+export function visualOf(
+  id: number,
+  widthPx: number,
+  heightPx: number,
+): Visual {
+  const visualFile = `visuals/1/00000000-0000-4000-8000-00000000000${id}-${widthPx}x${heightPx}.webp`;
+  return {
+    visualFile,
+    widthPx,
+    heightPx,
+    url: `https://stockage.example/${visualFile}?token=jeton`,
+  };
+}
+
+// Une image qui montre ce visuel déposé, sur toute la façade.
+export function uploadedImage(
+  number: number,
+  visual: Visual,
+  lowResolution = false,
+): ProjectElement {
+  return {
+    number,
+    type: 'image',
+    visualFile: visual.visualFile,
+    darkened: false,
+    surface: 'jcard_front',
+    posXMm: 0,
+    posYMm: 0,
+    widthMm: 101.5,
+    heightMm: 65,
+    rotationDegrees: 0,
+    stackRank: number,
+    crossesFold: false,
+    leavesSafeArea: false,
+    lowResolution,
   };
 }

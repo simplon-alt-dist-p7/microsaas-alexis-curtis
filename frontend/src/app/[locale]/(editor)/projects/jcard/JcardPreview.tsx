@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, useId } from 'react';
 import { libraryNameOf, useLibrary, type LibraryItem } from '../../library';
+import { isUploadedVisual, useMyVisuals } from '../../visuals';
 import type {
   Palette,
   Project,
@@ -66,12 +67,19 @@ export default function JcardPreview({
   const surfaceElements = project.elements.filter(
     (element) => element.surface === surface,
   );
-  // la bibliothèque ne se lit que si une image de la face en montre un dessin
+  // la bibliothèque ne se lit que si une image de la face en montre un dessin, mes visuels que si
+  // une image en montre un
   const library = useLibrary(
     surfaceElements.some(
       (element) =>
         element.type === 'image' &&
         libraryNameOf(element.visualFile) !== undefined,
+    ),
+  );
+  const visuals = useMyVisuals(
+    surfaceElements.some(
+      (element) =>
+        element.type === 'image' && isUploadedVisual(element.visualFile),
     ),
   );
 
@@ -132,6 +140,11 @@ export default function JcardPreview({
               key={element.number}
               element={element}
               item={library.data?.find((item) => item.name === name)}
+              url={
+                visuals.data?.find(
+                  (visual) => visual.visualFile === element.visualFile,
+                )?.url
+              }
               darkened={element.darkened}
               darkenFilterId={darkenFilterId}
               colors={project.colors}
@@ -300,11 +313,13 @@ function ElementFrames({
 }
 
 // Une image, dans son cadre et sa rotation. Un dessin de la bibliothèque se peint dans la couleur
-// de la palette qu'il demande, étiré à la taille de son cadre ; assombri, il passe par le filtre
-// de l'aperçu. Il apparaît une fois la bibliothèque lue.
+// de la palette qu'il demande, un visuel déposé se lit par son lien ; l'un et l'autre s'étirent à
+// la taille du cadre, et passent par le filtre de l'aperçu quand l'image est assombrie. Ils
+// apparaissent une fois la bibliothèque ou mes visuels lus.
 type ElementImageProps = {
   element: ProjectElement;
   item: LibraryItem | undefined;
+  url: string | undefined;
   darkened: boolean;
   darkenFilterId: string;
   colors: Palette;
@@ -316,6 +331,7 @@ type ElementImageProps = {
 function ElementImage({
   element,
   item,
+  url,
   darkened,
   darkenFilterId,
   colors,
@@ -340,8 +356,8 @@ function ElementImage({
         height={element.heightMm}
         fill="transparent"
       />
-      {item !== undefined && (
-        <g filter={darkened ? `url(#${darkenFilterId})` : undefined}>
+      <g filter={darkened ? `url(#${darkenFilterId})` : undefined}>
+        {item !== undefined && (
           <svg
             x={element.posXMm}
             y={element.posYMm}
@@ -352,8 +368,18 @@ function ElementImage({
           >
             <path d={item.path} fillRule="evenodd" fill={colors[item.color]} />
           </svg>
-        </g>
-      )}
+        )}
+        {url !== undefined && (
+          <image
+            href={url}
+            x={element.posXMm}
+            y={element.posYMm}
+            width={element.widthMm}
+            height={element.heightMm}
+            preserveAspectRatio="none"
+          />
+        )}
+      </g>
       <ElementFrames
         element={element}
         color={colors.secondary}

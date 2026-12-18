@@ -29,6 +29,7 @@ function freeText(content: string): ProjectElement {
     stackRank: 7,
     crossesFold: false,
     leavesSafeArea: false,
+    lowResolution: false,
   };
 }
 

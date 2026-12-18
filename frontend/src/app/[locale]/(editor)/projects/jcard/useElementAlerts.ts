@@ -10,12 +10,19 @@ export type ElementAlerts = {
   // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou : l'API le calcule
   crossesFold: boolean;
   leavesSafeArea: boolean;
+  // un visuel déposé qui s'imprimerait sous 300 dpi : l'API le calcule aussi
+  lowResolution: boolean;
   // un texte qui s'imprimerait en moins de 5 pt : seul l'écran mesure le texte
   textTooSmall: boolean;
 };
 
 export function hasAlert(alerts: ElementAlerts): boolean {
-  return alerts.crossesFold || alerts.leavesSafeArea || alerts.textTooSmall;
+  return (
+    alerts.crossesFold ||
+    alerts.leavesSafeArea ||
+    alerts.lowResolution ||
+    alerts.textTooSmall
+  );
 }
 
 // Les alertes de chaque élément du projet. Une mesure n'est juste qu'avec les polices chargées :
@@ -29,6 +36,7 @@ export function useElementAlerts(
   return (element) => ({
     crossesFold: element.crossesFold,
     leavesSafeArea: element.leavesSafeArea,
+    lowResolution: element.lowResolution,
     textTooSmall:
       fontsStatus === 'loaded' &&
       isTextTooSmall(

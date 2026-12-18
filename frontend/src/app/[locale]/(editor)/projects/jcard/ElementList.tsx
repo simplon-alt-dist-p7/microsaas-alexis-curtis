@@ -118,6 +118,9 @@ export default function ElementList({
     } else if (alerts.leavesSafeArea) {
       labels.push(t('alerts.leavesSafeArea'));
     }
+    if (alerts.lowResolution) {
+      labels.push(t('alerts.lowResolution'));
+    }
     if (alerts.textTooSmall) {
       labels.push(t('alerts.textTooSmall'));
     }

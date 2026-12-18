@@ -26,9 +26,11 @@ export function useElementName(
   return (element) => {
     if (element.type === 'image') {
       const libraryName = libraryNameOf(element.visualFile);
-      return libraryName === undefined
-        ? t('elements.names.image')
-        : `${t('elements.names.image')} · ${t(`library.names.${libraryName}`)}`;
+      const shown =
+        libraryName === undefined
+          ? t('elements.names.uploadedVisual')
+          : t(`library.names.${libraryName}`);
+      return `${t('elements.names.image')} · ${shown}`;
     }
     const name =
       element.type === 'text'

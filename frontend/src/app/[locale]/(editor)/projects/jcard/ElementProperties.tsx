@@ -18,7 +18,7 @@ import {
 import { useProjectWrite } from '../../useProjectWrite';
 import { parseDegrees, parseMillimetres, turnedBy } from './element-frame';
 import styles from './jcard.module.scss';
-import type { ElementAlerts } from './useElementAlerts';
+import { hasAlert, type ElementAlerts } from './useElementAlerts';
 import { useFailureMessage } from './useFailureMessage';
 
 // Les cotes que la base garde : 9 999,99 mm au plus, un angle sous 360°.
@@ -186,12 +186,13 @@ export default function ElementProperties({
     // noValidate : les messages viennent de la vérification ci-dessus, dans la langue de la page.
     <form className={styles.properties} onBlur={handleBlur} noValidate>
       {/* Les alertes, en phrases : ce qu'il se passerait à l'impression, et quoi faire. */}
-      {(alerts.crossesFold || alerts.leavesSafeArea || alerts.textTooSmall) && (
+      {hasAlert(alerts) && (
         <ul className={styles.alertList}>
           {alerts.crossesFold && <li>{t('alerts.crossesFoldHelp')}</li>}
           {!alerts.crossesFold && alerts.leavesSafeArea && (
             <li>{t('alerts.leavesSafeAreaHelp')}</li>
           )}
+          {alerts.lowResolution && <li>{t('alerts.lowResolutionHelp')}</li>}
           {alerts.textTooSmall && <li>{t('alerts.textTooSmallHelp')}</li>}
         </ul>
       )}

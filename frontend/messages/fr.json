@@ -307,7 +307,8 @@
         "duration_a": "Durée",
         "duration_b": "Durée",
         "text": "Texte",
-        "image": "Image"
+        "image": "Image",
+        "uploadedVisual": "Visuel déposé"
       },
       "selected": "Élément sélectionné · {name}",
       "x": "X",
@@ -369,7 +370,19 @@
       "image": "+ Image",
       "library": "Bibliothèque commune",
       "libraryLoading": "Ouverture de la bibliothèque…",
-      "libraryFailed": "La bibliothèque n’a pas pu s’ouvrir. Réessaie dans un instant."
+      "libraryFailed": "La bibliothèque n’a pas pu s’ouvrir. Réessaie dans un instant.",
+      "myVisuals": "Mes visuels",
+      "myVisualsDetail": "JPG ou PNG · 5 Mo maximum",
+      "deposit": "Déposer un visuel",
+      "depositing": "Dépôt en cours…",
+      "visualsLoading": "Lecture de tes visuels…",
+      "visualsFailed": "Tes visuels n’ont pas pu être lus. Réessaie dans un instant.",
+      "visualNumber": "Visuel {number}",
+      "errors": {
+        "tooHeavy": "Ce fichier dépasse 5 Mo : choisis-en un plus léger.",
+        "notJpegOrPng": "Seuls les JPG et les PNG sont acceptés.",
+        "depositFailed": "Le visuel n’a pas pu être déposé. Réessaie dans un instant."
+      }
     },
     "alerts": {
       "crossesFold": "à cheval sur un pli",
@@ -377,7 +390,9 @@
       "textTooSmall": "texte trop petit",
       "crossesFoldHelp": "Cet élément est à cheval sur un pli : une partie s’imprimera sur l’autre volet.",
       "leavesSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord, d’un pli ou d’un trou : il risque d’être coupé ou plié.",
-      "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le."
+      "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le.",
+      "lowResolution": "définition trop faible",
+      "lowResolutionHelp": "Ce visuel s’imprimera sous 300 dpi, flou : réduis son cadre ou dépose une image plus grande."
     },
     "library": {
       "kinds": {

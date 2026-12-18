@@ -67,6 +67,8 @@ const placementShape = {
   stackRank: z.number().int().positive(),
   crossesFold: z.boolean(),
   leavesSafeArea: z.boolean(),
+  // un visuel déposé qui s'imprimerait sous 300 dpi
+  lowResolution: z.boolean(),
 };
 
 // Un élément : un bloc lié, qui affiche une donnée du projet, ou un texte libre.
