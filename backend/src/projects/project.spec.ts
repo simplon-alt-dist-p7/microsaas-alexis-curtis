@@ -831,6 +831,33 @@ describe('L’ajout d’un élément', () => {
     });
   });
 
+  it('pose une image, claire au départ', () => {
+    const project = projectWithThreeBlocks();
+
+    project.addImage('jcard_front', NEW_FRAME, 'library/star');
+
+    expect(project.elementNumbered(4)?.values()).toMatchObject({
+      stackRank: 4,
+      type: 'image',
+      visualFile: 'library/star',
+      darkened: false,
+    });
+    expect(project.hasImage(4)).toBe(true);
+    expect(project.hasImage(1)).toBe(false);
+  });
+
+  it('assombrit une image, et refuse d’assombrir un autre élément', () => {
+    const project = projectWithThreeBlocks();
+    project.addImage('jcard_front', NEW_FRAME, 'library/grain');
+
+    project.changeImageDarkened(4, true);
+
+    expect(project.elementNumbered(4)?.values()).toMatchObject({
+      darkened: true,
+    });
+    expect(() => project.changeImageDarkened(1, true)).toThrow(RangeError);
+  });
+
   it('pose un bloc lié, même si sa donnée est déjà affichée', () => {
     const project = projectWithThreeBlocks();
 

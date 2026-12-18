@@ -361,6 +361,109 @@ describe('Les éléments d’un projet', () => {
     });
   });
 
+  describe('Les images', () => {
+    // Le cadre d'une étoile de la bibliothèque, au milieu de la façade.
+    const STAR_FRAME = {
+      posXMm: 40.75,
+      posYMm: 22.99,
+      widthMm: 20,
+      heightMm: 19.02,
+      rotationDegrees: 0,
+    };
+
+    function addImage(visualFile?: string): Promise<request.Response> {
+      return currentVersion().then((version) =>
+        request(app.getHttpServer())
+          .post(`/projects/${projectId}/elements`)
+          .set('Origin', FRONTEND_ORIGIN)
+          .set('Cookie', `session=${sessionToken}`)
+          .set('If-Match', version)
+          .send({
+            surface: 'jcard_front',
+            type: 'image',
+            visualFile,
+            ...STAR_FRAME,
+          }),
+      );
+    }
+
+    // Le septième élément, l'image posée, tel que la base le garde.
+    function savedImage() {
+      return prisma.element.findFirstOrThrow({
+        where: { projectId, number: 7 },
+        select: {
+          type: true,
+          visualFile: true,
+          darkened: true,
+          stackRank: true,
+        },
+      });
+    }
+
+    it('pose une image de la bibliothèque, claire, au-dessus des autres (201)', async () => {
+      const response = await addImage('library/star');
+
+      expect(response.status).toBe(201);
+      expect(await savedImage()).toEqual({
+        type: 'image',
+        visualFile: 'library/star',
+        darkened: false,
+        stackRank: 7,
+      });
+      expect(response.body).toMatchObject({
+        elements: expect.arrayContaining([
+          expect.objectContaining({
+            number: 7,
+            type: 'image',
+            visualFile: 'library/star',
+            darkened: false,
+          }),
+        ]) as unknown,
+      });
+    });
+
+    it('refuse un visuel inconnu, hors de la bibliothèque ou absent, sans rien poser', async () => {
+      for (const visualFile of [
+        'library/moon',
+        'library/../star',
+        'star',
+        '',
+        undefined,
+      ]) {
+        const response = await addImage(visualFile);
+        expect(response.status, String(visualFile)).toBe(400);
+      }
+      expect(await savedStack()).toEqual(STACK_AT_CREATION);
+    });
+
+    it('assombrit une image, et refuse d’assombrir un bloc lié', async () => {
+      await addImage('library/grain');
+
+      const imageChange = await write('patch', 7, { darkened: true });
+      const blockChange = await write('patch', 1, { darkened: true });
+
+      expect(imageChange.status).toBe(200);
+      expect((await savedImage()).darkened).toBe(true);
+      // la réponse relit l'image en base, assombrie
+      expect(imageChange.body).toMatchObject({
+        elements: expect.arrayContaining([
+          expect.objectContaining({ number: 7, darkened: true }),
+        ]) as unknown,
+      });
+      expect(blockChange.status).toBe(400);
+    });
+
+    it('refuse un assombrissement qui n’est ni oui ni non', async () => {
+      await addImage('library/grain');
+
+      for (const darkened of [null, 'oui', 1]) {
+        const response = await write('patch', 7, { darkened });
+        expect(response.status, String(darkened)).toBe(400);
+      }
+      expect((await savedImage()).darkened).toBe(false);
+    });
+  });
+
   describe('Les refus', () => {
     it('répond 404 à un élément inconnu ou à un rang hors de la pile', async () => {
       expect((await write('patch', 99, { posXMm: 10 })).status).toBe(404);

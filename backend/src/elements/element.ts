@@ -77,7 +77,8 @@ function distanceToBoxMm(hole: HubHole, box: Box): number {
 // Ce qui distingue chaque nature d'élément : sa nature, et ce qu'elle affiche.
 export type NatureValues =
   | { type: 'linked_block'; displayedData: DisplayedData }
-  | { type: 'text'; content: string };
+  | { type: 'text'; content: string }
+  | { type: 'image'; visualFile: string; darkened: boolean };
 
 // La place d'un nouvel élément : son cadre en millimètres et sa rotation.
 export type ElementFrame = {
@@ -272,6 +273,37 @@ export class LinkedBlock extends Element {
 
   natureValues(): NatureValues {
     return { type: 'linked_block', displayedData: this.displayedData };
+  }
+}
+
+// Une image montre un visuel : un dessin de la bibliothèque commune, ou un fichier que
+// l'utilisateur a déposé (RG-30). Assombrie, elle garde lisible ce qui est posé dessus.
+export class Image extends Element {
+  private _darkened: boolean;
+
+  constructor(
+    placement: ElementPlacement,
+    readonly visualFile: string,
+    darkened: boolean,
+  ) {
+    super(placement);
+    this._darkened = darkened;
+  }
+
+  get darkened(): boolean {
+    return this._darkened;
+  }
+
+  changeDarkened(darkened: boolean): void {
+    this._darkened = darkened;
+  }
+
+  natureValues(): NatureValues {
+    return {
+      type: 'image',
+      visualFile: this.visualFile,
+      darkened: this._darkened,
+    };
   }
 }
 

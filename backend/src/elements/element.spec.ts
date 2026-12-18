@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  Image,
   LinkedBlock,
   roundToHundredthMm,
   Text,
@@ -96,6 +97,43 @@ describe('Une cote', () => {
 
   it('ne devient pas négative pour un écart de calcul', () => {
     expect(roundToHundredthMm(63.41 - 63.4125)).toBe(0);
+  });
+});
+
+describe('Une image', () => {
+  // Une étoile de la bibliothèque, posée au recto.
+  function starImage(): Image {
+    return new Image(
+      {
+        number: 7,
+        surface: 'jcard_front',
+        posXMm: 40,
+        posYMm: 20,
+        widthMm: 20,
+        heightMm: 19.02,
+        rotationDegrees: 0,
+        stackRank: 7,
+      },
+      'library/star',
+      false,
+    );
+  }
+
+  it('donne sa nature, son visuel et s’il est assombri', () => {
+    expect(starImage().natureValues()).toEqual({
+      type: 'image',
+      visualFile: 'library/star',
+      darkened: false,
+    });
+  });
+
+  it('s’assombrit, puis s’éclaircit', () => {
+    const image = starImage();
+
+    image.changeDarkened(true);
+    expect(image.darkened).toBe(true);
+    image.changeDarkened(false);
+    expect(image.darkened).toBe(false);
   });
 });
 

@@ -1,11 +1,12 @@
 import {
+  type DisplayedData,
   Element,
+  type ElementFrame,
+  Image,
   LinkedBlock,
   roundToHundredthMm,
-  Text,
-  type DisplayedData,
-  type ElementFrame,
   type Surface,
+  Text,
 } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
@@ -308,6 +309,25 @@ export class Project {
   // L'élément de ce numéro ; undefined s'il n'y en a pas, et le service répond 404.
   elementNumbered(number: number): Element | undefined {
     return this._elements.find((element) => element.number === number);
+  }
+
+  // Pose une image au-dessus des autres éléments de la pièce, claire au départ.
+  addImage(surface: Surface, frame: ElementFrame, visualFile: string): void {
+    this._elements.push(
+      new Image(this.placementOfNewElement(surface, frame), visualFile, false),
+    );
+  }
+
+  hasImage(number: number): boolean {
+    return this.elementNumbered(number) instanceof Image;
+  }
+
+  changeImageDarkened(number: number, darkened: boolean): void {
+    const element = this.elementNumbered(number);
+    if (!(element instanceof Image)) {
+      throw new RangeError(`L'élément numéro ${number} n'est pas une image`);
+    }
+    element.changeDarkened(darkened);
   }
 
   // Pose un texte libre au-dessus des autres éléments de la pièce.

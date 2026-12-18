@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import {
   type Element,
+  Image,
   isDisplayedData,
   isSurface,
   LinkedBlock,
@@ -72,6 +73,8 @@ const PROJECT_COLUMNS = {
       stackRank: true,
       displayedData: true,
       content: true,
+      visualFile: true,
+      darkened: true,
     },
     orderBy: { stackRank: 'asc' },
   },
@@ -100,6 +103,8 @@ type ElementRow = {
   stackRank: number;
   displayedData: string | null;
   content: string | null;
+  visualFile: string | null;
+  darkened: boolean | null;
 };
 
 type ProjectRow = {
@@ -156,8 +161,6 @@ function toTrack(row: TrackRow): Track {
   });
 }
 
-// Traduit une ligne de t_elements en objet du domaine, selon sa nature : un bloc lié ou un texte ;
-// l'image viendra avec ses outils.
 // Écrit les éléments d'un projet dans une transaction : ceux qu'il n'a plus sont supprimés, les
 // autres créés s'ils sont nouveaux ou mis à jour, chacun désigné par son numéro. L'unicité des
 // rangs n'est vérifiée qu'à la fin de la transaction (migration deferrable_stack_rank).
@@ -182,6 +185,8 @@ async function writeElements(
   }
 }
 
+// Traduit une ligne de t_elements en objet du domaine, selon sa nature : un bloc lié, un texte ou
+// une image.
 function toElement(row: ElementRow): Element {
   if (!isSurface(row.surface)) {
     throw new Error(`Emplacement inconnu : ${row.surface}`);
@@ -205,6 +210,13 @@ function toElement(row: ElementRow): Element {
   }
   if (row.type === 'text' && row.content !== null) {
     return new Text(placement, row.content);
+  }
+  if (
+    row.type === 'image' &&
+    row.visualFile !== null &&
+    row.darkened !== null
+  ) {
+    return new Image(placement, row.visualFile, row.darkened);
   }
   throw new Error(`Élément de nature inconnue : ${row.type}`);
 }

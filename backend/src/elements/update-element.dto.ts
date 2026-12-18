@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -20,7 +21,7 @@ import {
 } from './frame-limits.js';
 
 // Les changements d'un élément, tous facultatifs (PATCH) : son cadre en millimètres, sa rotation,
-// son rang d'empilement et, pour un texte, son contenu. Un champ absent garde sa valeur ; la base
+// son rang d'empilement, le contenu d'un texte et l'assombrissement d'une image. Un champ absent garde sa valeur ; la base
 // reste le dernier rempart.
 export class UpdateElementDto {
   @ValidateIf(isSent)
@@ -66,4 +67,9 @@ export class UpdateElementDto {
   @IsNotEmpty()
   @MaxLength(TEXT_MAX_LENGTH)
   content?: string;
+
+  // assombrir une image ; le service refuse de le faire pour une autre nature
+  @ValidateIf(isSent)
+  @IsBoolean()
+  darkened?: boolean;
 }

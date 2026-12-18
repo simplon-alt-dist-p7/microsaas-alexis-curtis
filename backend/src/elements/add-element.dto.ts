@@ -24,11 +24,15 @@ import {
   SMALLEST_SIZE_MM,
 } from './frame-limits.js';
 
-// Les natures qu'un utilisateur pose lui-même pour l'instant ; l'image viendra avec ses outils.
-const ADDED_TYPES = ['linked_block', 'text'] as const;
+// Les trois natures d'élément (RG-27).
+const ADDED_TYPES = ['linked_block', 'text', 'image'] as const;
+
+// La longueur d'une référence de visuel, celle de t_elements.visual_file.
+const VISUAL_FILE_MAX_LENGTH = 255;
 
 // Un élément à poser : sa pièce, sa nature, ce qu'il affiche et son cadre. Un bloc lié dit
-// quelle donnée du projet il affiche ; un texte, ce qu'il écrit.
+// quelle donnée du projet il affiche ; un texte, ce qu'il écrit ; une image, quel visuel elle
+// montre, que le service vérifie.
 export class AddElementDto {
   @IsIn(SURFACES)
   surface: Surface;
@@ -46,6 +50,12 @@ export class AddElementDto {
   @IsNotEmpty()
   @MaxLength(TEXT_MAX_LENGTH)
   content?: string;
+
+  @ValidateIf((element: AddElementDto) => element.type === 'image')
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(VISUAL_FILE_MAX_LENGTH)
+  visualFile?: string;
 
   @IsNumber(MM_DECIMALS)
   @Min(0)

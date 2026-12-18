@@ -8,6 +8,7 @@ import { OUTDATED_VERSION_MESSAGE } from '../projects/project-version.js';
 import { Project } from '../projects/project.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
 import { ProjectsService } from '../projects/projects.service.js';
+import { LibraryService } from '../library/library.service.js';
 import { AddElementDto } from './add-element.dto.js';
 import { UpdateElementDto } from './update-element.dto.js';
 
@@ -15,8 +16,10 @@ const NO_ELEMENT_MESSAGE = 'No element with this number';
 const NO_RANK_MESSAGE = 'No element at this stack rank';
 const NOT_A_TEXT_MESSAGE =
   'Only a text has a content: a linked block follows the project';
+const NOT_AN_IMAGE_MESSAGE = 'Only an image can be darkened';
 const INCOMPLETE_ELEMENT_MESSAGE =
-  'A linked block needs its data, a text its content';
+  'A linked block needs its data, a text its content, an image its visual';
+const UNKNOWN_VISUAL_MESSAGE = 'No visual with this name';
 
 // Les éléments d'un projet (US-06). Chaque opération lit le projet de l'utilisateur (404, 403) à
 // la version que le front a lue (412 sinon), applique la règle du domaine, puis enregistre.
@@ -25,9 +28,11 @@ export class ElementsService {
   constructor(
     private readonly projectsService: ProjectsService,
     private readonly projectsRepository: ProjectsRepository,
+    private readonly libraryService: LibraryService,
   ) {}
 
-  // Pose un texte ou un bloc lié au-dessus des autres éléments.
+  // Pose un texte, un bloc lié ou une image au-dessus des autres éléments. Une image ne montre
+  // qu'un visuel de la bibliothèque commune (400 sinon).
   async addElement(
     userId: number,
     projectId: number,
@@ -53,6 +58,11 @@ export class ElementsService {
       element.displayedData !== undefined
     ) {
       project.addLinkedBlock(element.surface, frame, element.displayedData);
+    } else if (element.type === 'image' && element.visualFile !== undefined) {
+      if (!this.libraryService.hasVisual(element.visualFile)) {
+        throw new BadRequestException(UNKNOWN_VISUAL_MESSAGE);
+      }
+      project.addImage(element.surface, frame, element.visualFile);
     } else {
       // déjà refusé par le DTO : TypeScript, lui, ne le sait pas
       throw new BadRequestException(INCOMPLETE_ELEMENT_MESSAGE);
@@ -60,8 +70,8 @@ export class ElementsService {
     return this.save(project, expectedVersion);
   }
 
-  // Change le cadre d'un élément, son contenu s'il est un texte, puis son rang. Seuls les
-  // changements envoyés s'appliquent.
+  // Change le cadre d'un élément, son contenu s'il est un texte, son assombrissement s'il est une
+  // image, puis son rang. Seuls les changements envoyés s'appliquent.
   async updateElement(
     userId: number,
     projectId: number,
@@ -81,6 +91,12 @@ export class ElementsService {
         throw new BadRequestException(NOT_A_TEXT_MESSAGE);
       }
       project.changeTextContent(elementNumber, changes.content);
+    }
+    if (changes.darkened !== undefined) {
+      if (!project.hasImage(elementNumber)) {
+        throw new BadRequestException(NOT_AN_IMAGE_MESSAGE);
+      }
+      project.changeImageDarkened(elementNumber, changes.darkened);
     }
     if (changes.stackRank !== undefined) {
       if (changes.stackRank > project.elements.length) {
