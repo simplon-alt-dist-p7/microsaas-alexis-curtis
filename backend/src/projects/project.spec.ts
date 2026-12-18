@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { LinkedBlock, type Surface } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
-import { Project } from './project.js';
+import { Project, type ProjectValues } from './project.js';
 
 // Les trois formats de la table t_formats, avec la durée que tient une face, en secondes.
 const C46 = new Format('C46', 1380);
@@ -24,7 +25,7 @@ type TrackChanges = {
 function buildProject(
   format: Format,
   trackChanges: TrackChanges[],
-  exportCount = 0,
+  changes: Partial<ProjectValues> = {},
 ): Project {
   const tracks = trackChanges.map(
     (changes, index) =>
@@ -50,11 +51,15 @@ function buildProject(
     secondaryColor: '#F1F1EE',
     accentColor: '#FFED00',
     typeSet: 'dark',
+    insertType: 'jcard',
+    flapType: 'standard',
+    panelCount: 3,
     numberedTracklist: true,
     showDurations: true,
     tracks,
     elements: [],
-    exportCount,
+    exportCount: 0,
+    ...changes,
   });
 }
 
@@ -464,13 +469,13 @@ describe("L'appartenance d'un projet", () => {
 
 describe("L'état d'un projet", () => {
   it('est un brouillon tant qu’il n’a pas été exporté', () => {
-    const project = buildProject(C60, [{ title: 'Un' }], 0);
+    const project = buildProject(C60, [{ title: 'Un' }], { exportCount: 0 });
 
     expect(project.isReady()).toBe(false);
   });
 
   it('est prêt dès son premier export', () => {
-    const project = buildProject(C60, [{ title: 'Un' }], 1);
+    const project = buildProject(C60, [{ title: 'Un' }], { exportCount: 1 });
 
     expect(project.isReady()).toBe(true);
   });
@@ -545,5 +550,114 @@ describe('Les options des listes des titres', () => {
 
     expect(project.numberedTracklist).toBe(true);
     expect(project.showDurations).toBe(false);
+  });
+});
+
+// Un bloc titre posé sur cet emplacement, à cette ordonnée ; son numéro l'identifie.
+function titleBlockAt(
+  number: number,
+  surface: Surface,
+  posYMm: number,
+): LinkedBlock {
+  return new LinkedBlock(
+    {
+      number,
+      surface,
+      posXMm: 5.9,
+      posYMm,
+      widthMm: 89.6,
+      heightMm: 9,
+      rotationDegrees: 0,
+      stackRank: number,
+    },
+    'title',
+  );
+}
+
+// L'ordonnée de chaque élément du projet, dans l'ordre.
+function ordinates(project: Project): number[] {
+  return project.elements.map((element) => element.posYMm);
+}
+
+describe('La forme de la J-card', () => {
+  it('ajoute les volets intérieurs au-dessus de la façade : les éléments du recto et du verso descendent d’autant', () => {
+    const project = buildProject(C60, [], {
+      elements: [
+        titleBlockAt(1, 'jcard_front', 30),
+        titleBlockAt(2, 'jcard_back', 6),
+        titleBlockAt(3, 'label_a', 10),
+      ],
+    });
+
+    project.changeShape({ panelCount: 5 });
+
+    expect(project.panelCount).toBe(5);
+    // 125,2375 mm de volets ajoutés, gardés au centième ; l'étiquette ne bouge pas
+    expect(ordinates(project)).toEqual([155.24, 131.24, 10]);
+  });
+
+  it('retire les volets intérieurs : les éléments remontent d’autant', () => {
+    const project = buildProject(C60, [], {
+      panelCount: 5,
+      elements: [titleBlockAt(1, 'jcard_front', 155.24)],
+    });
+
+    project.changeShape({ panelCount: 3 });
+
+    expect(project.panelCount).toBe(3);
+    expect(ordinates(project)).toEqual([30]);
+  });
+
+  it('rend sa place à un élément posé en haut de la façade, après un volet ajouté puis retiré', () => {
+    const project = buildProject(C60, [], {
+      elements: [titleBlockAt(1, 'jcard_front', 0)],
+    });
+
+    project.changeShape({ panelCount: 4 });
+    project.changeShape({ panelCount: 3 });
+
+    expect(ordinates(project)).toEqual([0]);
+  });
+
+  it('refuse de retirer un volet qui porte un élément, sans rien changer', () => {
+    const project = buildProject(C60, [], {
+      panelCount: 4,
+      elements: [titleBlockAt(1, 'jcard_front', 10)],
+    });
+
+    expect(project.canHavePanelCount(3)).toBe(false);
+    expect(() => project.changeShape({ panelCount: 3 })).toThrow(RangeError);
+    expect(project.panelCount).toBe(4);
+    expect(ordinates(project)).toEqual([10]);
+  });
+
+  it('accepte d’ajouter des volets, quels que soient les éléments posés', () => {
+    const project = buildProject(C60, [], {
+      elements: [titleBlockAt(1, 'jcard_front', 0)],
+    });
+
+    expect(project.canHavePanelCount(5)).toBe(true);
+  });
+
+  it('change l’insert et le rabat sans déplacer les éléments', () => {
+    const project = buildProject(C60, [], {
+      elements: [titleBlockAt(1, 'jcard_front', 30)],
+    });
+
+    project.changeShape({ insertType: 'ucard', flapType: 'short' });
+
+    expect(project.insertType).toBe('ucard');
+    expect(project.flapType).toBe('short');
+    expect(ordinates(project)).toEqual([30]);
+  });
+
+  it('ne change que les réglages reçus', () => {
+    const project = buildProject(C60, []);
+
+    project.changeShape({ flapType: 'short' });
+
+    expect(project.insertType).toBe('jcard');
+    expect(project.flapType).toBe('short');
+    expect(project.panelCount).toBe(3);
   });
 });

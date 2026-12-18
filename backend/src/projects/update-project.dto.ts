@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -8,6 +9,14 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { trimText } from '../validation/trim-text.js';
+import {
+  FLAP_TYPES,
+  INSERT_TYPES,
+  PANEL_COUNTS,
+  type FlapType,
+  type InsertType,
+  type PanelCount,
+} from './jcard-shape.js';
 
 // La longueur maximale des mentions : celle d'un texte libre (t_elements.text_content).
 const NOTES_MAX_LENGTH = 500;
@@ -35,6 +44,19 @@ export class UpdateProjectDto {
   @IsString()
   @MaxLength(NOTES_MAX_LENGTH)
   jcardNotes?: string | null;
+
+  // la forme de la J-card : seules les valeurs que la base accepte
+  @ValidateIf(isSent)
+  @IsIn(INSERT_TYPES)
+  insertType?: InsertType;
+
+  @ValidateIf(isSent)
+  @IsIn(FLAP_TYPES)
+  flapType?: FlapType;
+
+  @ValidateIf(isSent)
+  @IsIn(PANEL_COUNTS)
+  panelCount?: PanelCount;
 
   @ValidateIf(isSent)
   @IsBoolean()

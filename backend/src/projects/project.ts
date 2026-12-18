@@ -1,7 +1,13 @@
-import { Element } from '../elements/element.js';
+import { Element, roundToHundredthMm } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
+import {
+  innerPanelsLengthMm,
+  type FlapType,
+  type InsertType,
+  type PanelCount,
+} from './jcard-shape.js';
 import { TypeSet } from './type-set.js';
 
 // Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
@@ -22,6 +28,10 @@ export type ProjectValues = {
   secondaryColor: string;
   accentColor: string;
   typeSet: TypeSet;
+  // la forme de la J-card : son insert, son rabat et son nombre de volets
+  insertType: InsertType;
+  flapType: FlapType;
+  panelCount: PanelCount;
   // les options de toutes les listes des titres imprimées
   numberedTracklist: boolean;
   showDurations: boolean;
@@ -51,6 +61,9 @@ export class Project {
   // seulement par les méthodes du projet
   private _jcardTitle: string;
   private _jcardNotes: string | null;
+  private _insertType: InsertType;
+  private _flapType: FlapType;
+  private _panelCount: PanelCount;
   private _numberedTracklist: boolean;
   private _showDurations: boolean;
   private _tracks: Track[];
@@ -70,6 +83,9 @@ export class Project {
     this.secondaryColor = values.secondaryColor;
     this.accentColor = values.accentColor;
     this.typeSet = values.typeSet;
+    this._insertType = values.insertType;
+    this._flapType = values.flapType;
+    this._panelCount = values.panelCount;
     this._numberedTracklist = values.numberedTracklist;
     this._showDurations = values.showDurations;
     // des copies, pour que les tableaux reçus ne soient pas partagés avec l'appelant
@@ -104,6 +120,18 @@ export class Project {
 
   get jcardNotes(): string | null {
     return this._jcardNotes;
+  }
+
+  get insertType(): InsertType {
+    return this._insertType;
+  }
+
+  get flapType(): FlapType {
+    return this._flapType;
+  }
+
+  get panelCount(): PanelCount {
+    return this._panelCount;
   }
 
   get numberedTracklist(): boolean {
@@ -205,6 +233,33 @@ export class Project {
     }
   }
 
+  // La forme de la J-card (RG-07 à RG-09) : son insert, son rabat, son nombre de volets. Une
+  // valeur absente garde la sienne.
+  changeShape(shape: {
+    insertType?: InsertType;
+    flapType?: FlapType;
+    panelCount?: PanelCount;
+  }): void {
+    if (shape.insertType !== undefined) {
+      this._insertType = shape.insertType;
+    }
+    if (shape.flapType !== undefined) {
+      this._flapType = shape.flapType;
+    }
+    if (shape.panelCount !== undefined) {
+      this.changePanelCount(shape.panelCount);
+    }
+  }
+
+  // Retirer un volet qui porte un élément le ferait sortir de la J-card : ce retrait est
+  // refusé, pour que rien de la composition ne se perde sans que l'utilisateur l'ait décidé.
+  canHavePanelCount(panelCount: PanelCount): boolean {
+    const shiftMm = this.shiftForPanelCount(panelCount);
+    return this.jcardElements().every(
+      (element) => roundToHundredthMm(element.posYMm + shiftMm) >= 0,
+    );
+  }
+
   // La règle de répartition (US-05) : un morceau va sur la face A tant que la face B
   // est vide et qu'il tient encore sur la face A, sinon sur la face B. La liste garde ainsi
   // son ordre d'une face à l'autre, et la face A est remplie au plus près de sa capacité.
@@ -234,6 +289,36 @@ export class Project {
       }
     }
     return durationSeconds;
+  }
+
+  // Les volets intérieurs s'ajoutent au-dessus de la façade, et les positions comptent depuis le
+  // haut de la J-card dépliée (RG-26) : chaque élément de la J-card, au recto comme au verso,
+  // se décale d'autant pour rester sur son volet.
+  private changePanelCount(panelCount: PanelCount): void {
+    if (!this.canHavePanelCount(panelCount)) {
+      throw new RangeError(
+        `Des éléments sont posés sur les volets retirés (${panelCount} volets)`,
+      );
+    }
+    const shiftMm = this.shiftForPanelCount(panelCount);
+    for (const element of this.jcardElements()) {
+      element.moveTo(
+        element.posXMm,
+        roundToHundredthMm(element.posYMm + shiftMm),
+      );
+    }
+    this._panelCount = panelCount;
+  }
+
+  // De combien les éléments de la J-card descendent (ou remontent, si c'est négatif).
+  private shiftForPanelCount(panelCount: PanelCount): number {
+    return (
+      innerPanelsLengthMm(panelCount) - innerPanelsLengthMm(this._panelCount)
+    );
+  }
+
+  private jcardElements(): Element[] {
+    return this._elements.filter((element) => element.isOnJcard());
   }
 
   // Sans ce contrôle, une position inconnue donnerait l'indice -1,

@@ -44,6 +44,14 @@ export type ElementPlacement = {
   stackRank: number;
 };
 
+// Les cotes se gardent au centième de millimètre, comme en base (numeric(6,2)). Arrondir un
+// calcul à cette précision évite qu'un écart minuscule ne rende une position négative.
+export function roundToHundredthMm(valueMm: number): number {
+  const rounded = Math.round(valueMm * 100) / 100;
+  // Math.round(-0.25) donne -0 : une cote nulle s'écrit 0
+  return rounded === 0 ? 0 : rounded;
+}
+
 // Ce qui distingue chaque nature d'élément : sa nature, et ce qu'elle affiche.
 export type NatureValues = {
   type: 'linked_block';
@@ -55,8 +63,9 @@ export type NatureValues = {
 export abstract class Element {
   readonly number: number;
   readonly surface: Surface;
-  readonly posXMm: number;
-  readonly posYMm: number;
+  // sa position ne change que par moveTo, qui la garde dans l'emplacement
+  private _posXMm: number;
+  private _posYMm: number;
   readonly widthMm: number;
   readonly heightMm: number;
   readonly rotationDegrees: number;
@@ -65,12 +74,37 @@ export abstract class Element {
   constructor(placement: ElementPlacement) {
     this.number = placement.number;
     this.surface = placement.surface;
-    this.posXMm = placement.posXMm;
-    this.posYMm = placement.posYMm;
+    this._posXMm = placement.posXMm;
+    this._posYMm = placement.posYMm;
     this.widthMm = placement.widthMm;
     this.heightMm = placement.heightMm;
     this.rotationDegrees = placement.rotationDegrees;
     this.stackRank = placement.stackRank;
+  }
+
+  get posXMm(): number {
+    return this._posXMm;
+  }
+
+  get posYMm(): number {
+    return this._posYMm;
+  }
+
+  // Un élément de la J-card, au recto ou au verso ; les autres sont sur les étiquettes.
+  isOnJcard(): boolean {
+    return this.surface === 'jcard_front' || this.surface === 'jcard_back';
+  }
+
+  // La position compte depuis le coin haut gauche de l'emplacement : elle n'est jamais
+  // négative (contraintes t_elements_pos_x_mm_ck et _pos_y_mm_ck).
+  moveTo(posXMm: number, posYMm: number): void {
+    if (posXMm < 0 || posYMm < 0) {
+      throw new RangeError(
+        `Position hors de l'emplacement : ${posXMm}, ${posYMm}`,
+      );
+    }
+    this._posXMm = posXMm;
+    this._posYMm = posYMm;
   }
 
   // Les valeurs propres à sa nature : chaque nature donne les siennes, sans que l'appelant ait

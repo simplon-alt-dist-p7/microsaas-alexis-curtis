@@ -343,6 +343,9 @@ describe('Les projets', () => {
         jcardNotes: null,
         typeSet: 'dark',
         colors: { primary: '#1A1C1B', secondary: '#F1F1EE', accent: '#FFED00' },
+        insertType: 'jcard',
+        flapType: 'standard',
+        panelCount: 3,
         numberedTracklist: true,
         showDurations: true,
         tracks: [
@@ -619,9 +622,17 @@ describe('Les projets', () => {
       title: 'Nuit blanche',
       jcardTitle: 'Nuit blanche',
       jcardNotes: null,
+      insertType: 'jcard',
+      flapType: 'standard',
+      panelCount: 3,
       numberedTracklist: true,
       showDurations: true,
     };
+
+    // Les ordonnées des éléments de départ, du premier au sixième : le titre, la durée de la
+    // face A, le titre du dos, la liste de la face A et les mentions au recto ; la liste de la
+    // face B au verso.
+    const ORDINATES_AT_CREATION = [30, 55.3, 68.75, 80.5, 80.5, 6];
 
     // Un projet « Nuit blanche » de l'utilisateur connecté : la session et l'identifiant.
     async function ownProject(): Promise<{
@@ -673,10 +684,23 @@ describe('Les projets', () => {
           title: true,
           jcardTitle: true,
           jcardNotes: true,
+          insertType: true,
+          flapType: true,
+          panelCount: true,
           numberedTracklist: true,
           showDurations: true,
         },
       });
+    }
+
+    // L'ordonnée de chaque élément, du premier au dernier, telle que la base la garde.
+    async function savedOrdinates(projectId: number): Promise<number[]> {
+      const elements = await prisma.element.findMany({
+        where: { projectId },
+        select: { posYMm: true },
+        orderBy: { number: 'asc' },
+      });
+      return elements.map((element) => element.posYMm.toNumber());
     }
 
     it('change le titre imprimé et les mentions, sans toucher au titre du projet', async () => {
@@ -780,6 +804,86 @@ describe('Les projets', () => {
         { jcardNotes: 'M'.repeat(501) },
         { numberedTracklist: 'non' },
         { showDurations: null },
+      ];
+
+      for (const changes of invalidChanges) {
+        const response = await updateProject(sessionToken, projectId, changes);
+        expect(response.status, JSON.stringify(changes)).toBe(400);
+      }
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+    });
+
+    it('ajoute deux volets au-dessus de la façade : les éléments de la J-card descendent d’autant', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        panelCount: 5,
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ panelCount: 5 });
+      // 63,4125 et 61,825 mm de volets intérieurs, soit 125,2375 mm, gardés au centième
+      expect(await savedOrdinates(projectId)).toEqual([
+        155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
+      ]);
+    });
+
+    it('rend leur place aux éléments quand la J-card repasse à 3 volets', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      await updateProject(sessionToken, projectId, { panelCount: 5 });
+
+      await updateProject(sessionToken, projectId, { panelCount: 3 });
+
+      expect(await savedOrdinates(projectId)).toEqual(ORDINATES_AT_CREATION);
+    });
+
+    it('passe en U-card, puis au rabat court, sans déplacer les éléments', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      await updateProject(sessionToken, projectId, { insertType: 'ucard' });
+      await updateProject(sessionToken, projectId, { flapType: 'short' });
+
+      expect(await savedSettings(projectId)).toMatchObject({
+        insertType: 'ucard',
+        flapType: 'short',
+        panelCount: 3,
+      });
+      expect(await savedOrdinates(projectId)).toEqual(ORDINATES_AT_CREATION);
+    });
+
+    it('refuse de retirer un volet qui porte un élément (409), sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      await updateProject(sessionToken, projectId, { panelCount: 4 });
+      // le titre de la façade posé sur le volet intérieur, comme le permettra l'éditeur
+      await prisma.element.updateMany({
+        where: { projectId, number: 1 },
+        data: { posYMm: 10 },
+      });
+
+      const response = await updateProject(sessionToken, projectId, {
+        panelCount: 3,
+        jcardTitle: 'NUIT BLANCHE',
+      });
+
+      expect(response.status).toBe(409);
+      expect(await savedSettings(projectId)).toMatchObject({
+        panelCount: 4,
+        jcardTitle: 'Nuit blanche',
+      });
+      expect(await savedOrdinates(projectId)).toEqual([
+        10, 118.71, 132.16, 143.91, 143.91, 69.41,
+      ]);
+    });
+
+    it('refuse un insert, un rabat ou un nombre de volets inconnus, sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const invalidChanges = [
+        { insertType: 'ocard' },
+        { insertType: null },
+        { flapType: 'long' },
+        { panelCount: 6 },
+        { panelCount: '4' },
+        { panelCount: null },
       ];
 
       for (const changes of invalidChanges) {

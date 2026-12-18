@@ -1,6 +1,7 @@
 import type { Response } from 'express';
 import type { ElementPlacement, NatureValues } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
+import type { FlapType, InsertType, PanelCount } from './jcard-shape.js';
 import { projectETag } from './project-version.js';
 import { Project } from './project.js';
 import type { ProjectCounts } from './projects.repository.js';
@@ -18,6 +19,10 @@ export type ProjectResponse = {
   jcardNotes: string | null;
   typeSet: TypeSet;
   colors: { primary: string; secondary: string; accent: string };
+  // la forme de la J-card : son insert, son rabat et son nombre de volets
+  insertType: InsertType;
+  flapType: FlapType;
+  panelCount: PanelCount;
   numberedTracklist: boolean;
   showDurations: boolean;
   tracks: {
@@ -50,6 +55,9 @@ export function toProjectResponse(project: Project): ProjectResponse {
       secondary: project.secondaryColor,
       accent: project.accentColor,
     },
+    insertType: project.insertType,
+    flapType: project.flapType,
+    panelCount: project.panelCount,
     numberedTracklist: project.numberedTracklist,
     showDurations: project.showDurations,
     tracks: project.tracks.map((track) => ({

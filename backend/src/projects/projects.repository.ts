@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { isListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
+import { isFlapType, isInsertType, isPanelCount } from './jcard-shape.js';
 import { type ProjectFilter } from './project-filter.js';
 import {
   NEW_PROJECT_SETTINGS,
@@ -41,6 +42,9 @@ const PROJECT_COLUMNS = {
   secondaryColor: true,
   accentColor: true,
   typeSet: true,
+  insertType: true,
+  flapType: true,
+  panelCount: true,
   numberedTracklist: true,
   showDurations: true,
   tracks: {
@@ -108,6 +112,9 @@ type ProjectRow = {
   secondaryColor: string;
   accentColor: string;
   typeSet: string;
+  insertType: string;
+  flapType: string;
+  panelCount: number;
   numberedTracklist: boolean;
   showDurations: boolean;
   tracks: TrackRow[];
@@ -178,6 +185,15 @@ function toProject(row: ProjectRow): Project {
   if (!isTypeSet(row.typeSet)) {
     throw new Error(`Jeu typographique inconnu : ${row.typeSet}`);
   }
+  if (
+    !isInsertType(row.insertType) ||
+    !isFlapType(row.flapType) ||
+    !isPanelCount(row.panelCount)
+  ) {
+    throw new Error(
+      `Forme de J-card inconnue : ${row.insertType}, ${row.flapType}, ${row.panelCount}`,
+    );
+  }
   return new Project({
     id: row.id,
     ownerId: row.ownerId,
@@ -191,6 +207,9 @@ function toProject(row: ProjectRow): Project {
     secondaryColor: row.secondaryColor,
     accentColor: row.accentColor,
     typeSet: row.typeSet,
+    insertType: row.insertType,
+    flapType: row.flapType,
+    panelCount: row.panelCount,
     numberedTracklist: row.numberedTracklist,
     showDurations: row.showDurations,
     tracks: row.tracks.map(toTrack),
@@ -292,8 +311,9 @@ export class ProjectsRepository {
     };
   }
 
-  // Enregistre les réglages de la J-card d'un projet, et renvoie le projet relu dans sa nouvelle
-  // version. Renvoie null, sans rien enregistrer, si le projet n'est plus à la version attendue.
+  // Enregistre les réglages de la J-card d'un projet et la place de ses éléments, que sa forme a
+  // pu décaler, d'un seul tenant ; renvoie le projet relu dans sa nouvelle version. Renvoie null,
+  // sans rien enregistrer, si le projet n'est plus à la version attendue.
   async saveJcard(
     project: Project,
     expectedModificationDate: Date,
@@ -307,12 +327,28 @@ export class ProjectsRepository {
           modificationDate: new Date(),
           jcardTitle: project.jcardTitle,
           jcardNotes: project.jcardNotes,
+          insertType: project.insertType,
+          flapType: project.flapType,
+          panelCount: project.panelCount,
           numberedTracklist: project.numberedTracklist,
           showDurations: project.showDurations,
         },
       });
       if (update.count === 0) {
         return null;
+      }
+      // seuls les éléments de la J-card bougent avec sa forme
+      for (const element of project.elements) {
+        if (!element.isOnJcard()) {
+          continue;
+        }
+        await transaction.element.update({
+          where: {
+            projectId_number: { projectId: project.id, number: element.number },
+          },
+          data: { posXMm: element.posXMm, posYMm: element.posYMm },
+          select: { id: true },
+        });
       }
       const row = await transaction.project.findUniqueOrThrow({
         where: { id: project.id },

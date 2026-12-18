@@ -15,6 +15,8 @@ import {
 import { UpdateProjectDto } from './update-project.dto.js';
 
 const TITLE_TAKEN_MESSAGE = 'A project with this title already exists';
+const PANELS_IN_USE_MESSAGE =
+  'Elements lie on the panels to remove: move or delete them first';
 
 // 20 cartes par page : deux à trois écrans de « Mes projets » sur un téléphone.
 const PROJECTS_PER_PAGE = 20;
@@ -76,8 +78,9 @@ export class ProjectsService {
     return project;
   }
 
-  // Change les réglages de la J-card que le front envoie : les textes imprimés et les options
-  // des listes (US-06). Un réglage absent garde sa valeur.
+  // Change les réglages de la J-card que le front envoie : les textes imprimés, les options des
+  // listes et la forme (US-06). Un réglage absent garde sa valeur. 409 si un volet à retirer
+  // porte des éléments : rien n'est enregistré.
   async update(
     userId: number,
     projectId: number,
@@ -91,6 +94,13 @@ export class ProjectsService {
     );
     project.changePrintedTexts(changes);
     project.changeTracklistOptions(changes);
+    if (
+      changes.panelCount !== undefined &&
+      !project.canHavePanelCount(changes.panelCount)
+    ) {
+      throw new ConflictException(PANELS_IN_USE_MESSAGE);
+    }
+    project.changeShape(changes);
     const savedProject = await this.projectsRepository.saveJcard(
       project,
       expectedVersion,
