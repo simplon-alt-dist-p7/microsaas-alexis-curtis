@@ -1168,6 +1168,38 @@ describe('Les étiquettes', () => {
   });
 });
 
+describe('La palette d’une face', () => {
+  it('est celle du projet au recto et au verso de la J-card', () => {
+    const project = buildProject(C60, []);
+    project.changeSticker('A', { backgroundColor: '#FFED00' });
+
+    expect(project.paletteOf('jcard_front')).toEqual(project.palette);
+    expect(project.paletteOf('jcard_back')).toEqual(project.palette);
+  });
+
+  it('suit sur une étiquette sa couleur de fond, qui pose le texte et l’accent qui s’y lisent', () => {
+    const project = buildProject(C60, []);
+    project.changeSticker('A', { backgroundColor: '#FFED00' });
+
+    expect(project.paletteOf('label_a')).toEqual({
+      primary: '#FFED00',
+      secondary: '#1A1C1B',
+      accent: '#B81211',
+    });
+    expect(project.paletteOf('label_b')).toEqual(project.palette);
+  });
+
+  it('garde le texte et l’accent du projet pour un fond hors des cinq couleurs', () => {
+    const project = buildProject(C60, []);
+    project.changeSticker('B', { backgroundColor: '#123456' });
+
+    expect(project.paletteOf('label_b')).toEqual({
+      ...project.palette,
+      primary: '#123456',
+    });
+  });
+});
+
 describe('La fenêtre et la zone sûre des étiquettes', () => {
   // Un élément de l'étiquette A, à ce cadre et à cette rotation.
   function stickerBlock(

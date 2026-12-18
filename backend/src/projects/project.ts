@@ -21,6 +21,7 @@ import {
   type Panel,
   type PanelCount,
 } from './jcard-shape.js';
+import { paletteOfBackground } from './palettes.js';
 import { placeStartingElement, type Template } from './templates.js';
 import { TypeSet } from './type-set.js';
 
@@ -160,6 +161,22 @@ export class Project {
 
   get palette(): Readonly<Palette> {
     return this._palette;
+  }
+
+  // La palette d'une face : celle du projet sur la J-card. Sur une étiquette, celle de sa couleur
+  // de fond, qui pose le texte et l'accent qui s'y lisent (SPECS § 2.2) ; une couleur hors des
+  // cinq garde le texte et l'accent du projet.
+  paletteOf(surface: Surface): Readonly<Palette> {
+    const sticker = this.stickerOf(surface);
+    if (sticker === undefined) {
+      return this._palette;
+    }
+    return (
+      paletteOfBackground(sticker.backgroundColor) ?? {
+        ...this._palette,
+        primary: sticker.backgroundColor,
+      }
+    );
   }
 
   get typeSet(): TypeSet {

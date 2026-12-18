@@ -6,6 +6,7 @@ import {
   type ElementPlacement,
   type Surface,
 } from '../elements/element.js';
+import { INK, PAPER, VERMILION } from './palettes.js';
 import type { Palette } from './project.js';
 import type { TypeSet } from './type-set.js';
 
@@ -194,18 +195,10 @@ export type Template = {
 // Les trois modèles posent les mêmes éléments. Chacun a le jeu typographique de son nom, et la
 // palette d'une couleur de fond de l'écran : le noir, le blanc ou le vermillon.
 export const TEMPLATES: Record<TemplateName, Template> = {
-  dark: {
-    palette: { primary: '#1A1C1B', secondary: '#F1F1EE', accent: '#FFED00' },
-    typeSet: 'dark',
-    elements: STARTING_ELEMENTS,
-  },
-  white: {
-    palette: { primary: '#F9F9F6', secondary: '#1A1C1B', accent: '#B81211' },
-    typeSet: 'white',
-    elements: STARTING_ELEMENTS,
-  },
+  dark: { palette: INK, typeSet: 'dark', elements: STARTING_ELEMENTS },
+  white: { palette: PAPER, typeSet: 'white', elements: STARTING_ELEMENTS },
   vermilion: {
-    palette: { primary: '#B81211', secondary: '#F9F9F6', accent: '#FFED00' },
+    palette: VERMILION,
     typeSet: 'vermilion',
     elements: STARTING_ELEMENTS,
   },
