@@ -86,6 +86,20 @@ describe('Le stockage des fichiers', () => {
     );
   });
 
+  it('lit le contenu d’un fichier privé, par la route authentifiée', async () => {
+    fetchMock.mockResolvedValue(new Response(Buffer.from('RIFF')));
+
+    const content = await storage.download('visuals/7/a.webp');
+
+    const { url, init } = sentRequest();
+    expect(url).toBe(
+      'https://projet.supabase.co/storage/v1/object/authenticated/visuals/7/a.webp',
+    );
+    expect(init.method).toBe('GET');
+    expect(init.headers).toEqual({ apikey: 'sb_secret_essai' });
+    expect(content).toEqual(Buffer.from('RIFF'));
+  });
+
   it('échoue quand le stockage refuse la requête', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 400 }));
 

@@ -33,6 +33,14 @@ export class StorageService {
     });
   }
 
+  // Le contenu d'un fichier, que seul le back lit avec sa clé.
+  async download(file: string): Promise<Buffer> {
+    const response = await this.call(`/object/authenticated/${file}`, {
+      method: 'GET',
+    });
+    return Buffer.from(await response.arrayBuffer());
+  }
+
   // Les fichiers d'un dossier d'un bucket, du plus ancien au plus récent.
   async list(bucket: string, folder: string): Promise<StoredFile[]> {
     const response = await this.call(`/object/list/${bucket}`, {
