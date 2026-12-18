@@ -24,7 +24,8 @@ export const MARK_STROKE_MM = 0.2;
 export const MARK_DASHES_MM = '1 1';
 export const MARK_OPACITY = 0.4;
 
-// Une image assombrie garde 60 % de sa luminosité : ce qui est posé dessus reste lisible.
+// Une image assombrie garde 60 % de sa luminosité : ce qui est posé dessus reste lisible. Le
+// filtre calcule en sRGB, comme le PDF, qui assombrit les couleurs elles-mêmes.
 const DARKENED_BRIGHTNESS = 0.6;
 
 // Le cadre de l'élément sélectionné, en tirets plus marqués que les plis.
@@ -81,7 +82,7 @@ export default function PreviewElements({
   return (
     <>
       <defs>
-        <filter id={darkenFilterId}>
+        <filter id={darkenFilterId} colorInterpolationFilters="sRGB">
           <feComponentTransfer>
             <feFuncR type="linear" slope={DARKENED_BRIGHTNESS} />
             <feFuncG type="linear" slope={DARKENED_BRIGHTNESS} />
