@@ -8,9 +8,8 @@ import {
   type Project,
 } from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
-import { roundToHundredth } from './element-frame';
-import { jcardPanels, JCARD_WIDTH_MM } from './jcard-shape';
 import styles from './jcard.module.scss';
+import { frameOnFront, newestNumber } from './new-element-frame';
 import type { JcardSurface } from './SurfaceToggle';
 import { useFailureMessage } from './useFailureMessage';
 
@@ -39,33 +38,19 @@ export default function AddElementMenu({
   );
   const failureMessage = useFailureMessage(add.error);
 
-  // Le cadre d'un nouvel élément, au milieu de la façade : sous les volets intérieurs, s'il y en a.
   function newFrame() {
-    const front = jcardPanels(project).find((panel) => panel.kind === 'front');
-    const frontTopMm = front === undefined ? 0 : front.topMm;
-    const frontLengthMm = front === undefined ? 0 : front.lengthMm;
     return {
       surface,
-      posXMm: (JCARD_WIDTH_MM - NEW_ELEMENT_WIDTH_MM) / 2,
-      posYMm: roundToHundredth(
-        frontTopMm + (frontLengthMm - NEW_ELEMENT_HEIGHT_MM) / 2,
-      ),
-      widthMm: NEW_ELEMENT_WIDTH_MM,
-      heightMm: NEW_ELEMENT_HEIGHT_MM,
-      rotationDegrees: 0,
+      ...frameOnFront(project, NEW_ELEMENT_WIDTH_MM, NEW_ELEMENT_HEIGHT_MM),
     };
   }
 
-  // L'API donne au nouvel élément le numéro qui suit le plus grand : c'est lui qui se sélectionne.
+  // Le nouvel élément se sélectionne aussitôt.
   function place(element: NewElement): void {
     add.mutate(element, {
       onSuccess: (result) => {
         setIsOpen(false);
-        let newestNumber = 0;
-        for (const each of result.project.elements) {
-          newestNumber = Math.max(newestNumber, each.number);
-        }
-        onAdded(newestNumber);
+        onAdded(newestNumber(result.project));
       },
     });
   }

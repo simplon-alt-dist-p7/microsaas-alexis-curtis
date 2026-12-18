@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type FocusEvent, type ReactNode } from 'react';
 import * as z from 'zod';
 import Button from '@/components/Button/Button';
+import OptionRow from '@/components/OptionRow/OptionRow';
 import TextAreaField from '@/components/TextAreaField/TextAreaField';
 import TextField from '@/components/TextField/TextField';
 import { Link } from '@/i18n/navigation';
@@ -278,6 +279,19 @@ export default function ElementProperties({
           90°
         </button>
       </div>
+      {/* D04a : une image assombrie garde lisible ce qui est posé dessus. La case suit le choix
+          pendant son enregistrement. */}
+      {element.type === 'image' && (
+        <OptionRow
+          label={t('elements.darkened')}
+          checked={
+            update.isPending && update.variables.darkened !== undefined
+              ? update.variables.darkened
+              : element.darkened
+          }
+          onChange={(darkened) => update.mutate({ darkened })}
+        />
+      )}
       {/* Présent dès l'affichage, vide : un lecteur d'écran annonce le texte qui y apparaît. */}
       <p role="alert" className={styles.settingsAlert}>
         {failureMessage}

@@ -1,6 +1,13 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { Fragment } from 'react';
-import type { Project, ProjectElement, Surface, TypeSet } from '../../project';
+import { Fragment, useId } from 'react';
+import { libraryNameOf, useLibrary, type LibraryItem } from '../../library';
+import type {
+  Palette,
+  Project,
+  ProjectElement,
+  Surface,
+  TypeSet,
+} from '../../project';
 import { placedLinesOf, textStyleOf } from './element-text';
 import { type TextLine } from './jcard-layout';
 import { linesOfElement } from './jcard-lines';
@@ -21,6 +28,9 @@ import { usePrintedTexts } from './usePrintedTexts';
 const MARK_STROKE_MM = 0.2;
 const MARK_DASHES_MM = '1 1';
 const MARK_OPACITY = 0.4;
+
+// Une image assombrie garde 60 % de sa luminosité : ce qui est posé dessus reste lisible.
+const DARKENED_BRIGHTNESS = 0.6;
 
 // Le cadre de l'élément sélectionné, en tirets plus marqués que les plis.
 const SELECTION_STROKE_MM = 0.4;
@@ -51,9 +61,18 @@ export default function JcardPreview({
   const printed = usePrintedTexts();
   const panels = jcardPanels(project);
   const lengthMm = jcardLengthMm(project);
+  const darkenFilterId = useId();
   // les éléments arrivent du fond vers le dessus : chacun se dessine par-dessus les précédents
   const surfaceElements = project.elements.filter(
     (element) => element.surface === surface,
+  );
+  // la bibliothèque ne se lit que si une image de la face en montre un dessin
+  const library = useLibrary(
+    surfaceElements.some(
+      (element) =>
+        element.type === 'image' &&
+        libraryNameOf(element.visualFile) !== undefined,
+    ),
   );
 
   return (
@@ -65,6 +84,15 @@ export default function JcardPreview({
       }
       className={styles.preview}
     >
+      <defs>
+        <filter id={darkenFilterId}>
+          <feComponentTransfer>
+            <feFuncR type="linear" slope={DARKENED_BRIGHTNESS} />
+            <feFuncG type="linear" slope={DARKENED_BRIGHTNESS} />
+            <feFuncB type="linear" slope={DARKENED_BRIGHTNESS} />
+          </feComponentTransfer>
+        </filter>
+      </defs>
       <rect
         width={JCARD_WIDTH_MM}
         height={lengthMm}
@@ -96,21 +124,40 @@ export default function JcardPreview({
           strokeDasharray={MARK_DASHES_MM}
         />
       ))}
-      {/* Une mesure n'est juste qu'avec les polices chargées : le texte attend leur arrivée. */}
-      {fontsStatus === 'loaded' &&
-        surfaceElements.map((element) => (
-          <ElementText
-            key={element.number}
-            element={element}
-            lines={linesOfElement(element, project, printed)}
-            typeSet={project.typeSet}
-            color={project.colors.secondary}
-            selectionColor={project.colors.accent}
-            isSelected={element.number === selectedNumber}
-            isFlagged={isFlagged(element)}
-            onSelect={() => onSelectElement(element.number)}
-          />
-        ))}
+      {surfaceElements.map((element) => {
+        if (element.type === 'image') {
+          const name = libraryNameOf(element.visualFile);
+          return (
+            <ElementImage
+              key={element.number}
+              element={element}
+              item={library.data?.find((item) => item.name === name)}
+              darkened={element.darkened}
+              darkenFilterId={darkenFilterId}
+              colors={project.colors}
+              isSelected={element.number === selectedNumber}
+              isFlagged={isFlagged(element)}
+              onSelect={() => onSelectElement(element.number)}
+            />
+          );
+        }
+        // Une mesure n'est juste qu'avec les polices chargées : le texte attend leur arrivée.
+        return (
+          fontsStatus === 'loaded' && (
+            <ElementText
+              key={element.number}
+              element={element}
+              lines={linesOfElement(element, project, printed)}
+              typeSet={project.typeSet}
+              color={project.colors.secondary}
+              selectionColor={project.colors.accent}
+              isSelected={element.number === selectedNumber}
+              isFlagged={isFlagged(element)}
+              onSelect={() => onSelectElement(element.number)}
+            />
+          )
+        );
+      })}
     </svg>
   );
 }
@@ -186,6 +233,36 @@ function ElementText({
           )}
         </Fragment>
       ))}
+      <ElementFrames
+        element={element}
+        color={color}
+        selectionColor={selectionColor}
+        isSelected={isSelected}
+        isFlagged={isFlagged}
+      />
+    </g>
+  );
+}
+
+// Les cadres d'un élément : signalé, entouré en tirets rouges sur un trait de la couleur du texte ;
+// sélectionné, en tirets de la couleur d'accent du projet.
+type ElementFramesProps = {
+  element: ProjectElement;
+  color: string;
+  selectionColor: string;
+  isSelected: boolean;
+  isFlagged: boolean;
+};
+
+function ElementFrames({
+  element,
+  color,
+  selectionColor,
+  isSelected,
+  isFlagged,
+}: Readonly<ElementFramesProps>) {
+  return (
+    <>
       {/* un élément à signaler, entouré de la couleur des alertes, s'il n'est pas sélectionné */}
       {isFlagged && !isSelected && (
         <>
@@ -218,6 +295,72 @@ function ElementText({
           strokeDasharray={SELECTION_DASHES_MM}
         />
       )}
+    </>
+  );
+}
+
+// Une image, dans son cadre et sa rotation. Un dessin de la bibliothèque se peint dans la couleur
+// de la palette qu'il demande, étiré à la taille de son cadre ; assombri, il passe par le filtre
+// de l'aperçu. Il apparaît une fois la bibliothèque lue.
+type ElementImageProps = {
+  element: ProjectElement;
+  item: LibraryItem | undefined;
+  darkened: boolean;
+  darkenFilterId: string;
+  colors: Palette;
+  isSelected: boolean;
+  isFlagged: boolean;
+  onSelect: () => void;
+};
+
+function ElementImage({
+  element,
+  item,
+  darkened,
+  darkenFilterId,
+  colors,
+  isSelected,
+  isFlagged,
+  onSelect,
+}: Readonly<ElementImageProps>) {
+  const centerX = element.posXMm + element.widthMm / 2;
+  const centerY = element.posYMm + element.heightMm / 2;
+
+  return (
+    <g
+      transform={`rotate(${element.rotationDegrees} ${centerX} ${centerY})`}
+      onClick={onSelect}
+      className={styles.previewElement}
+    >
+      {/* le cadre entier se touche, pas seulement le dessin */}
+      <rect
+        x={element.posXMm}
+        y={element.posYMm}
+        width={element.widthMm}
+        height={element.heightMm}
+        fill="transparent"
+      />
+      {item !== undefined && (
+        <g filter={darkened ? `url(#${darkenFilterId})` : undefined}>
+          <svg
+            x={element.posXMm}
+            y={element.posYMm}
+            width={element.widthMm}
+            height={element.heightMm}
+            viewBox={`0 0 ${item.widthMm} ${item.heightMm}`}
+            preserveAspectRatio="none"
+          >
+            <path d={item.path} fillRule="evenodd" fill={colors[item.color]} />
+          </svg>
+        </g>
+      )}
+      <ElementFrames
+        element={element}
+        color={colors.secondary}
+        selectionColor={colors.accent}
+        isSelected={isSelected}
+        isFlagged={isFlagged}
+      />
     </g>
   );
 }

@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { libraryNameOf } from '../../library';
 import type {
   DisplayedData,
   ListeningSide,
@@ -16,12 +17,19 @@ const TRACKLIST_SIDES: Partial<Record<DisplayedData, ListeningSide>> = {
 
 // Le nom d'un élément : sa donnée, ou « Texte » pour un texte libre, puis le début de ce qu'il
 // imprime (« Titre · Nuit blanche », « Texte · Pour Théo »), comme la liste de la maquette D04.
+// Une image se nomme par son dessin (« Image · Étoile »).
 export function useElementName(
   project: Project,
 ): (element: ProjectElement) => string {
   const t = useTranslations('Jcard');
   const printed = usePrintedTexts();
   return (element) => {
+    if (element.type === 'image') {
+      const libraryName = libraryNameOf(element.visualFile);
+      return libraryName === undefined
+        ? t('elements.names.image')
+        : `${t('elements.names.image')} · ${t(`library.names.${libraryName}`)}`;
+    }
     const name =
       element.type === 'text'
         ? t('elements.names.text')

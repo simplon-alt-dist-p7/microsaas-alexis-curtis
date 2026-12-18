@@ -13,6 +13,7 @@ import { useIsDesktop } from '@/lib/media';
 import EditorStep from '../../EditorStep';
 import type { Project } from '../../project';
 import AddElementMenu from './AddElementMenu';
+import AddImageMenu from './AddImageMenu';
 import ElementList from './ElementList';
 import ElementProperties from './ElementProperties';
 import styles from './jcard.module.scss';
@@ -113,11 +114,19 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
           className={styles.elementsColumn}
         >
           <p className={styles.settingsLabel}>{t('add.title')}</p>
-          <AddElementMenu
-            project={project}
-            surface={surface}
-            onAdded={selectElement}
-          />
+          {/* « + Texte » et « + Image » côte à côte ; le choix de l'un s'ouvre en dessous (D04a) */}
+          <div className={styles.addTools}>
+            <AddElementMenu
+              project={project}
+              surface={surface}
+              onAdded={selectElement}
+            />
+            <AddImageMenu
+              project={project}
+              surface={surface}
+              onAdded={selectElement}
+            />
+          </div>
           <h2 id={elementsTitleId} className={styles.settingsLabel}>
             {t('elements.title')}
           </h2>
@@ -173,9 +182,15 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
           aria-labelledby={elementsTitleId}
           className={styles.elementsMobile}
         >
-          {/* Sur un téléphone, « + Texte » et « Éléments » côte à côte, sous la J-card (M06). */}
-          <div className={styles.mobileTools}>
+          {/* Sur un téléphone, « + Texte », « + Image » et « Éléments » côte à côte, sous la
+              J-card (M06) ; le choix de l'un s'ouvre en dessous. */}
+          <div className={`${styles.addTools} ${styles.mobileTools}`}>
             <AddElementMenu
+              project={project}
+              surface={surface}
+              onAdded={selectElement}
+            />
+            <AddImageMenu
               project={project}
               surface={surface}
               onAdded={selectElement}

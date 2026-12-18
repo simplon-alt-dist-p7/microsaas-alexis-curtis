@@ -1,4 +1,5 @@
 import { vi, type Mock } from 'vitest';
+import type { LibraryItem } from './library';
 import type {
   DisplayedData,
   Project,
@@ -108,7 +109,11 @@ export function apiReplies(
   reads: ApiReply[],
   writes: ApiReply[] = [],
 ): Mock<typeof fetch> {
-  const fetchMock = vi.fn<typeof fetch>(async (_input, init) => {
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    // la bibliothèque commune répond toujours la même chose : la doublure la sert d'office
+    if (input === '/api/library') {
+      return toResponse({ status: 200, body: LIBRARY });
+    }
     const replies = init?.method === undefined ? reads : writes;
     const reply = replies.length > 1 ? replies.shift() : replies[0];
     if (reply === undefined) {
@@ -119,4 +124,55 @@ export function apiReplies(
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+// Trois dessins de la bibliothèque commune, tels que l'API les rend.
+export const LIBRARY: LibraryItem[] = [
+  {
+    name: 'bar',
+    kind: 'shape',
+    color: 'accent',
+    widthMm: 40,
+    heightMm: 4,
+    path: 'M0 0h40v4h-40z',
+  },
+  {
+    name: 'star',
+    kind: 'shape',
+    color: 'accent',
+    widthMm: 20,
+    heightMm: 19.02,
+    path: 'M10 0.5L12.35 7.26L19.51 7.41L13.8 11.74L15.88 18.59L10 14.5L4.12 18.59L6.2 11.74L0.49 7.41L7.65 7.26z',
+  },
+  {
+    name: 'grain',
+    kind: 'motif',
+    color: 'secondary',
+    widthMm: 101.5,
+    heightMm: 65,
+    path: 'M10 10h.4v.4h-.4zM50 30h.4v.4h-.4z',
+  },
+];
+
+// Une image de la bibliothèque, posée sur la façade.
+export function libraryImage(
+  number: number,
+  name: string,
+  darkened = false,
+): ProjectElement {
+  return {
+    number,
+    type: 'image',
+    visualFile: `library/${name}`,
+    darkened,
+    surface: 'jcard_front',
+    posXMm: 40.75,
+    posYMm: 22.99,
+    widthMm: 20,
+    heightMm: 19.02,
+    rotationDegrees: 0,
+    stackRank: number,
+    crossesFold: false,
+    leavesSafeArea: false,
+  };
 }

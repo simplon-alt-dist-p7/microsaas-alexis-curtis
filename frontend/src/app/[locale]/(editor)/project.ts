@@ -81,6 +81,12 @@ const elementSchema = z.discriminatedUnion('type', [
     type: z.literal('text'),
     content: z.string(),
   }),
+  z.object({
+    ...placementShape,
+    type: z.literal('image'),
+    visualFile: z.string(),
+    darkened: z.boolean(),
+  }),
 ]);
 
 // Un projet tel que l'API le rend (GET /projects/:id), vérifié avant usage : la réponse vient
@@ -257,12 +263,15 @@ export type ElementChanges = Partial<{
   stackRank: number;
   // le contenu d'un texte libre ; celui d'un bloc lié suit le projet
   content: string;
+  // une image assombrie garde lisible ce qui est posé dessus
+  darkened: boolean;
 }>;
 
 // Un élément à poser : sa pièce, sa nature et ce qu'il affiche, puis son cadre.
 export type NewElement = (
   | { type: 'text'; content: string }
   | { type: 'linked_block'; displayedData: DisplayedData }
+  | { type: 'image'; visualFile: string }
 ) & {
   surface: Surface;
   posXMm: number;

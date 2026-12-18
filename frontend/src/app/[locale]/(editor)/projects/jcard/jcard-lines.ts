@@ -102,5 +102,9 @@ export function linesOfElement(
   if (element.type === 'text') {
     return linesOfText(element.content);
   }
+  // une image n'écrit rien
+  if (element.type === 'image') {
+    return [];
+  }
   return linesOf(element.displayedData, project, printed);
 }

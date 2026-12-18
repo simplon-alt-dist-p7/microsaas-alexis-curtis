@@ -567,10 +567,27 @@
 }
 
 // « + Texte » (D04) : une action discrète, puis le choix de ce qu'on pose.
+// « + Texte » et « + Image » (D04, D04a) : leurs boutons sur une ligne, le choix ouvert en
+// dessous, sur toute la largeur. Chaque menu prête ses morceaux à cette grille.
+.addTools {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: var(--space-md);
+  align-items: start;
+}
+
 .addMenu {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: contents;
+}
+
+.addTools .addButton {
+  grid-row: 1;
+}
+
+.addTools .addOptions,
+.addTools .library,
+.addTools .settingsAlert {
+  grid-column: 1 / -1;
 }
 
 .addButton {
@@ -616,12 +633,75 @@
   cursor: not-allowed;
 }
 
-// Sur un téléphone, « + Texte » et « Éléments » sous la J-card (M06).
-.mobileTools {
+// Sur un téléphone, « Éléments » au bout de la ligne de « + Texte » et « + Image » (M06).
+.mobileTools .listToggle {
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+
+// La bibliothèque commune, ouverte par « + Image » : ses dessins par nature, trois par ligne,
+// chacun dans les couleurs du projet.
+.library {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+}
+
+.libraryTitle {
+  margin: 0;
+  color: var(--text-primary);
+  @include typography.body-md-medium;
+}
+
+.libraryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.libraryKind {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+.libraryItems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libraryItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.label-md;
+}
+
+.libraryItem:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.libraryPreview {
+  width: 100%;
+  height: rem(48);
+  padding: var(--space-xs);
+  border: var(--stroke-hairline) solid var(--border-subtle);
 }
 
 // Les alertes : dans la ligne d'un élément, puis en phrases dans son panneau.

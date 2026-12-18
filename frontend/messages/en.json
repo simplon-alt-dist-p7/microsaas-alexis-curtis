@@ -306,7 +306,8 @@
         "tracklist_b": "Tracklist",
         "duration_a": "Duration",
         "duration_b": "Duration",
-        "text": "Text"
+        "text": "Text",
+        "image": "Image"
       },
       "selected": "Selected element · {name}",
       "x": "X",
@@ -336,7 +337,8 @@
         "end": "“{name}” dropped at place {place} of {count}.",
         "cancel": "Move cancelled: “{name}” stays in place."
       },
-      "content": "Text"
+      "content": "Text",
+      "darkened": "Darken to keep the title readable"
     },
     "panels": {
       "inner": "Inner panel",
@@ -363,7 +365,11 @@
         "tracklist_b": "Tracklist · side B",
         "duration_a": "Duration · side A",
         "duration_b": "Duration · side B"
-      }
+      },
+      "image": "+ Image",
+      "library": "Shared library",
+      "libraryLoading": "Opening the library…",
+      "libraryFailed": "The library could not open. Try again in a moment."
     },
     "alerts": {
       "crossesFold": "across a fold",
@@ -372,6 +378,24 @@
       "crossesFoldHelp": "This element sits across a fold: part of it will print on the other panel.",
       "leavesSafeAreaHelp": "This element is less than 3 mm from an edge, a fold or a hole: it may be cut or folded.",
       "textTooSmallHelp": "This text will print smaller than 5 pt, too small to read: enlarge its frame or shorten it."
+    },
+    "library": {
+      "kinds": {
+        "shape": "Shapes",
+        "motif": "Patterns",
+        "badge": "Badges"
+      },
+      "names": {
+        "bar": "Bar",
+        "circle": "Circle",
+        "star": "Star",
+        "stripes": "Stripes",
+        "halftone": "Halftone",
+        "grain": "Grain",
+        "mixtape": "Mixtape",
+        "side-a": "Side A",
+        "side-b": "Side B"
+      }
     }
   }
 }

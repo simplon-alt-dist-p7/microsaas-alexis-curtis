@@ -306,7 +306,8 @@
         "tracklist_b": "Liste des titres",
         "duration_a": "Durée",
         "duration_b": "Durée",
-        "text": "Texte"
+        "text": "Texte",
+        "image": "Image"
       },
       "selected": "Élément sélectionné · {name}",
       "x": "X",
@@ -336,7 +337,8 @@
         "end": "« {name} » posé à la place {place} sur {count}.",
         "cancel": "Déplacement annulé : « {name} » reste à sa place."
       },
-      "content": "Texte"
+      "content": "Texte",
+      "darkened": "Assombrir pour garder le titre lisible"
     },
     "panels": {
       "inner": "Volet intérieur",
@@ -363,7 +365,11 @@
         "tracklist_b": "Liste des titres · face B",
         "duration_a": "Durée · face A",
         "duration_b": "Durée · face B"
-      }
+      },
+      "image": "+ Image",
+      "library": "Bibliothèque commune",
+      "libraryLoading": "Ouverture de la bibliothèque…",
+      "libraryFailed": "La bibliothèque n’a pas pu s’ouvrir. Réessaie dans un instant."
     },
     "alerts": {
       "crossesFold": "à cheval sur un pli",
@@ -372,6 +378,24 @@
       "crossesFoldHelp": "Cet élément est à cheval sur un pli : une partie s’imprimera sur l’autre volet.",
       "leavesSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord, d’un pli ou d’un trou : il risque d’être coupé ou plié.",
       "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le."
+    },
+    "library": {
+      "kinds": {
+        "shape": "Formes",
+        "motif": "Motifs",
+        "badge": "Badges"
+      },
+      "names": {
+        "bar": "Barre",
+        "circle": "Cercle",
+        "star": "Étoile",
+        "stripes": "Rayures",
+        "halftone": "Trame",
+        "grain": "Grain",
+        "mixtape": "Mixtape",
+        "side-a": "Face A",
+        "side-b": "Face B"
+      }
     }
   }
 }
