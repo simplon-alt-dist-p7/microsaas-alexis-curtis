@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment } from 'react';
-import type { Project, ProjectElement, Surface } from '../../project';
+import type { Project, ProjectElement, Surface, TypeSet } from '../../project';
 import { placedLinesOf, textStyleOf } from './element-text';
 import { type TextLine } from './jcard-layout';
 import { linesOfElement } from './jcard-lines';
@@ -103,6 +103,7 @@ export default function JcardPreview({
             key={element.number}
             element={element}
             lines={linesOfElement(element, project, printed)}
+            typeSet={project.typeSet}
             color={project.colors.secondary}
             selectionColor={project.colors.accent}
             isSelected={element.number === selectedNumber}
@@ -114,11 +115,12 @@ export default function JcardPreview({
   );
 }
 
-// Le texte d'un élément, dans son cadre et sa rotation. Le titre a la police du titre ; tout le
-// reste, celle du texte.
+// Le texte d'un élément, dans son cadre et sa rotation. Le titre a la police du titre du jeu
+// typographique ; tout le reste, celle de son texte.
 type ElementTextProps = {
   element: ProjectElement;
   lines: TextLine[];
+  typeSet: TypeSet;
   color: string;
   // le cadre de l'élément sélectionné se dessine dans la couleur d'accent du projet
   selectionColor: string;
@@ -130,6 +132,7 @@ type ElementTextProps = {
 function ElementText({
   element,
   lines,
+  typeSet,
   color,
   selectionColor,
   isSelected,
@@ -137,8 +140,8 @@ function ElementText({
   onSelect,
 }: Readonly<ElementTextProps>) {
   const locale = useLocale();
-  const style = textStyleOf(element);
-  const placedLines = placedLinesOf(element, lines, locale, measureText);
+  const style = textStyleOf(element, typeSet);
+  const placedLines = placedLinesOf(element, lines, style, locale, measureText);
   const centerX = element.posXMm + element.widthMm / 2;
   const centerY = element.posYMm + element.heightMm / 2;
 

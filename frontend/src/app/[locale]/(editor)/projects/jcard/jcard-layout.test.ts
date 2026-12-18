@@ -10,6 +10,7 @@ const STYLE: TextStyle = {
   lineHeightRatio: 2,
   ascenderEm: 0.8,
   descenderEm: -0.2,
+  uppercase: false,
 };
 
 // Une police à chasse fixe : chaque caractère fait 0,6 de la taille.

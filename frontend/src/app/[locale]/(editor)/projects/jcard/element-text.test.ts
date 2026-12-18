@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { NUIT_BLANCHE } from '../../fixtures';
-import type { ProjectElement } from '../../project';
+import type { ProjectElement, TypeSet } from '../../project';
 import {
   isTextTooSmall,
   MIN_PRINTED_TEXT_SIZE_MM,
+  placedLinesOf,
   textStyleOf,
 } from './element-text';
-import { DARK_TYPE_SET, type PlacedLine } from './jcard-layout';
+import {
+  TYPE_SET_STYLES,
+  type MeasureText,
+  type PlacedLine,
+} from './jcard-layout';
+
+// Une police à chasse fixe : chaque caractère fait 0,6 de la taille.
+const measureMonospace: MeasureText = (text) => [...text].length * 0.6;
 
 // Une ligne placée de cette taille, en millimètres.
 function lineOfSize(size: number): PlacedLine {
@@ -31,7 +39,7 @@ describe('Un texte imprimé', () => {
     expect(isTextTooSmall([])).toBe(false);
   });
 
-  it('prend la police du titre pour un bloc titre, celle du texte sinon', () => {
+  it('prend la police du titre du jeu pour un bloc titre, celle de son texte sinon', () => {
     const [frontTitle, duration] = NUIT_BLANCHE.elements;
     const text: ProjectElement = {
       ...frontTitle,
@@ -39,8 +47,35 @@ describe('Un texte imprimé', () => {
       content: 'Pour Théo',
     };
 
-    expect(textStyleOf(frontTitle)).toBe(DARK_TYPE_SET.title);
-    expect(textStyleOf(duration)).toBe(DARK_TYPE_SET.text);
-    expect(textStyleOf(text)).toBe(DARK_TYPE_SET.text);
+    expect(textStyleOf(frontTitle, 'dark')).toBe(TYPE_SET_STYLES.dark.title);
+    expect(textStyleOf(frontTitle, 'white')).toBe(TYPE_SET_STYLES.white.title);
+    expect(textStyleOf(duration, 'vermilion')).toBe(
+      TYPE_SET_STYLES.vermilion.text,
+    );
+    expect(textStyleOf(text, 'white')).toBe(TYPE_SET_STYLES.white.text);
+  });
+
+  it('écrit en capitales selon le jeu : tout en Sombre, le titre en Vermillon, rien en Blanc', () => {
+    const [frontTitle, duration] = NUIT_BLANCHE.elements;
+    const lines = [{ key: 'line-0', start: 'Nuit blanche', end: null }];
+
+    function printed(element: ProjectElement, typeSet: TypeSet): string {
+      const style = textStyleOf(element, typeSet);
+      const [line] = placedLinesOf(
+        element,
+        lines,
+        style,
+        'fr',
+        measureMonospace,
+      );
+      return line.start.text;
+    }
+
+    expect(printed(frontTitle, 'dark')).toBe('NUIT BLANCHE');
+    expect(printed(duration, 'dark')).toBe('NUIT BLANCHE');
+    expect(printed(frontTitle, 'vermilion')).toBe('NUIT BLANCHE');
+    expect(printed(duration, 'vermilion')).toBe('Nuit blanche');
+    expect(printed(frontTitle, 'white')).toBe('Nuit blanche');
+    expect(printed(duration, 'white')).toBe('Nuit blanche');
   });
 });

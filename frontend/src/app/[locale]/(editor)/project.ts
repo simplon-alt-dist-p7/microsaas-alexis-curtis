@@ -30,6 +30,11 @@ export const PANEL_COUNTS = [3, 4, 5] as const;
 
 export type PanelCount = (typeof PANEL_COUNTS)[number];
 
+// Les trois jeux typographiques de Curtis, nommés d'après leur modèle : Sombre, Blanc, Vermillon.
+export const TYPE_SETS = ['dark', 'white', 'vermilion'] as const;
+
+export type TypeSet = (typeof TYPE_SETS)[number];
+
 // Une couleur de la palette, en #RRGGBB.
 const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
@@ -74,8 +79,7 @@ const elementSchema = z.discriminatedUnion('type', [
 ]);
 
 // Un projet tel que l'API le rend (GET /projects/:id), vérifié avant usage : la réponse vient
-// d'un autre service. Le jeu typographique Sombre est le seul que l'écran sait dessiner pour
-// l'instant, comme le seul modèle que l'API pose.
+// d'un autre service.
 const projectSchema = z.object({
   id: z.number().int(),
   title: z.string(),
@@ -85,7 +89,7 @@ const projectSchema = z.object({
   }),
   jcardTitle: z.string(),
   jcardNotes: z.string().nullable(),
-  typeSet: z.literal('dark'),
+  typeSet: z.enum(TYPE_SETS),
   colors: z.object({
     primary: colorSchema,
     secondary: colorSchema,
@@ -212,6 +216,7 @@ export type ProjectChanges = Partial<
   Pick<
     Project,
     | 'jcardTitle'
+    | 'typeSet'
     | 'insertType'
     | 'flapType'
     | 'panelCount'

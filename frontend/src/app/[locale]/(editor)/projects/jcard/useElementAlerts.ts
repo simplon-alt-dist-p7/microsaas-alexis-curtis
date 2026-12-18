@@ -1,6 +1,6 @@
 import { useLocale } from 'next-intl';
 import type { Project, ProjectElement } from '../../project';
-import { isTextTooSmall, placedLinesOf } from './element-text';
+import { isTextTooSmall, placedLinesOf, textStyleOf } from './element-text';
 import { linesOfElement } from './jcard-lines';
 import { measureText, useFontsStatus } from './text-measure';
 import { usePrintedTexts } from './usePrintedTexts';
@@ -35,6 +35,7 @@ export function useElementAlerts(
         placedLinesOf(
           element,
           linesOfElement(element, project, printed),
+          textStyleOf(element, project.typeSet),
           locale,
           measureText,
         ),

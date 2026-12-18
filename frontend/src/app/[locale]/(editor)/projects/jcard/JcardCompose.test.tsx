@@ -318,4 +318,31 @@ describe('La composition de la J-card', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  // La durée de la face A, dans un cadre de 2,85 mm : une ligne de 2,85 / 1,7 = 1,68 mm (4,8 pt)
+  // avec l'interligne de Sombre, de 2,85 / 1,5 = 1,9 mm (5,4 pt) avec celui de Vermillon.
+  it.each([
+    ['dark', 'Durée · 5 titres · 20:44 · Façade · texte trop petit'],
+    ['vermilion', 'Durée · 5 titres · 20:44 · Façade'],
+  ] as const)(
+    'mesure un texte dans le jeu typographique du projet (%s)',
+    async (typeSet, name) => {
+      // Préparer
+      const project = {
+        ...NUIT_BLANCHE,
+        typeSet,
+        elements: NUIT_BLANCHE.elements.map((element) =>
+          element.number === 2 ? { ...element, heightMm: 2.85 } : element,
+        ),
+      };
+      apiReplies([{ status: 200, body: project, version: '"1"' }]);
+
+      // Agir
+      renderWithProviders(<Jcard />);
+
+      // Vérifier
+      const column = await elementsColumn();
+      expect(within(column).getByRole('button', { name })).toBeInTheDocument();
+    },
+  );
 });

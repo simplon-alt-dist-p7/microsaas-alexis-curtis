@@ -3,6 +3,8 @@
 // cadre, et une ligne ne se coupe jamais d'elle-même (une ligne de texte = une ligne de la
 // donnée : un morceau, une ligne du titre imprimé).
 
+import type { TypeSet } from '../../project';
+
 // Un style de texte d'un jeu typographique. Les longueurs sont des fractions de la taille.
 export type TextStyle = {
   // la police de l'interface, par sa variable CSS (next/font), et sa graisse
@@ -11,31 +13,83 @@ export type TextStyle = {
   letterSpacingEm: number;
   // la hauteur d'une ligne
   lineHeightRatio: number;
-  // le haut et le bas des lettres, lus dans le fichier de la police
+  // le haut et le bas des lettres, lus dans le fichier de la police (table hhea)
   ascenderEm: number;
   descenderEm: number;
+  // le style écrit tout en capitales
+  uppercase: boolean;
 };
 
-// Le jeu typographique Sombre (maquette D04) : Inter ExtraBold pour le titre, JetBrains Mono
-// pour le reste. Il écrit tout en capitales.
-export const DARK_TYPE_SET = {
-  title: {
-    fontVariable: '--font-inter',
-    fontWeight: 800,
-    letterSpacingEm: -0.04,
-    lineHeightRatio: 1,
-    ascenderEm: 1984 / 2048,
-    descenderEm: -494 / 2048,
+// Les trois jeux typographiques : une police pour le titre, une autre pour le reste. Chaque
+// police est sous licence libre (OFL) et servie par l'interface (src/app/[locale]/layout.tsx).
+export const TYPE_SET_STYLES: Record<
+  TypeSet,
+  { title: TextStyle; text: TextStyle }
+> = {
+  // Sombre (maquette D04) : Inter ExtraBold et JetBrains Mono, tout en capitales.
+  dark: {
+    title: {
+      fontVariable: '--font-inter',
+      fontWeight: 800,
+      letterSpacingEm: -0.04,
+      lineHeightRatio: 1,
+      ascenderEm: 1984 / 2048,
+      descenderEm: -494 / 2048,
+      uppercase: true,
+    },
+    text: {
+      fontVariable: '--font-jetbrains-mono',
+      fontWeight: 400,
+      letterSpacingEm: 0.1,
+      lineHeightRatio: 1.7,
+      ascenderEm: 1.02,
+      descenderEm: -0.3,
+      uppercase: true,
+    },
   },
-  text: {
-    fontVariable: '--font-jetbrains-mono',
-    fontWeight: 400,
-    letterSpacingEm: 0.1,
-    lineHeightRatio: 1.7,
-    ascenderEm: 1.02,
-    descenderEm: -0.3,
+  // Blanc : Instrument Sans SemiBold et IBM Plex Mono, en casse normale.
+  white: {
+    title: {
+      fontVariable: '--font-instrument-sans',
+      fontWeight: 600,
+      letterSpacingEm: -0.03,
+      lineHeightRatio: 1,
+      ascenderEm: 0.97,
+      descenderEm: -0.25,
+      uppercase: false,
+    },
+    text: {
+      fontVariable: '--font-ibm-plex-mono',
+      fontWeight: 400,
+      letterSpacingEm: 0,
+      lineHeightRatio: 1.6,
+      ascenderEm: 1.025,
+      descenderEm: -0.275,
+      uppercase: false,
+    },
   },
-} satisfies { title: TextStyle; text: TextStyle };
+  // Vermillon : Anton, en capitales, et Courier Prime, en casse normale.
+  vermilion: {
+    title: {
+      fontVariable: '--font-anton',
+      fontWeight: 400,
+      letterSpacingEm: 0.01,
+      lineHeightRatio: 1,
+      ascenderEm: 2409 / 2048,
+      descenderEm: -674 / 2048,
+      uppercase: true,
+    },
+    text: {
+      fontVariable: '--font-courier-prime',
+      fontWeight: 400,
+      letterSpacingEm: 0,
+      lineHeightRatio: 1.5,
+      ascenderEm: 1600 / 2048,
+      descenderEm: -700 / 2048,
+      uppercase: false,
+    },
+  },
+};
 
 // La largeur d'un texte pour une taille de 1, sans l'espacement des lettres. Le navigateur la
 // mesure avec sa police ; les tests, avec une police à chasse fixe.

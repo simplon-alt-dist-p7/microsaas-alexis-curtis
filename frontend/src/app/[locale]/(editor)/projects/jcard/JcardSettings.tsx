@@ -14,6 +14,7 @@ import {
 import { useProjectWrite } from '../../useProjectWrite';
 import styles from './jcard.module.scss';
 import ShapeSettings from './ShapeSettings';
+import TypeSetSettings from './TypeSetSettings';
 import { useFailureMessage } from './useFailureMessage';
 
 // Les longueurs maximales de l'API (UpdateProjectDto) : celle de la base pour le titre
@@ -39,6 +40,7 @@ export default function JcardSettings({
       <PrintedTextsForm project={project} />
       <TracklistOptions project={project} />
       <ShapeSettings project={project} />
+      <TypeSetSettings project={project} />
     </section>
   );
 }

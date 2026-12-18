@@ -589,6 +589,109 @@ describe('La configuration de la J-card', () => {
     });
   });
 
+  describe('Le jeu typographique', () => {
+    it('montre le jeu typographique du projet parmi les trois', async () => {
+      // Préparer
+      apiReplies([
+        {
+          status: 200,
+          body: { ...NUIT_BLANCHE, typeSet: 'vermilion' },
+          version: '"1"',
+        },
+      ]);
+
+      // Agir
+      renderWithProviders(<Jcard />);
+
+      // Vérifier
+      const settings = await settingsColumn();
+      const typeSets = within(settings).getByRole('group', {
+        name: 'Jeu typographique',
+      });
+      expect(
+        within(typeSets)
+          .getAllByRole('radio')
+          .map((radio) => radio.getAttribute('value')),
+      ).toEqual(['dark', 'white', 'vermilion']);
+      expect(
+        within(typeSets).getByRole('radio', { name: 'Vermillon' }),
+      ).toBeChecked();
+    });
+
+    it('passe au jeu Blanc : le choix se montre pendant l’enregistrement, puis la J-card s’écrit en casse normale', async () => {
+      // Préparer : la réponse attend le signal du test
+      let answerWrite = (): void => undefined;
+      const writeAnswered = new Promise<void>((resolve) => {
+        answerWrite = resolve;
+      });
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, typeSet: 'white' },
+            version: '"2"',
+            until: writeAnswered,
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      expect(
+        await within(recto()).findAllByText('NUIT BLANCHE'),
+      ).not.toHaveLength(0);
+
+      // Agir
+      await user.click(within(settings).getByRole('radio', { name: 'Blanc' }));
+
+      // Vérifier : la réponse n'est pas encore là
+      expect(
+        within(settings).getByRole('radio', { name: 'Blanc' }),
+      ).toBeChecked();
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ typeSet: 'white' }),
+      );
+      answerWrite();
+      expect(
+        await within(recto()).findAllByText('Nuit blanche'),
+      ).not.toHaveLength(0);
+      expect(
+        within(recto()).queryByText('NUIT BLANCHE'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('dit qu’un jeu n’a pas pu être enregistré, et garde celui que l’API garde', async () => {
+      // Préparer
+      apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [{ status: 500 }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('radio', { name: 'Vermillon' }),
+      );
+
+      // Vérifier
+      const typeSets = within(settings).getByRole('group', {
+        name: 'Jeu typographique',
+      });
+      expect(
+        await within(typeSets).findByText(
+          'La modification n’a pas pu être enregistrée. Réessaie dans un instant.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(typeSets).getByRole('radio', { name: 'Sombre' }),
+      ).toBeChecked();
+    });
+  });
+
   it('existe en anglais', async () => {
     // Préparer
     apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
@@ -617,6 +720,11 @@ describe('La configuration de la J-card', () => {
     expect(
       within(settings).getByRole('radio', { name: '4 panels 167.4 mm' }),
     ).not.toBeChecked();
+    expect(
+      within(
+        within(settings).getByRole('group', { name: 'Type set' }),
+      ).getByRole('radio', { name: 'Sombre' }),
+    ).toBeChecked();
     expect(
       screen.getByText('Unfolded J-card · 101.5 × 104 mm · 3 panels'),
     ).toBeInTheDocument();

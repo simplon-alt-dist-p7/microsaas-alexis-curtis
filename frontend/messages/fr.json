@@ -256,7 +256,13 @@
       "shortFlapHint": "Vérifie le creux de rabat de ton boîtier avant d’imprimer.",
       "panelCount": "Nombre de volets",
       "panels": "{count} volets",
-      "lengthMm": "{length} mm"
+      "lengthMm": "{length} mm",
+      "typeSet": "Jeu typographique",
+      "typeSets": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      }
     },
     "errors": {
       "jcardTitleRequired": "Le titre imprimé est obligatoire",

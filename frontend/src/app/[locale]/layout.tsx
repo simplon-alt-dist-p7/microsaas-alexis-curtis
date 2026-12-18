@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import {
+  Anton,
+  Courier_Prime,
+  IBM_Plex_Mono,
+  Instrument_Sans,
+  Inter,
+  JetBrains_Mono,
+} from 'next/font/google';
 import type { ReactNode } from 'react';
 import SkipLink from '@/components/SkipLink/SkipLink';
 import { routing } from '@/i18n/routing';
@@ -16,6 +23,29 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
+});
+
+// Les polices des jeux typographiques Blanc et Vermillon de la J-card ; Sombre prend celles de
+// l'interface. preload: false : un fichier ne se télécharge que quand une J-card l'emploie.
+const instrumentSans = Instrument_Sans({
+  weight: '600',
+  variable: '--font-instrument-sans',
+  preload: false,
+});
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: '400',
+  variable: '--font-ibm-plex-mono',
+  preload: false,
+});
+const anton = Anton({
+  weight: '400',
+  variable: '--font-anton',
+  preload: false,
+});
+const courierPrime = Courier_Prime({
+  weight: '400',
+  variable: '--font-courier-prime',
+  preload: false,
 });
 
 // Une page par langue, générée au build : les pages publiques sont statiques.
@@ -44,7 +74,14 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={[
+        inter.variable,
+        jetbrainsMono.variable,
+        instrumentSans.variable,
+        ibmPlexMono.variable,
+        anton.variable,
+        courierPrime.variable,
+      ].join(' ')}
       suppressHydrationWarning
     >
       <head>

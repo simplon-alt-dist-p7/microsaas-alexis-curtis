@@ -256,7 +256,13 @@
       "shortFlapHint": "Check the flap recess of your case before printing.",
       "panelCount": "Number of panels",
       "panels": "{count} panels",
-      "lengthMm": "{length} mm"
+      "lengthMm": "{length} mm",
+      "typeSet": "Type set",
+      "typeSets": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      }
     },
     "errors": {
       "jcardTitleRequired": "The printed title is required",
