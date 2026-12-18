@@ -4,8 +4,7 @@ import { EDITOR_STEPS, stepHref, type EditorStepKey } from './editor-steps';
 import styles from './StepRail.module.scss';
 
 // Le rail des étapes, dans la barre du projet sur un grand écran (maquette : StepRail).
-// L'étape en cours porte aria-current="step". Une autre étape dont l'écran existe est un lien ;
-// les étapes à venir restent du texte.
+// L'étape en cours porte aria-current="step" ; les autres mènent à la même étape du projet.
 export default function StepRail({
   currentStep,
   projectId,
@@ -31,7 +30,7 @@ export default function StepRail({
               aria-current={isCurrent ? 'step' : undefined}
               className={styles.step}
             >
-              {!isCurrent && step.path !== null && projectId !== null ? (
+              {!isCurrent && projectId !== null ? (
                 <Link
                   href={stepHref(step.path, projectId)}
                   className={styles.stepLink}

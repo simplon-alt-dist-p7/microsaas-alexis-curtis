@@ -430,5 +430,95 @@
       "backgroundColor": "Background color",
       "sameAsJcard": "Same color as the J-card"
     }
+  },
+  "Export": {
+    "summary": {
+      "title": "Summary",
+      "project": "Project",
+      "format": "{code} · 2 × {minutes} min",
+      "content": "Contents",
+      "side": "Side {side}",
+      "sideContent": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}",
+      "totalDuration": "Total duration"
+    },
+    "pieces": {
+      "legend": "Pieces to export",
+      "jcard_front": "J-card — outside",
+      "jcard_back": "J-card — inside (back)",
+      "label_a": "Side A label",
+      "label_b": "Side B label",
+      "copiesOf": "Copies: {piece}"
+    },
+    "marks": {
+      "legend": "Printed marks",
+      "cutMarks": "Crop marks",
+      "foldMarks": "Fold lines",
+      "controlMark": "100 mm check mark"
+    },
+    "preview": {
+      "title": "PDF pages",
+      "loading": "Laying out…",
+      "noPiece": "Choose at least one piece to export.",
+      "failed": "The layout could not be worked out.",
+      "retry": "Try again"
+    },
+    "pages": {
+      "page": "Page {number}",
+      "back": "back of page {front}",
+      "jcard_front": "J-card front",
+      "jcard_back": "J-card back",
+      "label_a": "Label A",
+      "label_b": "Label B",
+      "jcardPaper": "{support} {weight} g/m²",
+      "stickerPaper": "{support} {detail}"
+    },
+    "counts": "{sheets, plural, one {# sheet} other {# sheets}} · {passes, plural, one {# pass} other {# passes}}",
+    "verso": {
+      "legend": "How to get the back",
+      "flip": "Flip the sheet",
+      "layers": "Two layers glued together",
+      "counts": "{sheets, plural, one {# sheet} other {# sheets}} · {passes, plural, one {# pass} other {# passes}} · {risk, select, yes {may misalign} other {no misalignment}}"
+    },
+    "paper": {
+      "title": "Paper and layout",
+      "jcard": "J-card · {panelCount} panels · g/m²",
+      "stickers": "Labels"
+    },
+    "supports": {
+      "plain": {
+        "name": "Plain",
+        "stickerDetail": "to glue"
+      },
+      "cardstock": {
+        "name": "Cardstock"
+      },
+      "photo": {
+        "name": "Photo"
+      },
+      "vinyl": {
+        "name": "Vinyl",
+        "stickerDetail": "adhesive"
+      },
+      "adhesive_photo": {
+        "name": "Photo",
+        "stickerDetail": "self-adhesive"
+      }
+    },
+    "finishes": {
+      "jcardLegend": "J-card finish",
+      "stickersLegend": "Label finish",
+      "matte": "Matte",
+      "glossy": "Glossy"
+    },
+    "sharing": {
+      "legend": "Layout",
+      "share": "Fit onto one paper",
+      "split": "Split by paper",
+      "unavailable": "Unavailable: different papers"
+    },
+    "outcome": {
+      "title": "What you’ll get",
+      "text": "{pages, plural, one {# A4 page} other {# A4 pages}} · {supports, plural, one {# paper} other {# papers}}"
+    }
   }
 }

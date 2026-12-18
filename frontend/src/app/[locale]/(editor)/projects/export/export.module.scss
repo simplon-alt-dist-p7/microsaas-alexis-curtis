@@ -1,0 +1,377 @@
+@use '../../../../../styles/breakpoints' as *;
+@use '../../../../../styles/rem' as *;
+@use '../../../../../styles/typography';
+@use '../../../../../styles/visually-hidden' as *;
+
+// Sur un téléphone, les choix les uns sous les autres (M09). Sur un grand écran, le récapitulatif
+// à gauche (300 px), les pages au centre et le papier à droite (320 px), comme D07.
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.summaryColumn,
+.previewArea,
+.paperColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+@media (min-width: $desktop) {
+  .layout {
+    display: grid;
+    grid-template-columns: rem(300) minmax(0, 1fr) rem(320);
+    gap: 0;
+  }
+
+  .summaryColumn {
+    padding: var(--space-xl);
+    border-right: var(--stroke-hairline) solid var(--border-subtle);
+  }
+
+  // Les pages sur un fond plus soutenu, comme posées sur une table (D07).
+  .previewArea {
+    padding: var(--space-2xl);
+    background-color: var(--surface-container);
+  }
+
+  .paperColumn {
+    padding: var(--space-xl);
+    border-left: var(--stroke-hairline) solid var(--border-subtle);
+  }
+}
+
+// Sur un téléphone, les titres des colonnes ne sont lus que par un lecteur d'écran (M09).
+.columnTitle {
+  margin: 0;
+  @include visually-hidden;
+}
+
+@media (min-width: $desktop) {
+  .columnTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    @include typography.title;
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+// Un groupe de choix sous son intitulé : « Pièces à exporter », « Repères imprimés »…
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  margin: 0 0 var(--space-sm);
+  padding: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+// Un filet au-dessus de la mise en page, du verso et du résultat (D07). Il est porté par un
+// conteneur : la légende d'un fieldset se poserait sur sa bordure.
+.divided {
+  padding-top: var(--space-xl);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// Le projet et son contenu, sur un grand écran seulement (D07 ; M09 va droit aux choix).
+.projectSummary {
+  display: none;
+}
+
+@media (min-width: $desktop) {
+  .projectSummary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+}
+
+.projectTitle {
+  margin: 0;
+  @include typography.body-lg;
+}
+
+.projectFormat {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+.contentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  @include typography.body-md;
+}
+
+// Une face et son contenu sur une ligne : le nom à gauche, les titres et la durée à droite.
+.contentRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.contentValue {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+// Une pièce à cocher, puis son nombre d'exemplaires au bout de la ligne.
+.pieceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.copies {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--text-muted);
+  @include typography.mono-label-md;
+}
+
+.copiesSelect {
+  min-width: rem(64);
+  min-height: rem(44);
+  padding: 0 var(--space-sm);
+  border: var(--stroke-hairline) solid var(--border-default);
+  border-radius: 0;
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-data;
+}
+
+.copiesSelect:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// Les pages du PDF : trois par ligne, sur une bande de fond plus soutenu sur un téléphone
+// (M09), sur le fond de leur zone sur un grand écran (D07).
+.pages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-sm);
+  background-color: var(--surface-container);
+  list-style: none;
+}
+
+@media (min-width: $desktop) {
+  .pages {
+    gap: var(--space-lg);
+    padding: 0;
+    background-color: transparent;
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.pageDrawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-sm);
+}
+
+// La feuille, d'un filet d'un pixel quelle que soit l'échelle, et ses pièces en aplat foncé.
+.sheetPaper {
+  fill: var(--surface-lowest);
+  stroke: var(--border-subtle);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.sheetPiece {
+  fill: var(--surface-inverse);
+}
+
+.pageCaption {
+  margin: 0;
+  text-align: center;
+  @include typography.mono-label-xs;
+}
+
+.pagePaper {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+  @include typography.mono-label-xs;
+}
+
+// Les options de la mise en page et du verso : une carte par option, l'une sous l'autre.
+.radioCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+// Sur un grand écran, les deux manières d'obtenir le verso côte à côte, sous les pages (D07).
+@media (min-width: $desktop) {
+  .versoChoice .radioCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+
+.radioCard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+// La carte choisie : un trait de 2 px, le second tracé à l'intérieur pour ne pas décaler son
+// contenu.
+.radioCard:has(:checked) {
+  border-color: var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--text-primary);
+}
+
+// Le bouton radio est caché : c'est la carte qui montre le focus du clavier.
+.radioCard:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// Une option impossible reste lisible, en tirets et à 38 % d'opacité (D07, M09).
+.radioCard:has(:disabled) {
+  border-style: dashed;
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.radio {
+  @include visually-hidden;
+}
+
+// Le carré de la carte, plein quand l'option est choisie.
+.radioMark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(20);
+  height: rem(20);
+  border: var(--stroke-hairline) solid var(--border-default);
+}
+
+.radioMark::after {
+  width: rem(10);
+  height: rem(10);
+  background-color: var(--text-primary);
+  content: '';
+  visibility: hidden;
+}
+
+.radioCard:has(:checked) .radioMark {
+  border: var(--stroke-thick) solid var(--text-primary);
+}
+
+.radioCard:has(:checked) .radioMark::after {
+  visibility: visible;
+}
+
+.radioText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.radioName {
+  @include typography.body-md-medium;
+}
+
+.radioDetail {
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+// « Mat | Brillant » sous les supports (D07) : deux cases sur toute la largeur, dans un trait de
+// 2 px, la finition choisie en foncé.
+.finishes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  border: var(--stroke-thick) solid var(--text-primary);
+}
+
+.finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.finish:has(:checked) {
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.finish:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// « Ce que tu vas obtenir » : les pages et les supports du PDF.
+.outcome {
+  margin: 0;
+  @include typography.body-md-medium;
+}
+
+.status {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.alert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}

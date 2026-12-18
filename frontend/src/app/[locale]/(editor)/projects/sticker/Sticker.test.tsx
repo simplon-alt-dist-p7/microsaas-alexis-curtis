@@ -125,6 +125,27 @@ describe('Les étapes « Face A » et « Face B »', () => {
     expect(screen.getByText('Étape 4 / 5')).toBeInTheDocument();
   });
 
+  it('mène de la face B à la face A par « Retour », à l’export par « Suivant »', async () => {
+    // Préparer
+    apiReplies([
+      { status: 200, body: NUIT_BLANCHE_WITH_STICKERS, version: '"1"' },
+    ]);
+
+    // Agir
+    renderWithProviders(<Sticker side="B" />);
+
+    // Vérifier
+    await screen.findByRole('img', { name: 'Étiquette de la face B' });
+    expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
+      'href',
+      '/fr/projects/side-a?id=767',
+    );
+    // la barre du haut et celle du bas ont chacune leur « Suivant »
+    for (const next of screen.getAllByRole('link', { name: 'Suivant' })) {
+      expect(next).toHaveAttribute('href', '/fr/projects/export?id=767');
+    }
+  });
+
   it('dessine l’étiquette à fenêtre rectangulaire à ses cotes', async () => {
     // Préparer
     apiReplies([

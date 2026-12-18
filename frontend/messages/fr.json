@@ -430,5 +430,95 @@
       "backgroundColor": "Couleur de fond",
       "sameAsJcard": "Même couleur que la J-card"
     }
+  },
+  "Export": {
+    "summary": {
+      "title": "Récapitulatif",
+      "project": "Projet",
+      "format": "{code} · 2 × {minutes} min",
+      "content": "Contenu",
+      "side": "Face {side}",
+      "sideContent": "{count, plural, =0 {Aucun titre} one {# titre} other {# titres}} · {duration}",
+      "totalDuration": "Durée totale"
+    },
+    "pieces": {
+      "legend": "Pièces à exporter",
+      "jcard_front": "J-card — extérieur",
+      "jcard_back": "J-card — intérieur (verso)",
+      "label_a": "Étiquette Face A",
+      "label_b": "Étiquette Face B",
+      "copiesOf": "Exemplaires : {piece}"
+    },
+    "marks": {
+      "legend": "Repères imprimés",
+      "cutMarks": "Traits de découpe",
+      "foldMarks": "Lignes de pliage",
+      "controlMark": "Repère de contrôle 100 mm"
+    },
+    "preview": {
+      "title": "Pages du PDF",
+      "loading": "Mise en page…",
+      "noPiece": "Choisis au moins une pièce à exporter.",
+      "failed": "La mise en page n’a pas pu être calculée.",
+      "retry": "Réessayer"
+    },
+    "pages": {
+      "page": "Page {number}",
+      "back": "dos de la page {front}",
+      "jcard_front": "J-card recto",
+      "jcard_back": "J-card verso",
+      "label_a": "Étiquette A",
+      "label_b": "Étiquette B",
+      "jcardPaper": "{support} {weight} g/m²",
+      "stickerPaper": "{support} {detail}"
+    },
+    "counts": "{sheets, plural, one {# feuille} other {# feuilles}} · {passes, plural, one {# passage} other {# passages}}",
+    "verso": {
+      "legend": "Comment obtenir le verso",
+      "flip": "Retourner la feuille",
+      "layers": "Deux couches à coller",
+      "counts": "{sheets, plural, one {# feuille} other {# feuilles}} · {passes, plural, one {# passage} other {# passages}} · {risk, select, yes {décalage possible} other {aucun décalage}}"
+    },
+    "paper": {
+      "title": "Papier et mise en page",
+      "jcard": "J-card · {panelCount} volets · g/m²",
+      "stickers": "Étiquettes"
+    },
+    "supports": {
+      "plain": {
+        "name": "Ordinaire",
+        "stickerDetail": "à coller"
+      },
+      "cardstock": {
+        "name": "Cartonné"
+      },
+      "photo": {
+        "name": "Photo"
+      },
+      "vinyl": {
+        "name": "Vinyle",
+        "stickerDetail": "adhésif"
+      },
+      "adhesive_photo": {
+        "name": "Photo",
+        "stickerDetail": "autocollant"
+      }
+    },
+    "finishes": {
+      "jcardLegend": "Finition de la J-card",
+      "stickersLegend": "Finition des étiquettes",
+      "matte": "Mat",
+      "glossy": "Brillant"
+    },
+    "sharing": {
+      "legend": "Mise en page",
+      "share": "Serrer sur un support commun",
+      "split": "Répartir par support",
+      "unavailable": "Indisponible : papiers différents"
+    },
+    "outcome": {
+      "title": "Ce que tu vas obtenir",
+      "text": "{pages, plural, one {# page A4} other {# pages A4}} · {supports, plural, one {# support} other {# supports}}"
+    }
   }
 }
