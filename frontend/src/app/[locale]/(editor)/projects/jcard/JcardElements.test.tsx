@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { stubDialog } from '@/test/stubDialog';
 import { stubBrowserText } from '@/test/stubBrowserText';
 import { stubScreen } from '@/test/stubScreen';
 import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
@@ -14,15 +15,8 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams('id=767'),
 }));
 
-// jsdom ne sait pas ouvrir une fenêtre modale. La doublure fait comme le navigateur :
-// showModal() ouvre la fenêtre (attribut open), close() la ferme et envoie l'événement close.
-HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-  this.setAttribute('open', '');
-};
-HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-  this.removeAttribute('open');
-  this.dispatchEvent(new Event('close'));
-};
+// jsdom ne sait pas ouvrir une fenêtre modale : une doublure fait comme le navigateur.
+stubDialog();
 
 // Le projet après une modification du titre de la façade, son premier élément.
 function withFrontTitle(

@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { stubDialog } from '@/test/stubDialog';
 import Preferences from './Preferences';
 
 // Le routeur de Next.js, hors de l'application : l'adresse de la page, « Mes projets ».
@@ -11,15 +12,8 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-// jsdom ne sait pas ouvrir une fenêtre modale. La doublure fait comme le navigateur :
-// showModal() ouvre la fenêtre (attribut open), close() la ferme et envoie l'événement close.
-HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-  this.setAttribute('open', '');
-};
-HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-  this.removeAttribute('open');
-  this.dispatchEvent(new Event('close'));
-};
+// jsdom ne sait pas ouvrir une fenêtre modale : une doublure fait comme le navigateur.
+stubDialog();
 
 describe('Le bouton des préférences', () => {
   beforeEach(() => {
