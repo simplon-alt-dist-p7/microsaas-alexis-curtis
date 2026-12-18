@@ -27,9 +27,23 @@ const STORAGE_URL = 'https://stockage-de-test.supabase.co/storage/v1';
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const VISUAL_ID = '2f1c9a3e-5b7d-4e2a-9c1b-0d3e5f7a9b1c';
 
-// Les choix de l'étape 5 : les quatre pièces, tous les repères, en français.
+// Les choix de mise en page de l'étape 5 : les quatre pièces, un exemplaire chacune, sur carton et
+// vinyle, en deux couches.
+const LAYOUT = {
+  pieces: [
+    { piece: 'jcard_front', copies: 1 },
+    { piece: 'jcard_back', copies: 1 },
+    { piece: 'label_a', copies: 1 },
+    { piece: 'label_b', copies: 1 },
+  ],
+  jcardSupport: 'cardstock',
+  stickerSupport: 'vinyl',
+  verso: 'layers',
+};
+
+// Tous les choix d'un export : la mise en page, tous les repères, en français.
 const ALL_PIECES = {
-  pieces: ['jcard_front', 'jcard_back', 'label_a', 'label_b'],
+  ...LAYOUT,
   cutMarks: true,
   foldMarks: true,
   controlMark: true,
@@ -193,7 +207,7 @@ describe('L’export d’un projet en PDF', () => {
 
       const first = await exportPdf(ALL_PIECES, { version });
       const second = await exportPdf(
-        { ...ALL_PIECES, pieces: ['label_a'] },
+        { ...ALL_PIECES, pieces: [{ piece: 'label_a', copies: 1 }] },
         { version },
       );
 
@@ -237,7 +251,7 @@ describe('L’export d’un projet en PDF', () => {
 
       const response = await exportPdf({
         ...ALL_PIECES,
-        pieces: ['jcard_front'],
+        pieces: [{ piece: 'jcard_front', copies: 1 }],
       });
 
       expect(response.status).toBe(201);
@@ -267,7 +281,10 @@ describe('L’export d’un projet en PDF', () => {
         },
       });
 
-      const response = await exportPdf({ ...ALL_PIECES, pieces: ['label_a'] });
+      const response = await exportPdf({
+        ...ALL_PIECES,
+        pieces: [{ piece: 'label_a', copies: 1 }],
+      });
 
       expect(response.status).toBe(201);
       const readings = fetchSpy.mock.calls.filter(([input]) =>
@@ -278,12 +295,10 @@ describe('L’export d’un projet en PDF', () => {
   });
 
   describe('Les refus', () => {
-    it('refuse des pièces absentes, vides, inconnues ou en double, sans rien enregistrer', async () => {
+    it('refuse un export aux pièces invalides, sans rien ranger ni enregistrer', async () => {
       const invalidBodies = [
-        { ...ALL_PIECES, pieces: undefined },
         { ...ALL_PIECES, pieces: [] },
-        { ...ALL_PIECES, pieces: ['pochette'] },
-        { ...ALL_PIECES, pieces: ['label_a', 'label_a'] },
+        { ...ALL_PIECES, pieces: [{ piece: 'label_a', copies: 0 }] },
       ];
 
       for (const body of invalidBodies) {
@@ -294,12 +309,11 @@ describe('L’export d’un projet en PDF', () => {
       expect(await savedExports()).toEqual([]);
     });
 
-    it('refuse un repère ou une langue que l’API ne connaît pas, ou un champ inconnu', async () => {
+    it('refuse un repère ou une langue que l’API ne connaît pas', async () => {
       const invalidBodies = [
         { ...ALL_PIECES, cutMarks: 'oui' },
         { ...ALL_PIECES, controlMark: undefined },
         { ...ALL_PIECES, language: 'de' },
-        { ...ALL_PIECES, copies: 4 },
       ];
 
       for (const body of invalidBodies) {
@@ -353,7 +367,12 @@ describe('L’export d’un projet en PDF', () => {
       const statuses: number[] = [];
       for (let attempt = 0; attempt < 6; attempt++) {
         statuses.push(
-          (await exportPdf({ ...ALL_PIECES, pieces: ['label_b'] })).status,
+          (
+            await exportPdf({
+              ...ALL_PIECES,
+              pieces: [{ piece: 'label_b', copies: 1 }],
+            })
+          ).status,
         );
       }
 

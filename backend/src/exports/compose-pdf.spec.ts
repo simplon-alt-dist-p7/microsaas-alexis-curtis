@@ -58,8 +58,17 @@ function nuitBlanche(typeSet: TypeSet = 'dark'): Project {
   });
 }
 
+// Les quatre pièces, un exemplaire chacune, sur papier cartonné et vinyle, en deux couches.
 const ALL_PIECES: ExportOptions = {
-  pieces: ['jcard_front', 'jcard_back', 'label_a', 'label_b'],
+  pieces: [
+    { piece: 'jcard_front', copies: 1 },
+    { piece: 'jcard_back', copies: 1 },
+    { piece: 'label_a', copies: 1 },
+    { piece: 'label_b', copies: 1 },
+  ],
+  jcardSupport: 'cardstock',
+  stickerSupport: 'vinyl',
+  verso: 'layers',
   cutMarks: true,
   foldMarks: true,
   controlMark: true,
@@ -74,19 +83,30 @@ function pageCount(pdf: Buffer): number {
 }
 
 describe('Le PDF d’un projet', () => {
-  it('pose chaque pièce choisie sur sa page A4', async () => {
+  it('imprime chaque feuille de la mise en page sur une page A4', async () => {
     const pdf = await composePdf(nuitBlanche(), ALL_PIECES, IMAGES);
 
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
-    expect(pageCount(pdf)).toBe(4);
+    // une feuille de carton pour la J-card, recto et verso, une de vinyle pour les étiquettes
+    expect(pageCount(pdf)).toBe(2);
     // A4 : 210 × 297 mm, soit 595,28 × 841,89 points
     expect(pdf.toString('latin1')).toContain('/MediaBox [0 0 595.28 841.89]');
+  });
+
+  it('imprime le dos d’une feuille retournée sur la page qui suit sa face', async () => {
+    const pdf = await composePdf(
+      nuitBlanche(),
+      { ...ALL_PIECES, verso: 'flip' },
+      IMAGES,
+    );
+
+    expect(pageCount(pdf)).toBe(3);
   });
 
   it('n’imprime que les pièces choisies', async () => {
     const pdf = await composePdf(
       nuitBlanche(),
-      { ...ALL_PIECES, pieces: ['label_b'] },
+      { ...ALL_PIECES, pieces: [{ piece: 'label_b', copies: 1 }] },
       IMAGES,
     );
 

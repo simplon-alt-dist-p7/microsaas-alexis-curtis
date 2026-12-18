@@ -90,7 +90,7 @@ export class ExportsService {
     for (const element of project.elements) {
       if (
         element instanceof Image &&
-        options.pieces.includes(element.surface) &&
+        options.pieces.some((each) => each.piece === element.surface) &&
         visualDetailsOf(element.visualFile) !== null
       ) {
         visualFiles.add(element.visualFile);
