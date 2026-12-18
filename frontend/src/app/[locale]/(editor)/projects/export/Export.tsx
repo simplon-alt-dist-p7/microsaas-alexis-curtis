@@ -1,12 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import Button from '@/components/Button/Button';
 import ChoiceCards from '@/components/ChoiceCards/ChoiceCards';
 import OptionRow from '@/components/OptionRow/OptionRow';
+import { ApiError, PRECONDITION_FAILED, TOO_MANY_REQUESTS } from '@/lib/api';
 import EditorStep from '../../EditorStep';
 import {
+  exportPdf,
   JCARD_SUPPORTS,
   jcardWeightOf,
   MAX_COPIES,
@@ -19,8 +22,14 @@ import {
   type StickerSupport,
   type VersoMethod,
 } from '../../exports';
-import type { Project, Surface } from '../../project';
+import {
+  projectQueryKey,
+  type Project,
+  type Surface,
+  type VersionedProject,
+} from '../../project';
 import styles from './export.module.scss';
+import ExportDone from './ExportDone';
 import FinishChoice, { type Finish } from './FinishChoice';
 import ProjectSummary from './ProjectSummary';
 import RadioCards from './RadioCards';
@@ -34,7 +43,7 @@ const COPY_COUNTS = Array.from({ length: MAX_COPIES }, (_, index) => index + 1);
 
 type PieceChoice = { chosen: boolean; copies: number };
 
-// L'étape 5 de l'éditeur : l'export en PDF (maquettes D07, M09).
+// L'étape 5 de l'éditeur : l'export en PDF (maquettes D07, M09), puis le PDF prêt (D08).
 export default function Export() {
   return (
     <EditorStep step="export">
@@ -45,6 +54,8 @@ export default function Export() {
 
 function ProjectExport({ project }: Readonly<{ project: Project }>) {
   const t = useTranslations('Export');
+  const locale = useLocale();
+  const queryClient = useQueryClient();
   const summaryTitleId = useId();
   const previewTitleId = useId();
   const paperTitleId = useId();
@@ -98,6 +109,34 @@ function ProjectExport({ project }: Readonly<{ project: Project }>) {
     hasBothSides,
   );
 
+  const generate = useMutation({
+    mutationFn: () => {
+      const current = queryClient.getQueryData<VersionedProject>(
+        projectQueryKey(project.id),
+      );
+      if (current === undefined) {
+        throw new Error('Le projet n’est pas encore lu');
+      }
+      return exportPdf(project.id, current.version, {
+        ...options,
+        ...marks,
+        language: locale === 'en' ? 'en' : 'fr',
+      });
+    },
+    onSuccess: async () => {
+      // le projet est désormais prêt dans « Mes projets »
+      await queryClient.invalidateQueries({ queryKey: ['projects'] });
+    },
+    onError: async (error) => {
+      // un autre appareil a changé le projet : l'écran le relit
+      if (error instanceof ApiError && error.status === PRECONDITION_FAILED) {
+        await queryClient.invalidateQueries({
+          queryKey: projectQueryKey(project.id),
+        });
+      }
+    },
+  });
+
   // Les feuilles et les passages d'une mise en page ; rien tant que l'API ne l'a pas calculée.
   function countsOf(each: Layout | undefined): string | undefined {
     if (each === undefined) {
@@ -120,6 +159,37 @@ function ProjectExport({ project }: Readonly<{ project: Project }>) {
 
   function changePiece(piece: Surface, changes: Partial<PieceChoice>): void {
     setPieces({ ...pieces, [piece]: { ...pieces[piece], ...changes } });
+  }
+
+  let failureMessage = '';
+  if (generate.error instanceof ApiError) {
+    if (generate.error.status === PRECONDITION_FAILED) {
+      failureMessage = t('failures.outdated');
+    } else if (generate.error.status === TOO_MANY_REQUESTS) {
+      failureMessage = t('failures.tooMany');
+    } else {
+      failureMessage = t('failures.other');
+    }
+  } else if (generate.isError) {
+    failureMessage = t('failures.other');
+  }
+
+  if (generate.isSuccess && layout.data !== undefined) {
+    return (
+      <ExportDone
+        result={generate.data}
+        layout={layout.data}
+        panelCount={project.panelCount}
+        jcardPaper={
+          hasJcard ? { support: jcardSupport, finish: jcardFinish } : null
+        }
+        stickerPaper={
+          hasStickers
+            ? { support: stickerSupport, finish: stickerFinish }
+            : null
+        }
+      />
+    );
   }
 
   const supportCount = new Set(
@@ -323,6 +393,24 @@ function ProjectExport({ project }: Readonly<{ project: Project }>) {
             </p>
           )}
         </div>
+        {/* L'export reprend les choix que l'aperçu montre : il attend que l'API les ait mis
+            en page. */}
+        <Button
+          variant="primary"
+          disabled={
+            !hasPieces ||
+            layout.data === undefined ||
+            layout.isPlaceholderData ||
+            generate.isPending
+          }
+          onClick={() => generate.mutate()}
+        >
+          {generate.isPending ? t('generating') : t('generate')}
+        </Button>
+        {/* Présent dès l'affichage, vide : un lecteur d'écran annonce le texte qui y apparaît. */}
+        <p role="alert" className={styles.alert}>
+          {failureMessage}
+        </p>
       </section>
     </div>
   );

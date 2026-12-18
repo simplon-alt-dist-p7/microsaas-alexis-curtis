@@ -519,6 +519,27 @@
     "outcome": {
       "title": "What you’ll get",
       "text": "{pages, plural, one {# A4 page} other {# A4 pages}} · {supports, plural, one {# paper} other {# papers}}"
+    },
+    "generate": "Generate the PDF",
+    "generating": "Generating the PDF…",
+    "failures": {
+      "outdated": "The project changed on another device: check the preview, then generate again.",
+      "tooMany": "Too many PDFs at once: wait a minute, then try again.",
+      "other": "The PDF could not be created. Try again in a moment."
+    },
+    "done": {
+      "title": "Your PDF is ready.",
+      "file": "{fileName} · {pages, plural, one {# page} other {# pages}} · A4",
+      "beforePrinting": "Before printing",
+      "fullScale": "Print at 100%",
+      "fullScaleDetail": "Turn off “fit to page”.",
+      "jcardPaper": "J-card: {support, select, plain {plain paper} cardstock {cardstock} other {photo paper}} {weight} g/m², {finish, select, matte {matte} other {glossy}}",
+      "stickerPaper": "Labels: {support, select, plain {plain paper to glue} vinyl {adhesive vinyl} other {self-adhesive photo paper}}, {finish, select, matte {matte} other {glossy}}",
+      "flip": "For the back, flip the sheet on its long edge.",
+      "cut": "{fold, select, yes {Cut, then fold} other {Cut}}",
+      "download": "Download the PDF",
+      "backToProjects": "Back to my projects",
+      "linkLifetime": "The link works for 5 minutes; after that, generate the PDF again."
     }
   }
 }

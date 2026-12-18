@@ -59,6 +59,15 @@ export type LayoutOptions = {
   verso: VersoMethod;
 };
 
+// Tous les choix d'un export : la mise en page, les repères, et la langue des mentions que
+// Curtis imprime sur les pièces.
+export type ExportOptions = LayoutOptions & {
+  cutMarks: boolean;
+  foldMarks: boolean;
+  controlMark: boolean;
+  language: 'fr' | 'en';
+};
+
 // Une pièce posée sur une face de feuille, en millimètres : la place qu'elle occupe, repères
 // compris, et son sens.
 const placementSchema = z.object({
@@ -90,11 +99,25 @@ export type Sheet = Layout['sheets'][number];
 
 export type Placement = Sheet['front'][number];
 
+// Un export enregistré : son numéro, le lien de son PDF, valable cinq minutes, et le nom du
+// fichier téléchargé.
+const exportSchema = z.object({
+  number: z.number().int().positive(),
+  url: z.url(),
+  fileName: z.string(),
+});
+
+export type ExportResult = z.infer<typeof exportSchema>;
+
 // Envoie des choix à l'API et rend sa réponse, que l'appelant vérifie avant de s'en servir.
-async function postJson(path: string, body: unknown): Promise<unknown> {
+async function postJson(
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<unknown> {
   const response = await fetch(`/api${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -120,6 +143,19 @@ export function useLayout(
     enabled: enabled && options.pieces.length > 0,
     placeholderData: keepPreviousData,
   });
+}
+
+// Exporte le projet tel que l'aperçu l'a montré : avec la version lue (If-Match).
+export async function exportPdf(
+  projectId: number,
+  version: string,
+  options: ExportOptions,
+): Promise<ExportResult> {
+  return exportSchema.parse(
+    await postJson(`/projects/${projectId}/exports`, options, {
+      'If-Match': version,
+    }),
+  );
 }
 
 // Les pages du PDF : une par face imprimée, le dos d'une feuille retournée compris.

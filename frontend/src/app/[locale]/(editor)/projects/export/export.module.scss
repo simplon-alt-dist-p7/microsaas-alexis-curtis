@@ -375,3 +375,117 @@
   color: var(--text-alert);
   @include typography.body-md;
 }
+
+// Le PDF prêt (D08) : son titre et son fichier, ses pages, les consignes, puis les liens. Sur
+// un grand écran, les pages à gauche et le reste à droite, au milieu de l'écran.
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+@media (min-width: $desktop) {
+  .done {
+    display: grid;
+    grid-template-areas:
+      'pages header'
+      'pages instructions'
+      'pages actions'
+      'pages hint';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    gap: var(--space-xl) var(--space-4xl);
+    padding: var(--space-4xl) var(--space-2xl);
+    background-color: var(--surface-container);
+  }
+
+  .doneHeader {
+    grid-area: header;
+  }
+
+  .donePages {
+    grid-area: pages;
+    align-self: center;
+  }
+
+  .instructions {
+    grid-area: instructions;
+  }
+
+  .doneActions {
+    grid-area: actions;
+  }
+
+  .doneHint {
+    grid-area: hint;
+  }
+
+  .donePages .pages {
+    padding: 0;
+  }
+}
+
+.doneTitle {
+  margin: 0;
+  @include typography.display-sm;
+}
+
+.doneFile {
+  margin: var(--space-md) 0 0;
+  color: var(--text-variant);
+  overflow-wrap: anywhere;
+  @include typography.mono-data;
+}
+
+// « Avant d'imprimer » : un encart blanc, un trait à gauche, les consignes numérotées « 01 ».
+.instructions {
+  padding: var(--space-lg);
+  border-left: var(--stroke-thick) solid var(--text-variant);
+  background-color: var(--surface-lowest);
+}
+
+.instructionsTitle {
+  margin: 0 0 var(--space-md);
+  @include typography.mono-label-sm;
+}
+
+.instructionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: instruction;
+}
+
+.instruction {
+  display: grid;
+  grid-template-columns: rem(32) minmax(0, 1fr);
+  counter-increment: instruction;
+  @include typography.body-md;
+}
+
+.instruction::before {
+  color: var(--text-accent);
+  content: counter(instruction, decimal-leading-zero);
+  @include typography.mono-label-md;
+}
+
+.instructionDetail {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--text-variant);
+}
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.doneHint {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.label-md;
+}

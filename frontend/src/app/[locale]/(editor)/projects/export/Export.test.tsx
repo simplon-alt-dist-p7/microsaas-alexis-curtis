@@ -15,6 +15,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 
 const PROJECT_URL = '/api/projects/767';
 const LAYOUT_URL = '/api/projects/767/exports/layout';
+const EXPORTS_URL = '/api/projects/767/exports';
 
 // Une pièce posée sur la feuille à cette place, repères compris : une J-card de 3 volets
 // (101,5 × 104 mm) ou une étiquette à fenêtre arrondie (88,9 × 40,92 mm), plus 8 mm de chaque
@@ -93,6 +94,14 @@ function layoutOf(options: LayoutOptions): Layout {
   return options.verso === 'flip' ? FLIPPED : LAYERED;
 }
 
+// L'export enregistré, tel que l'API le rend : son lien signé nomme le fichier téléchargé.
+const EXPORTED = {
+  number: 1,
+  date: '2026-12-18T10:00:00.000Z',
+  url: 'https://stockage.test/exports/1/8c1e3f4a.pdf?token=jeton&download=nuit-blanche_c60.pdf',
+  fileName: 'nuit-blanche_c60.pdf',
+};
+
 function jsonResponse(
   status: number,
   body?: unknown,
@@ -116,17 +125,23 @@ function bodyOf(init: RequestInit | undefined): unknown {
   return JSON.parse(init.body);
 }
 
-// Doublure de fetch : l'API, un autre service. Le projet se lit à la version "4", et la mise
-// en page suit les choix envoyés.
+// Doublure de fetch : l'API, un autre service. Le projet se lit à la version "4", la mise en
+// page suit les choix envoyés, et l'export répond par ce code.
 function stubApi({
   project = NUIT_BLANCHE_WITH_STICKERS,
-}: { project?: Project } = {}): Mock<typeof fetch> {
+  exportStatus = 201,
+}: { project?: Project; exportStatus?: number } = {}): Mock<typeof fetch> {
   function replyTo(input: RequestInfo | URL, init?: RequestInit): Response {
     if (input === PROJECT_URL) {
       return jsonResponse(200, project, '"4"');
     }
     if (input === LAYOUT_URL) {
       return jsonResponse(200, layoutOf(bodyOf(init) as LayoutOptions));
+    }
+    if (input === EXPORTS_URL) {
+      return exportStatus === 201
+        ? jsonResponse(201, EXPORTED)
+        : jsonResponse(exportStatus);
     }
     throw new Error('Aucune réponse prévue pour cet appel à l’API');
   }
@@ -265,7 +280,7 @@ describe('L’étape « Export »', () => {
     });
   });
 
-  it('sans pièce choisie, invite à en choisir une et ne demande aucune mise en page', async () => {
+  it('sans pièce choisie, invite à en choisir une et ne génère rien', async () => {
     // Préparer
     const user = userEvent.setup();
     const fetchMock = stubApi();
@@ -286,6 +301,9 @@ describe('L’étape « Export »', () => {
     expect(
       screen.getByText('Choisis au moins une pièce à exporter.'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Générer le PDF' }),
+    ).toBeDisabled();
     for (const request of layoutRequests(fetchMock)) {
       expect(request).not.toMatchObject({ pieces: [] });
     }
@@ -394,5 +412,140 @@ describe('L’étape « Export »', () => {
     expect(
       within(jcardPaper).getByRole('radio', { name: 'Photo 180-200' }),
     ).toBeInTheDocument();
+  });
+
+  it('génère le PDF avec la version lue, puis donne le lien et les consignes avant d’imprimer', async () => {
+    // Préparer
+    const user = userEvent.setup();
+    const fetchMock = stubApi();
+    renderWithProviders(<Export />);
+    await user.click(
+      within(
+        await screen.findByRole('group', { name: 'Finition de la J-card' }),
+      ).getByRole('radio', { name: 'Brillant' }),
+    );
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Repère de contrôle 100 mm' }),
+    );
+
+    // Agir
+    await user.click(
+      await screen.findByRole('button', { name: 'Générer le PDF' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByRole('heading', { name: 'Ton PDF est prêt.' }),
+    ).toBeInTheDocument();
+    const [exportCall] = callsTo(fetchMock, EXPORTS_URL);
+    expect(exportCall[1]?.headers).toMatchObject({ 'If-Match': '"4"' });
+    expect(bodyOf(exportCall[1])).toEqual({
+      ...DEFAULT_OPTIONS,
+      cutMarks: true,
+      foldMarks: true,
+      controlMark: false,
+      language: 'fr',
+    });
+    expect(
+      screen.getByText('nuit-blanche_c60.pdf · 3 pages · A4'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Télécharger le PDF' }),
+    ).toHaveAttribute('href', EXPORTED.url);
+    expect(
+      screen.getByRole('link', { name: 'Revenir à mes projets' }),
+    ).toHaveAttribute('href', '/fr/projects');
+    const instructions = within(
+      screen.getByRole('list', { name: 'Avant d’imprimer' }),
+    ).getAllByRole('listitem');
+    expect(instructions.map((each) => each.textContent)).toEqual([
+      'Imprime à 100 % Désactive « ajuster à la page ».',
+      'J-card : papier cartonné 200-250 g/m², brillant',
+      'Étiquettes : vinyle adhésif, mat',
+      'Pour le dos, retourne la feuille sur son grand côté.',
+      'Coupe, puis plie',
+    ]);
+  });
+
+  it('dit que le projet a changé ailleurs quand l’API refuse sa version, et le relit', async () => {
+    // Préparer
+    const user = userEvent.setup();
+    const fetchMock = stubApi({ exportStatus: 412 });
+    renderWithProviders(<Export />);
+
+    // Agir
+    await user.click(
+      await screen.findByRole('button', { name: 'Générer le PDF' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByText(
+        'Le projet a changé sur un autre appareil : vérifie l’aperçu, puis génère à nouveau.',
+      ),
+    ).toBeInTheDocument();
+    expect(callsTo(fetchMock, PROJECT_URL)).toHaveLength(2);
+  });
+
+  it('demande d’attendre quand trop de PDF ont été demandés d’un coup', async () => {
+    // Préparer
+    const user = userEvent.setup();
+    stubApi({ exportStatus: 429 });
+    renderWithProviders(<Export />);
+
+    // Agir
+    await user.click(
+      await screen.findByRole('button', { name: 'Générer le PDF' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByText(
+        'Trop de PDF d’un coup : attends une minute, puis réessaie.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('dit que le PDF n’a pas pu être créé quand l’API échoue', async () => {
+    // Préparer
+    const user = userEvent.setup();
+    stubApi({ exportStatus: 500 });
+    renderWithProviders(<Export />);
+
+    // Agir
+    await user.click(
+      await screen.findByRole('button', { name: 'Générer le PDF' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByText(
+        'Le PDF n’a pas pu être créé. Réessaie dans un instant.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Ton PDF est prêt.' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('exporte en anglais depuis l’interface en anglais', async () => {
+    // Préparer
+    const user = userEvent.setup();
+    const fetchMock = stubApi();
+    renderWithProviders(<Export />, 'en');
+
+    // Agir
+    await user.click(
+      await screen.findByRole('button', { name: 'Generate the PDF' }),
+    );
+
+    // Vérifier
+    expect(
+      await screen.findByRole('heading', { name: 'Your PDF is ready.' }),
+    ).toBeInTheDocument();
+    const [exportCall] = callsTo(fetchMock, EXPORTS_URL);
+    expect(bodyOf(exportCall[1])).toMatchObject({
+      language: 'en',
+    });
   });
 });

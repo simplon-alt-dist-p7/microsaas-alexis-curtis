@@ -519,6 +519,27 @@
     "outcome": {
       "title": "Ce que tu vas obtenir",
       "text": "{pages, plural, one {# page A4} other {# pages A4}} · {supports, plural, one {# support} other {# supports}}"
+    },
+    "generate": "Générer le PDF",
+    "generating": "Génération du PDF…",
+    "failures": {
+      "outdated": "Le projet a changé sur un autre appareil : vérifie l’aperçu, puis génère à nouveau.",
+      "tooMany": "Trop de PDF d’un coup : attends une minute, puis réessaie.",
+      "other": "Le PDF n’a pas pu être créé. Réessaie dans un instant."
+    },
+    "done": {
+      "title": "Ton PDF est prêt.",
+      "file": "{fileName} · {pages, plural, one {# page} other {# pages}} · A4",
+      "beforePrinting": "Avant d’imprimer",
+      "fullScale": "Imprime à 100 %",
+      "fullScaleDetail": "Désactive « ajuster à la page ».",
+      "jcardPaper": "J-card : {support, select, plain {papier ordinaire} cardstock {papier cartonné} other {papier photo}} {weight} g/m², {finish, select, matte {mat} other {brillant}}",
+      "stickerPaper": "Étiquettes : {support, select, plain {papier ordinaire à coller} vinyl {vinyle adhésif} other {papier photo autocollant}}, {finish, select, matte {mat} other {brillant}}",
+      "flip": "Pour le dos, retourne la feuille sur son grand côté.",
+      "cut": "{fold, select, yes {Coupe, puis plie} other {Coupe}}",
+      "download": "Télécharger le PDF",
+      "backToProjects": "Revenir à mes projets",
+      "linkLifetime": "Le lien reste valable 5 minutes ; au-delà, génère le PDF à nouveau."
     }
   }
 }
