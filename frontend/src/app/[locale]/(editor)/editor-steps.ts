@@ -3,8 +3,8 @@
 export const EDITOR_STEPS = [
   { key: 'tracklist', path: '/projects/tracklist' },
   { key: 'jcard', path: '/projects/jcard' },
-  { key: 'sideA', path: null },
-  { key: 'sideB', path: null },
+  { key: 'sideA', path: '/projects/side-a' },
+  { key: 'sideB', path: '/projects/side-b' },
   { key: 'export', path: null },
 ] as const;
 

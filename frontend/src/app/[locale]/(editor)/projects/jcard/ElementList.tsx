@@ -19,15 +19,16 @@ import {
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
+  isOnJcard,
   stackRankOf,
   updateElement,
   type Project,
   type ProjectElement,
+  type Surface,
 } from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
 import styles from './jcard.module.scss';
 import { jcardPanels, panelOf } from './jcard-shape';
-import type { JcardSurface } from './SurfaceToggle';
 import type { ElementAlerts } from './useElementAlerts';
 import { useElementName } from './useElementName';
 import { useFailureMessage } from './useFailureMessage';
@@ -38,7 +39,7 @@ type ElementMove = { elementNumber: number; overNumber: number };
 type ElementListProps = {
   project: Project;
   // la face affichée : la liste n'en montre que les éléments
-  surface: JcardSurface;
+  surface: Surface;
   alertsOf: (element: ProjectElement) => ElementAlerts;
   selectedNumber: number | null;
   onSelect: (elementNumber: number) => void;
@@ -101,9 +102,12 @@ export default function ElementList({
     );
   }
 
-  // Le volet d'un élément, qui suit son nom : le titre de la façade et celui du dos se
-  // distinguent. null pour un élément sorti de la J-card.
+  // Le volet d'un élément de la J-card, qui suit son nom : le titre de la façade et celui du dos se
+  // distinguent. null pour un élément sorti de la J-card, et sur une étiquette, qui n'a qu'un volet.
   function panelNameOf(element: ProjectElement): string | null {
+    if (!isOnJcard(element)) {
+      return null;
+    }
     const panel = panelOf(element, panels);
     return panel === undefined ? null : t(`panels.${panel.kind}`);
   }
@@ -112,9 +116,12 @@ export default function ElementList({
   function alertLabelsOf(element: ProjectElement): string[] {
     const alerts = alertsOf(element);
     const labels: string[] = [];
-    // à cheval sur un pli, un élément sort aussi de sa zone sûre : seul le plus précis se dit
+    // à cheval sur un pli ou sur la fenêtre, un élément sort aussi de sa zone sûre : seul le plus
+    // précis se dit
     if (alerts.crossesFold) {
       labels.push(t('alerts.crossesFold'));
+    } else if (alerts.crossesWindow) {
+      labels.push(t('alerts.crossesWindow'));
     } else if (alerts.leavesSafeArea) {
       labels.push(t('alerts.leavesSafeArea'));
     }

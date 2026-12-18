@@ -9,7 +9,12 @@ import {
   useLibrary,
   type LibraryItem,
 } from '../../library';
-import { addElement, type NewElement, type Project } from '../../project';
+import {
+  addElement,
+  type NewElement,
+  type Project,
+  type Surface,
+} from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
 import {
   depositVisual,
@@ -19,12 +24,7 @@ import {
   type Visual,
 } from '../../visuals';
 import styles from './jcard.module.scss';
-import type { JcardSurface } from './SurfaceToggle';
-import {
-  frameOnFront,
-  newestNumber,
-  sizeWithinFront,
-} from './new-element-frame';
+import { newestNumber, newImageFrame } from './new-element-frame';
 import { useFailureMessage } from './useFailureMessage';
 
 // Un visuel se pose à la taille qu'il a à 300 dpi, un pouce faisant 25,4 mm.
@@ -37,15 +37,16 @@ const UNSUPPORTED_MEDIA_TYPE = 415;
 
 type AddImageMenuProps = {
   project: Project;
-  surface: JcardSurface;
+  // la face composée, où se pose l'image
+  surface: Surface;
   // l'image posée, pour qu'elle soit sélectionnée aussitôt
   onAdded: (elementNumber: number) => void;
 };
 
 // « + Image » (maquettes D04 et D04a) ouvre mes visuels, à déposer ou à reprendre d'un projet à
 // l'autre, puis la bibliothèque commune : ses formes, ses motifs et ses badges, chacun montré dans
-// les couleurs du projet. Une image se pose au milieu de la façade, réduite s'il le faut pour tenir
-// dans la façade.
+// les couleurs du projet. Une image se pose au milieu de la façade ou de l'étiquette, réduite
+// s'il le faut pour y tenir.
 export default function AddImageMenu({
   project,
   surface,
@@ -65,7 +66,7 @@ export default function AddImageMenu({
   const deposit = useMutation({
     mutationFn: depositVisual,
     onSuccess: async (visual) => {
-      // le nouveau visuel rejoint « Mes visuels », puis se pose sur la J-card
+      // le nouveau visuel rejoint « Mes visuels », puis se pose sur la face composée
       await queryClient.invalidateQueries({ queryKey: ['visuals'] });
       placeVisual(visual);
     },
@@ -82,24 +83,23 @@ export default function AddImageMenu({
   }
 
   function placeLibraryItem(item: LibraryItem): void {
-    const size = sizeWithinFront(project, item.widthMm, item.heightMm);
     place({
       surface,
-      ...frameOnFront(project, size.widthMm, size.heightMm),
+      ...newImageFrame(project, surface, item.widthMm, item.heightMm),
       type: 'image',
       visualFile: libraryVisual(item.name),
     });
   }
 
   function placeVisual(visual: Visual): void {
-    const size = sizeWithinFront(
-      project,
-      (visual.widthPx / PRINT_DPI) * MM_PER_INCH,
-      (visual.heightPx / PRINT_DPI) * MM_PER_INCH,
-    );
     place({
       surface,
-      ...frameOnFront(project, size.widthMm, size.heightMm),
+      ...newImageFrame(
+        project,
+        surface,
+        (visual.widthPx / PRINT_DPI) * MM_PER_INCH,
+        (visual.heightPx / PRINT_DPI) * MM_PER_INCH,
+      ),
       type: 'image',
       visualFile: visual.visualFile,
     });

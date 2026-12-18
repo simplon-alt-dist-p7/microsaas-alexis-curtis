@@ -386,10 +386,13 @@
     },
     "alerts": {
       "crossesFold": "across a fold",
+      "crossesWindow": "over the window",
       "leavesSafeArea": "too close to an edge",
       "textTooSmall": "text too small",
       "crossesFoldHelp": "This element sits across a fold: part of it will print on the other panel.",
+      "crossesWindowHelp": "This element runs over the window: whatever sits on it will be cut out with it.",
       "leavesSafeAreaHelp": "This element is less than 3 mm from an edge, a fold or a hole: it may be cut or folded.",
+      "leavesStickerSafeAreaHelp": "This element is less than 3 mm from an edge or from the window: it may be cut.",
       "textTooSmallHelp": "This text will print smaller than 5 pt, too small to read: enlarge its frame or shorten it.",
       "lowResolution": "resolution too low",
       "lowResolutionHelp": "This visual will print below 300 dpi and look blurry: shrink its frame or upload a larger image."
@@ -412,5 +415,9 @@
         "side-b": "Side B"
       }
     }
+  },
+  "Sticker": {
+    "previewLabel": "Side {side} label",
+    "caption": "Label · {window, select, square {rectangular window} other {round window}} · {width} × {height} mm"
   }
 }

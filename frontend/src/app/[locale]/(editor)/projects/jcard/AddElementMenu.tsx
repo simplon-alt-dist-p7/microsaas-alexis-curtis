@@ -6,20 +6,17 @@ import {
   type DisplayedData,
   type NewElement,
   type Project,
+  type Surface,
 } from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
 import styles from './jcard.module.scss';
-import { frameOnFront, newestNumber } from './new-element-frame';
-import type { JcardSurface } from './SurfaceToggle';
+import { newestNumber, newTextFrame } from './new-element-frame';
 import { useFailureMessage } from './useFailureMessage';
-
-// Un nouvel élément : 60 × 10 mm, au milieu de la façade de la face affichée.
-const NEW_ELEMENT_WIDTH_MM = 60;
-const NEW_ELEMENT_HEIGHT_MM = 10;
 
 type AddElementMenuProps = {
   project: Project;
-  surface: JcardSurface;
+  // la face composée, où se pose le nouvel élément
+  surface: Surface;
   // l'élément posé, pour qu'il soit sélectionné aussitôt
   onAdded: (elementNumber: number) => void;
 };
@@ -39,10 +36,7 @@ export default function AddElementMenu({
   const failureMessage = useFailureMessage(add.error);
 
   function newFrame() {
-    return {
-      surface,
-      ...frameOnFront(project, NEW_ELEMENT_WIDTH_MM, NEW_ELEMENT_HEIGHT_MM),
-    };
+    return { surface, ...newTextFrame(project, surface) };
   }
 
   // Le nouvel élément se sélectionne aussitôt.

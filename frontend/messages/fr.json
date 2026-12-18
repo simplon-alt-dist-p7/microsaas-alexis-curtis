@@ -386,10 +386,13 @@
     },
     "alerts": {
       "crossesFold": "à cheval sur un pli",
+      "crossesWindow": "sur la fenêtre",
       "leavesSafeArea": "trop près d’un bord",
       "textTooSmall": "texte trop petit",
       "crossesFoldHelp": "Cet élément est à cheval sur un pli : une partie s’imprimera sur l’autre volet.",
+      "crossesWindowHelp": "Cet élément passe sur la fenêtre : ce qui est posé dessus sera découpé avec elle.",
       "leavesSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord, d’un pli ou d’un trou : il risque d’être coupé ou plié.",
+      "leavesStickerSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord ou de la fenêtre : il risque d’être coupé.",
       "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le.",
       "lowResolution": "définition trop faible",
       "lowResolutionHelp": "Ce visuel s’imprimera sous 300 dpi, flou : réduis son cadre ou dépose une image plus grande."
@@ -412,5 +415,9 @@
         "side-b": "Face B"
       }
     }
+  },
+  "Sticker": {
+    "previewLabel": "Étiquette de la face {side}",
+    "caption": "Étiquette · {window, select, square {fenêtre rectangulaire} other {fenêtre arrondie}} · {width} × {height} mm"
   }
 }

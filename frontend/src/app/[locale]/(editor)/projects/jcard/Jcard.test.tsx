@@ -113,7 +113,7 @@ describe('L’étape « J-card »', () => {
     expect(within(recto).queryByText('NUIT BLANCHE')).not.toBeInTheDocument();
   });
 
-  it('mène à la liste des titres par « Retour » ; pas de « Suivant » tant que l’étape 3 n’existe pas', async () => {
+  it('mène à la liste des titres par « Retour », à l’étiquette de la face A par « Suivant »', async () => {
     // Préparer
     apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
 
@@ -126,9 +126,10 @@ describe('L’étape « J-card »', () => {
       'href',
       '/fr/projects/tracklist?id=767',
     );
-    expect(
-      screen.queryByRole('link', { name: 'Suivant' }),
-    ).not.toBeInTheDocument();
+    // la barre du haut et celle du bas ont chacune leur « Suivant »
+    for (const next of screen.getAllByRole('link', { name: 'Suivant' })) {
+      expect(next).toHaveAttribute('href', '/fr/projects/side-a?id=767');
+    }
   });
 
   it('montre l’étape J-card en cours dans le rail, la liste des titres en lien', async () => {

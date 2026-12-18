@@ -9,6 +9,7 @@ import { Link } from '@/i18n/navigation';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
 import { errorsByField, type FieldErrors } from '@/lib/form';
 import {
+  isOnJcard,
   removeElement,
   updateElement,
   type ElementChanges,
@@ -189,9 +190,16 @@ export default function ElementProperties({
       {hasAlert(alerts) && (
         <ul className={styles.alertList}>
           {alerts.crossesFold && <li>{t('alerts.crossesFoldHelp')}</li>}
-          {!alerts.crossesFold && alerts.leavesSafeArea && (
-            <li>{t('alerts.leavesSafeAreaHelp')}</li>
-          )}
+          {alerts.crossesWindow && <li>{t('alerts.crossesWindowHelp')}</li>}
+          {!alerts.crossesFold &&
+            !alerts.crossesWindow &&
+            alerts.leavesSafeArea && (
+              <li>
+                {isOnJcard(element)
+                  ? t('alerts.leavesSafeAreaHelp')
+                  : t('alerts.leavesStickerSafeAreaHelp')}
+              </li>
+            )}
           {alerts.lowResolution && <li>{t('alerts.lowResolutionHelp')}</li>}
           {alerts.textTooSmall && <li>{t('alerts.textTooSmallHelp')}</li>}
         </ul>

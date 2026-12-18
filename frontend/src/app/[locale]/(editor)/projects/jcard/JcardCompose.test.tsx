@@ -28,6 +28,7 @@ function freeText(content: string): ProjectElement {
     rotationDegrees: 0,
     stackRank: 7,
     crossesFold: false,
+    crossesWindow: false,
     leavesSafeArea: false,
     lowResolution: false,
   };

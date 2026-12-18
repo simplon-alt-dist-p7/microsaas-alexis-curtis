@@ -8,21 +8,20 @@ import {
 } from 'react';
 import Button from '@/components/Button/Button';
 import { useIsDesktop } from '@/lib/media';
-import type { Project } from '../../project';
+import type { Project, Surface } from '../../project';
 import AddElementMenu from './AddElementMenu';
 import AddImageMenu from './AddImageMenu';
 import ElementList from './ElementList';
 import ElementProperties from './ElementProperties';
 import styles from './jcard.module.scss';
 import { PreviewSelection } from './PreviewElements';
-import type { JcardSurface } from './SurfaceToggle';
 import { useElementAlerts } from './useElementAlerts';
 import { useElementName } from './useElementName';
 
 type CompositionProps = {
   project: Project;
   // la face composée : la liste n'en montre que les éléments, et les nouveaux s'y posent
-  surface: JcardSurface;
+  surface: Surface;
   // au-dessus de l'aperçu, la bascule « Recto | Verso » de la J-card
   toggle?: ReactNode;
   // l'aperçu de la face et sa légende
@@ -31,9 +30,10 @@ type CompositionProps = {
   settings: ReactNode;
 };
 
-// La composition d'une pièce (maquettes D04, M06) : sur un grand écran, les outils, la liste des
-// éléments et l'élément sélectionné à gauche, l'aperçu au centre, les réglages à droite ; sur un
-// téléphone, les outils sous l'aperçu et l'élément sélectionné dans une feuille basse. La sélection est partagée avec l'aperçu par un
+// La composition d'une pièce, commune à la J-card et aux étiquettes (maquettes D04, D05, M06,
+// M07) : sur un grand écran, les outils, la liste des éléments et l'élément sélectionné à gauche,
+// l'aperçu au centre, les réglages à droite ; sur un téléphone, les outils sous l'aperçu et
+// l'élément sélectionné dans une feuille basse. La sélection est partagée avec l'aperçu par un
 // contexte : il la montre, et un clic sur un élément la change.
 export default function Composition({
   project,

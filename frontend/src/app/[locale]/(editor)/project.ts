@@ -40,6 +40,11 @@ export const TEMPLATE_NAMES = ['dark', 'white', 'vermilion'] as const;
 
 export type TemplateName = (typeof TEMPLATE_NAMES)[number];
 
+// Les deux fenêtres d'une étiquette : arrondie ou rectangulaire, chacune avec son gabarit.
+export const WINDOW_SHAPES = ['round', 'square'] as const;
+
+export type WindowShape = (typeof WINDOW_SHAPES)[number];
+
 // Une couleur de la palette, en #RRGGBB.
 const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
@@ -53,9 +58,15 @@ export const SURFACES = [
 
 export type Surface = (typeof SURFACES)[number];
 
+// Un élément de la J-card, au recto ou au verso ; les autres sont sur les étiquettes.
+export function isOnJcard(element: { surface: Surface }): boolean {
+  return element.surface === 'jcard_front' || element.surface === 'jcard_back';
+}
+
 // Ce que toutes les natures d'élément ont en commun : leur cadre en millimètres depuis le coin
 // haut gauche de leur emplacement, leur rotation, leur rang d'empilement, et les alertes de l'API
-// (à cheval sur un pli ; à moins de 3 mm d'un bord, d'un pli ou d'un trou).
+// (à cheval sur un pli ou sur la fenêtre d'une étiquette ; à moins de 3 mm d'un bord, d'un pli,
+// d'un trou ou de la fenêtre).
 const placementShape = {
   number: z.number().int().positive(),
   surface: z.enum(SURFACES),
@@ -66,6 +77,7 @@ const placementShape = {
   rotationDegrees: z.number(),
   stackRank: z.number().int().positive(),
   crossesFold: z.boolean(),
+  crossesWindow: z.boolean(),
   leavesSafeArea: z.boolean(),
   // un visuel déposé qui s'imprimerait sous 300 dpi
   lowResolution: z.boolean(),
@@ -113,6 +125,14 @@ const projectSchema = z.object({
   panelCount: z.literal(PANEL_COUNTS),
   numberedTracklist: z.boolean(),
   showDurations: z.boolean(),
+  // les étiquettes A et B : leur couleur de fond et leur fenêtre
+  stickers: z.array(
+    z.object({
+      side: z.enum(LISTENING_SIDES),
+      backgroundColor: colorSchema,
+      windowShape: z.enum(WINDOW_SHAPES),
+    }),
+  ),
   elements: z.array(elementSchema),
   tracks: z.array(
     z.object({
@@ -134,6 +154,8 @@ export type ProjectTrack = Project['tracks'][number];
 export type Palette = Project['colors'];
 
 export type ProjectElement = Project['elements'][number];
+
+export type ProjectSticker = Project['stickers'][number];
 
 // Le projet et sa version : chaque écriture renverra la version qu'elle modifie.
 export type VersionedProject = { project: Project; version: string };
