@@ -49,8 +49,8 @@ function linkedBlock(
   };
 }
 
-// La face A de la maquette (20:44), et un titre sur la face B ; la J-card d'un nouveau projet,
-// telle que l'API la pose (modèle Sombre).
+// La face A de la maquette (20:44), et un titre sur la face B ; les six blocs liés d'un nouveau
+// projet, tels que l'API les pose (modèle Sombre), sans ses deux images de départ.
 export const NUIT_BLANCHE: Project = {
   id: 767,
   title: 'Nuit blanche',
