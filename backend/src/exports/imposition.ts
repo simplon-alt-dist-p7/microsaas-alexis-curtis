@@ -113,8 +113,9 @@ function itemsOf(project: Project, options: LayoutOptions): Item[] {
   return items;
 }
 
-// Pose des exemplaires sur des feuilles, en rangées, de gauche à droite et de haut en bas, les
-// plus hauts d'abord : une rangée pleine en ouvre une autre, une feuille pleine une autre feuille.
+// Pose des exemplaires sur des feuilles, dans l'ordre des pièces choisies, en rangées, de gauche à
+// droite et de haut en bas : une rangée pleine en ouvre une autre, une feuille pleine une autre
+// feuille.
 // Les pièces couchées le sont toutes, selon leur nature. null si une pièce ne tient pas sur une
 // feuille dans ce sens : une J-card de 5 volets couchée est plus large qu'une A4.
 function packItems(
@@ -128,7 +129,6 @@ function packItems(
     widthMm: liesDown(item) ? item.heightMm : item.widthMm,
     heightMm: liesDown(item) ? item.widthMm : item.heightMm,
   }));
-  sized.sort((first, second) => second.heightMm - first.heightMm);
   const right = SHEET_WIDTH_MM - PRINTER_MARGIN_MM;
   const bottom = SHEET_HEIGHT_MM - PRINTER_MARGIN_MM;
   const fitsOnASheet = sized.every(
