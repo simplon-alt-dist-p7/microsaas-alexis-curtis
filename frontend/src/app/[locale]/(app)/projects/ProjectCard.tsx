@@ -1,9 +1,11 @@
 import { useFormatter, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { formatDuration } from '@/lib/duration';
 import type { ProjectSummary } from './project-list';
 import styles from './projects.module.scss';
 
 // La carte d'un projet : sa pochette, son titre, sa date de création, sa liste et son état.
+// Son titre ouvre le projet à sa liste des titres, l'étape 1.
 export default function ProjectCard({
   project,
 }: Readonly<{ project: ProjectSummary }>) {
@@ -26,7 +28,14 @@ export default function ProjectCard({
         <span className={styles.coverFormat}>{project.formatCode}</span>
       </div>
       <div className={styles.meta}>
-        <h2 className={styles.cardTitle}>{project.title}</h2>
+        <h2 className={styles.cardTitle}>
+          <Link
+            href={`/projects/tracklist?id=${project.id}`}
+            className={styles.cardLink}
+          >
+            {project.title}
+          </Link>
+        </h2>
         <p className={styles.muted}>
           {t('created', {
             date: format.dateTime(new Date(project.creationDate), {
