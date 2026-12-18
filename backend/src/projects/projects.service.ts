@@ -3,8 +3,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  PreconditionFailedException,
 } from '@nestjs/common';
 import { type ProjectFilter } from './project-filter.js';
+import { OUTDATED_VERSION_MESSAGE } from './project-version.js';
 import { Project } from './project.js';
 import {
   ProjectsRepository,
@@ -55,6 +57,20 @@ export class ProjectsService {
     }
     if (!project.belongsTo(userId)) {
       throw new ForbiddenException();
+    }
+    return project;
+  }
+
+  // Le projet de l'utilisateur (404, 403), s'il est encore à la version que le front a lue.
+  // Sinon 412 : le front recharge le projet avant de rejouer la modification.
+  async findAtVersion(
+    userId: number,
+    projectId: number,
+    expectedVersion: Date,
+  ): Promise<Project> {
+    const project = await this.findOne(userId, projectId);
+    if (project.modificationDate.getTime() !== expectedVersion.getTime()) {
+      throw new PreconditionFailedException(OUTDATED_VERSION_MESSAGE);
     }
     return project;
   }

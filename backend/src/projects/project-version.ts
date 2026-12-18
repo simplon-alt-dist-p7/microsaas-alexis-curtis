@@ -11,6 +11,9 @@ import { Project } from './project.js';
 // millisecondes, entre guillemets comme le veut HTTP : "1765801234567".
 const VERSION_PATTERN = /^"(\d+)"$/;
 
+// Le refus d'une écriture partie d'une version dépassée (412) : le front recharge le projet.
+export const OUTDATED_VERSION_MESSAGE = 'The project has changed: reload it';
+
 export function projectETag(project: Project): string {
   return `"${project.modificationDate.getTime()}"`;
 }
