@@ -4,7 +4,7 @@ import * as z from 'zod';
 import OptionRow from '@/components/OptionRow/OptionRow';
 import TextAreaField from '@/components/TextAreaField/TextAreaField';
 import { Link } from '@/i18n/navigation';
-import { ApiError, PRECONDITION_FAILED, UNAUTHORIZED } from '@/lib/api';
+import { ApiError, UNAUTHORIZED } from '@/lib/api';
 import { errorsByField, type FieldErrors } from '@/lib/form';
 import {
   updateProject,
@@ -13,6 +13,8 @@ import {
 } from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
 import styles from './jcard.module.scss';
+import ShapeSettings from './ShapeSettings';
+import { useFailureMessage } from './useFailureMessage';
 
 // Les longueurs maximales de l'API (UpdateProjectDto) : celle de la base pour le titre
 // imprimé, celle d'un texte libre pour les mentions.
@@ -36,6 +38,7 @@ export default function JcardSettings({
       </h2>
       <PrintedTextsForm project={project} />
       <TracklistOptions project={project} />
+      <ShapeSettings project={project} />
     </section>
   );
 }
@@ -51,21 +54,6 @@ function changesOf(project: Project, texts: PrintedTexts): ProjectChanges {
     changes.jcardNotes = texts.jcardNotes;
   }
   return changes;
-}
-
-// Le message d'un refus de l'API, vide tant qu'il n'y en a pas.
-function useFailureMessage(failure: Error | null): string {
-  const t = useTranslations('Jcard');
-  if (failure === null) {
-    return '';
-  }
-  if (failure instanceof ApiError && failure.status === UNAUTHORIZED) {
-    return t('errors.signInRequired');
-  }
-  if (failure instanceof ApiError && failure.status === PRECONDITION_FAILED) {
-    return t('errors.editConflict');
-  }
-  return t('errors.saveFailed');
 }
 
 // Le titre imprimé et les mentions, que les blocs liés affichent. Chaque champ s'enregistre

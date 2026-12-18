@@ -1,6 +1,7 @@
 @use '../../../../../styles/breakpoints' as *;
 @use '../../../../../styles/rem' as *;
 @use '../../../../../styles/typography';
+@use '../../../../../styles/visually-hidden' as *;
 
 // Sur un téléphone, la J-card puis ses réglages (M06). Sur un grand écran, la J-card au centre
 // et les réglages dans la colonne de droite, de 320 px (D04).
@@ -44,6 +45,20 @@
   width: 100%;
   max-width: rem(550);
   margin: 0;
+}
+
+// Sur un grand écran, la J-card dépliée tient en entier sous la barre (72 px), dans les marges
+// de sa zone, avec sa légende : sa largeur suit sa longueur, qui va de 90 à 268 mm.
+@media (min-width: $desktop) {
+  .figure {
+    max-width: min(
+      rem(550),
+      calc(
+        (100dvh - rem(72) - 2 * var(--space-2xl) - rem(48)) *
+          var(--jcard-aspect)
+      )
+    );
+  }
 }
 
 // Un filet autour de la J-card la détache du fond, en thème sombre surtout (maquette D04b).
@@ -136,4 +151,69 @@
 
 .settingsStatus:not(:empty) {
   margin-top: var(--space-sm);
+}
+
+.settingsHint {
+  margin: var(--space-sm) 0 0;
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+// Les choix de la forme : une case par valeur, de 64 px de haut, foncée quand elle est choisie
+// (maquette D04). Deux ou trois cases côte à côte, de même largeur.
+.choices {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-sm);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: rem(64);
+  padding: var(--space-md) 0;
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--text-primary);
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// État désactivé de la maquette, comme un bouton : lisible, à 38 % d'opacité.
+.choice:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.radio {
+  @include visually-hidden;
+}
+
+.choiceName {
+  @include typography.mono-data;
+}
+
+.choiceDetail {
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+.choice:has(:checked) .choiceDetail {
+  color: inherit;
 }

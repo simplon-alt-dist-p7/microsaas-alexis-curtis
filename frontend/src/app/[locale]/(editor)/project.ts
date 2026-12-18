@@ -17,6 +17,19 @@ export const DISPLAYED_DATA = [
 
 export type DisplayedData = (typeof DISPLAYED_DATA)[number];
 
+// La forme de la J-card : son insert, son rabat et son nombre de volets.
+export const INSERT_TYPES = ['jcard', 'ucard'] as const;
+
+export type InsertType = (typeof INSERT_TYPES)[number];
+
+export const FLAP_TYPES = ['standard', 'short'] as const;
+
+export type FlapType = (typeof FLAP_TYPES)[number];
+
+export const PANEL_COUNTS = [3, 4, 5] as const;
+
+export type PanelCount = (typeof PANEL_COUNTS)[number];
+
 // Une couleur de la palette, en #RRGGBB.
 const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
@@ -54,6 +67,9 @@ const projectSchema = z.object({
     secondary: colorSchema,
     accent: colorSchema,
   }),
+  insertType: z.enum(INSERT_TYPES),
+  flapType: z.enum(FLAP_TYPES),
+  panelCount: z.literal(PANEL_COUNTS),
   numberedTracklist: z.boolean(),
   showDurations: z.boolean(),
   elements: z.array(elementSchema),
@@ -169,7 +185,15 @@ export async function removeTrack(
 // Les réglages de la J-card modifiés à l'étape 2, et eux seuls : un réglage absent garde sa
 // valeur. Des mentions vidées ('') n'en sont plus : l'API les enregistre comme absentes.
 export type ProjectChanges = Partial<
-  Pick<Project, 'jcardTitle' | 'numberedTracklist' | 'showDurations'> & {
+  Pick<
+    Project,
+    | 'jcardTitle'
+    | 'insertType'
+    | 'flapType'
+    | 'panelCount'
+    | 'numberedTracklist'
+    | 'showDurations'
+  > & {
     jcardNotes: string;
   }
 >;

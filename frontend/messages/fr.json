@@ -221,7 +221,7 @@
   },
   "Jcard": {
     "previewLabel": "Recto de la J-card",
-    "caption": "J-card dépliée · 101,5 × 104 mm · façade 65 · dos 12,5 · rabat 26,5",
+    "caption": "{insert, select, ucard {U-card dépliée} other {J-card dépliée}} · {width} × {length} mm · {panelCount} volets",
     "printed": {
       "sideHeading": "Face {side}",
       "sideDuration": "{count, plural, =0 {Aucun titre} one {# titre} other {# titres}} · {duration}"
@@ -234,7 +234,29 @@
       "tracklistOptions": "Options de la liste",
       "numberedTracklist": "Numéroter les titres",
       "showDurations": "Afficher les durées",
-      "saved": "Enregistré."
+      "saved": "Enregistré.",
+      "insertType": "Type d’insert",
+      "insertTypes": {
+        "jcard": {
+          "name": "J-card",
+          "detail": "Rabat replié"
+        },
+        "ucard": {
+          "name": "U-card",
+          "detail": "Dos plein, percé"
+        }
+      },
+      "ucardHint": "Réservée aux boîtiers sans ergots : vérifie le tien avant d’imprimer.",
+      "flapType": "Rabat arrière",
+      "flapTypes": {
+        "standard": "Standard",
+        "short": "Court"
+      },
+      "noFlapHint": "Une U-card n’a pas de rabat : son dos est plein.",
+      "shortFlapHint": "Vérifie le creux de rabat de ton boîtier avant d’imprimer.",
+      "panelCount": "Nombre de volets",
+      "panels": "{count} volets",
+      "lengthMm": "{length} mm"
     },
     "errors": {
       "jcardTitleRequired": "Le titre imprimé est obligatoire",
@@ -242,7 +264,8 @@
       "jcardNotesTooLong": "500 caractères au plus",
       "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
       "editConflict": "Le projet a changé sur un autre appareil : vérifie la J-card, puis recommence.",
-      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant."
+      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
+      "panelsInUse": "Des éléments sont posés sur les volets à retirer : déplace-les ou supprime-les d’abord."
     }
   }
 }

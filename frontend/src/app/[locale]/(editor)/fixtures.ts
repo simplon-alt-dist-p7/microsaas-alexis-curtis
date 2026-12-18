@@ -56,6 +56,9 @@ export const NUIT_BLANCHE: Project = {
   jcardNotes: null,
   typeSet: 'dark',
   colors: { primary: '#1A1C1B', secondary: '#F1F1EE', accent: '#FFED00' },
+  insertType: 'jcard',
+  flapType: 'standard',
+  panelCount: 3,
   numberedTracklist: true,
   showDurations: true,
   elements: [

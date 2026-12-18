@@ -221,7 +221,7 @@
   },
   "Jcard": {
     "previewLabel": "Front of the J-card",
-    "caption": "Unfolded J-card · 101.5 × 104 mm · front 65 · spine 12.5 · flap 26.5",
+    "caption": "{insert, select, ucard {Unfolded U-card} other {Unfolded J-card}} · {width} × {length} mm · {panelCount} panels",
     "printed": {
       "sideHeading": "Side {side}",
       "sideDuration": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}"
@@ -234,7 +234,29 @@
       "tracklistOptions": "Tracklist options",
       "numberedTracklist": "Number the tracks",
       "showDurations": "Show durations",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "insertType": "Insert type",
+      "insertTypes": {
+        "jcard": {
+          "name": "J-card",
+          "detail": "Folded flap"
+        },
+        "ucard": {
+          "name": "U-card",
+          "detail": "Solid back, punched"
+        }
+      },
+      "ucardHint": "Only for cases without hub lock posts: check yours before printing.",
+      "flapType": "Back flap",
+      "flapTypes": {
+        "standard": "Standard",
+        "short": "Short"
+      },
+      "noFlapHint": "A U-card has no flap: its back is solid.",
+      "shortFlapHint": "Check the flap recess of your case before printing.",
+      "panelCount": "Number of panels",
+      "panels": "{count} panels",
+      "lengthMm": "{length} mm"
     },
     "errors": {
       "jcardTitleRequired": "The printed title is required",
@@ -242,7 +264,8 @@
       "jcardNotesTooLong": "500 characters at most",
       "signInRequired": "Your session has expired: sign in again.",
       "editConflict": "The project changed on another device: check the J-card, then try again.",
-      "saveFailed": "The change could not be saved. Try again in a moment."
+      "saveFailed": "The change could not be saved. Try again in a moment.",
+      "panelsInUse": "Elements lie on the panels to remove: move or delete them first."
     }
   }
 }

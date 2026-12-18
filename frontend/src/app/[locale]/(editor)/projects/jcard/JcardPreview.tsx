@@ -3,22 +3,26 @@ import { Fragment } from 'react';
 import type { Project, ProjectElement } from '../../project';
 import { DARK_TYPE_SET, layoutLines, type TextLine } from './jcard-layout';
 import { linesOf, type PrintedTexts } from './jcard-lines';
+import {
+  foldsMm,
+  HUB_HOLE_RADIUS_MM,
+  hubHoles,
+  JCARD_WIDTH_MM,
+  jcardLengthMm,
+  jcardPanels,
+} from './jcard-shape';
 import styles from './jcard.module.scss';
 import { fontFamilyOf, measureText, useFontsStatus } from './text-measure';
 
-// La J-card d'un nouveau projet, dépliée, la façade en haut (SPECS § 2.1) : 101,5 mm de large ;
-// la façade (65 mm), le dos (12,5 mm) et le rabat standard (26,5 mm), soit 104 mm de haut.
-const JCARD_WIDTH_MM = 101.5;
-const JCARD_LENGTH_MM = 104;
-const FOLDS_MM = [65, 77.5];
+// Les plis et les trous d'une U-card, en tirets de la couleur du texte à demi effacée : des
+// repères à l'écran, comme les trous des moyeux d'une étiquette (maquette D05).
+const MARK_STROKE_MM = 0.2;
+const MARK_DASHES_MM = '1 1';
+const MARK_OPACITY = 0.4;
 
-// Les plis, en tirets de la couleur du texte à demi effacée : un repère à l'écran.
-const FOLD_STROKE_MM = 0.2;
-const FOLD_DASHES_MM = '1 1';
-const FOLD_OPACITY = 0.4;
-
-// Le recto de la J-card, dessiné en SVG : son repère compte en millimètres, comme la base et
-// comme le PDF. Le fond prend la couleur primaire du projet, le texte sa couleur secondaire.
+// Le recto de la J-card, dépliée, la façade en haut (SPECS § 2.1), dessiné en SVG : son repère
+// compte en millimètres, comme la base et comme le PDF. Le fond prend la couleur primaire du
+// projet, le texte sa couleur secondaire.
 export default function JcardPreview({
   project,
 }: Readonly<{ project: Project }>) {
@@ -29,6 +33,8 @@ export default function JcardPreview({
     sideDuration: (trackCount, duration) =>
       t('printed.sideDuration', { count: trackCount, duration }),
   };
+  const panels = jcardPanels(project);
+  const lengthMm = jcardLengthMm(project);
   // les éléments arrivent du fond vers le dessus : chacun se dessine par-dessus les précédents
   const frontElements = project.elements.filter(
     (element) => element.surface === 'jcard_front',
@@ -36,17 +42,17 @@ export default function JcardPreview({
 
   return (
     <svg
-      viewBox={`0 0 ${JCARD_WIDTH_MM} ${JCARD_LENGTH_MM}`}
+      viewBox={`0 0 ${JCARD_WIDTH_MM} ${lengthMm}`}
       role="img"
       aria-label={t('previewLabel')}
       className={styles.preview}
     >
       <rect
         width={JCARD_WIDTH_MM}
-        height={JCARD_LENGTH_MM}
+        height={lengthMm}
         fill={project.colors.primary}
       />
-      {FOLDS_MM.map((foldY) => (
+      {foldsMm(panels).map((foldY) => (
         <line
           key={foldY}
           x1={0}
@@ -54,9 +60,22 @@ export default function JcardPreview({
           y1={foldY}
           y2={foldY}
           stroke={project.colors.secondary}
-          strokeOpacity={FOLD_OPACITY}
-          strokeWidth={FOLD_STROKE_MM}
-          strokeDasharray={FOLD_DASHES_MM}
+          strokeOpacity={MARK_OPACITY}
+          strokeWidth={MARK_STROKE_MM}
+          strokeDasharray={MARK_DASHES_MM}
+        />
+      ))}
+      {hubHoles(panels).map((hole) => (
+        <circle
+          key={hole.centerXMm}
+          cx={hole.centerXMm}
+          cy={hole.centerYMm}
+          r={HUB_HOLE_RADIUS_MM}
+          fill="none"
+          stroke={project.colors.secondary}
+          strokeOpacity={MARK_OPACITY}
+          strokeWidth={MARK_STROKE_MM}
+          strokeDasharray={MARK_DASHES_MM}
         />
       ))}
       {/* Une mesure n'est juste qu'avec les polices chargées : le texte attend leur arrivée. */}

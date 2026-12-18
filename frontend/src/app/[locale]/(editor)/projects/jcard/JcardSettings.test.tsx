@@ -371,6 +371,222 @@ describe('La configuration de la J-card', () => {
     ).toHaveAttribute('href', '/fr/login');
   });
 
+  describe('La forme de la J-card', () => {
+    it('montre la forme du projet, et la longueur dépliée de chaque nombre de volets', async () => {
+      // Préparer
+      apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+
+      // Agir
+      renderWithProviders(<Jcard />);
+
+      // Vérifier
+      const settings = await settingsColumn();
+      expect(
+        within(settings).getByRole('radio', { name: 'J-card Rabat replié' }),
+      ).toBeChecked();
+      expect(
+        within(settings).getByRole('radio', { name: 'Standard 26,5 mm' }),
+      ).toBeChecked();
+      expect(
+        within(settings).getByRole('radio', { name: '3 volets 104 mm' }),
+      ).toBeChecked();
+      expect(
+        within(settings).getByRole('radio', { name: '4 volets 167,4 mm' }),
+      ).not.toBeChecked();
+      expect(
+        within(settings).getByRole('radio', { name: '5 volets 229,2 mm' }),
+      ).not.toBeChecked();
+      expect(
+        screen.getByText('J-card dépliée · 101,5 × 104 mm · 3 volets'),
+      ).toBeInTheDocument();
+    });
+
+    it('passe à 4 volets : la J-card s’allonge, et sa légende le dit', async () => {
+      // Préparer
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, panelCount: 4 },
+            version: '"2"',
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('radio', { name: '4 volets 167,4 mm' }),
+      );
+
+      // Vérifier
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ panelCount: 4 }),
+      );
+      expect(
+        await screen.findByText('J-card dépliée · 101,5 × 167,4 mm · 4 volets'),
+      ).toBeInTheDocument();
+      expect(recto()).toHaveAttribute(
+        'viewBox',
+        expect.stringMatching(/^0 0 101\.5 167\.41/),
+      );
+    });
+
+    it('passe en U-card : le dos plein et ses trous, le rabat désactivé et l’avertissement des ergots', async () => {
+      // Préparer
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, insertType: 'ucard' },
+            version: '"2"',
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('radio', {
+          name: 'U-card Dos plein, percé',
+        }),
+      );
+
+      // Vérifier
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ insertType: 'ucard' }),
+      );
+      expect(
+        await screen.findByText('U-card dépliée · 101,5 × 142,5 mm · 3 volets'),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).getByText(
+          'Réservée aux boîtiers sans ergots : vérifie le tien avant d’imprimer.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).getByRole('radio', { name: 'Court 12,7 mm' }),
+      ).toBeDisabled();
+      expect(
+        within(settings).getByRole('group', { name: 'Rabat arrière' }),
+      ).toHaveAccessibleDescription(
+        'Une U-card n’a pas de rabat : son dos est plein.',
+      );
+      expect(
+        within(settings).getByRole('radio', { name: '3 volets 142,5 mm' }),
+      ).toBeChecked();
+      // les deux trous des axes du boîtier, dessinés dans le dos plein
+      expect(recto().querySelectorAll('circle')).toHaveLength(2);
+    });
+
+    it('invite à vérifier le boîtier quand le rabat est court, et raccourcit la J-card', async () => {
+      // Préparer
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, flapType: 'short' },
+            version: '"2"',
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('radio', { name: 'Court 12,7 mm' }),
+      );
+
+      // Vérifier
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ flapType: 'short' }),
+      );
+      expect(
+        await screen.findByText('J-card dépliée · 101,5 × 90,2 mm · 3 volets'),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).getByRole('group', { name: 'Rabat arrière' }),
+      ).toHaveAccessibleDescription(
+        'Vérifie le creux de rabat de ton boîtier avant d’imprimer.',
+      );
+      expect(
+        within(settings).getByRole('radio', { name: '3 volets 90,2 mm' }),
+      ).toBeChecked();
+      expect(recto().querySelectorAll('circle')).toHaveLength(0);
+    });
+
+    it('dit pourquoi un volet ne peut pas être retiré (409), et garde le nombre de volets', async () => {
+      // Préparer
+      apiReplies(
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, panelCount: 4 },
+            version: '"1"',
+          },
+        ],
+        [{ status: 409 }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('radio', { name: '3 volets 104 mm' }),
+      );
+
+      // Vérifier
+      expect(
+        await within(settings).findByText(
+          'Des éléments sont posés sur les volets à retirer : déplace-les ou supprime-les d’abord.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).getByRole('radio', { name: '4 volets 167,4 mm' }),
+      ).toBeChecked();
+    });
+
+    it('change le nombre de volets au clavier, avec les flèches', async () => {
+      // Préparer
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, panelCount: 4 },
+            version: '"2"',
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      within(settings).getByRole('radio', { name: '3 volets 104 mm' }).focus();
+      await user.keyboard('{ArrowRight}');
+
+      // Vérifier
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ panelCount: 4 }),
+      );
+    });
+  });
+
   it('existe en anglais', async () => {
     // Préparer
     apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
@@ -390,5 +606,17 @@ describe('La configuration de la J-card', () => {
     expect(
       within(settings).getByRole('checkbox', { name: 'Show durations' }),
     ).toBeChecked();
+    expect(
+      within(settings).getByRole('radio', { name: 'J-card Folded flap' }),
+    ).toBeChecked();
+    expect(
+      within(settings).getByRole('radio', { name: 'Standard 26.5 mm' }),
+    ).toBeChecked();
+    expect(
+      within(settings).getByRole('radio', { name: '4 panels 167.4 mm' }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByText('Unfolded J-card · 101.5 × 104 mm · 3 panels'),
+    ).toBeInTheDocument();
   });
 });
