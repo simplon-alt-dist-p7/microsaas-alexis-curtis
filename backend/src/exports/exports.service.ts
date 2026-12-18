@@ -9,8 +9,9 @@ import { ProjectsService } from '../projects/projects.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { visualDetailsOf } from '../visuals/visual-file.js';
 import { composePdf } from './compose-pdf.js';
-import { ExportDto } from './export.dto.js';
+import { ExportDto, LayoutDto } from './export.dto.js';
 import { exportFileOf, pdfFileName } from './export-file.js';
+import { imposeSheets, type Layout } from './imposition.js';
 
 const EXPORT_TAKEN_MESSAGE =
   'Another export of this project has just been saved';
@@ -36,6 +37,17 @@ export class ExportsService {
     private readonly libraryService: LibraryService,
     private readonly storageService: StorageService,
   ) {}
+
+  // La mise en page des pièces choisies, que l'étape 5 montre avant l'export (404, 403) : un calcul,
+  // qui ne change rien.
+  async layout(
+    userId: number,
+    projectId: number,
+    options: LayoutDto,
+  ): Promise<Layout> {
+    const project = await this.projectsService.findOne(userId, projectId);
+    return imposeSheets(project, options);
+  }
 
   // Lit le projet de l'utilisateur à la version que le front a lue (404, 403, 412) : le PDF
   // imprime ce que l'aperçu montrait. Compose le PDF, le range dans le stockage, enregistre

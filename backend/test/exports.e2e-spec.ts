@@ -294,6 +294,100 @@ describe('L’export d’un projet en PDF', () => {
     });
   });
 
+  describe('La mise en page', () => {
+    // La mise en page de ces choix, comme la demande l'étape 5.
+    function layoutOf(
+      body: object,
+      token = sessionToken,
+    ): Promise<request.Response> {
+      return request(app.getHttpServer())
+        .post(`/projects/${projectId}/exports/layout`)
+        .set('Origin', FRONTEND_ORIGIN)
+        .set('Cookie', `session=${token}`)
+        .send(body);
+    }
+
+    it('se calcule sans rien enregistrer ni ranger, à chaque demande', async () => {
+      const responses = [];
+      // au-delà de la limite des exports : un calcul ne compose pas de PDF
+      for (let attempt = 0; attempt < 6; attempt++) {
+        responses.push(await layoutOf({ ...LAYOUT, verso: 'flip' }));
+      }
+
+      expect(responses.map((response) => response.status)).toEqual([
+        200, 200, 200, 200, 200, 200,
+      ]);
+      // la J-card recto verso sur une feuille de carton retournée, les étiquettes sur du vinyle
+      expect(responses[0].body).toMatchObject({
+        sheets: [
+          {
+            support: 'cardstock',
+            front: [{ piece: 'jcard_front' }],
+            back: [{ piece: 'jcard_back' }],
+          },
+          { support: 'vinyl', front: [{}, {}], back: [] },
+        ],
+        passCount: 3,
+        misalignmentRisk: true,
+      });
+      expect(storedFiles.size).toBe(0);
+      expect(await savedExports()).toEqual([]);
+    });
+
+    it('refuse des pièces absentes, vides, inconnues, en double, ou un nombre d’exemplaires hors de 1 à 12', async () => {
+      const invalidBodies = [
+        { ...LAYOUT, pieces: undefined },
+        { ...LAYOUT, pieces: [] },
+        { ...LAYOUT, pieces: [{ piece: 'pochette', copies: 1 }] },
+        {
+          ...ALL_PIECES,
+          pieces: [
+            { piece: 'label_a', copies: 1 },
+            { piece: 'label_a', copies: 2 },
+          ],
+        },
+        { ...LAYOUT, pieces: [{ piece: 'label_a', copies: 0 }] },
+        { ...LAYOUT, pieces: [{ piece: 'label_a', copies: 13 }] },
+        { ...LAYOUT, pieces: [{ piece: 'label_a', copies: 1.5 }] },
+      ];
+
+      for (const body of invalidBodies) {
+        const response = await layoutOf(body);
+        expect(response.status, JSON.stringify(body)).toBe(400);
+      }
+    });
+
+    it('refuse un support ou une manière d’obtenir le verso que l’API ne connaît pas', async () => {
+      const invalidBodies = [
+        { ...LAYOUT, jcardSupport: 'vinyl' },
+        { ...LAYOUT, stickerSupport: 'cardstock' },
+        { ...LAYOUT, verso: 'glue' },
+        { ...LAYOUT, format: 'A3' },
+      ];
+
+      for (const body of invalidBodies) {
+        const response = await layoutOf(body);
+        expect(response.status, JSON.stringify(body)).toBe(400);
+      }
+    });
+
+    it('répond 401 sans session, 403 au projet d’un autre', async () => {
+      const otherToken = await openSession(
+        prisma,
+        await createConfirmedAccount(prisma, OTHER_EMAIL),
+      );
+
+      const withoutSession = await request(app.getHttpServer())
+        .post(`/projects/${projectId}/exports/layout`)
+        .set('Origin', FRONTEND_ORIGIN)
+        .send(LAYOUT);
+      const other = await layoutOf(LAYOUT, otherToken);
+
+      expect(withoutSession.status).toBe(401);
+      expect(other.status).toBe(403);
+    });
+  });
+
   describe('Les refus', () => {
     it('refuse un export aux pièces invalides, sans rien ranger ni enregistrer', async () => {
       const invalidBodies = [
