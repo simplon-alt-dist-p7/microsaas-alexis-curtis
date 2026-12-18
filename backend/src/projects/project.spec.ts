@@ -4,6 +4,7 @@ import { ListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
 import { Project, type ProjectValues } from './project.js';
+import { TEMPLATES } from './templates.js';
 
 // Les trois formats de la table t_formats, avec la durée que tient une face, en secondes.
 const C46 = new Format('C46', 1380);
@@ -904,6 +905,84 @@ function frontBlock(
     'title',
   );
 }
+
+describe('Repartir d’un modèle', () => {
+  // La donnée qu'affiche chaque élément de la J-card, du fond vers le dessus ; « texte » pour un
+  // texte libre.
+  function jcardContents(project: Project): string[] {
+    return project.elements
+      .filter((element) => element.isOnJcard())
+      .map((element) => {
+        const values = element.values();
+        return values.type === 'linked_block' ? values.displayedData : 'texte';
+      });
+  }
+
+  it('reprend la palette, le jeu typographique et les blocs de départ du modèle', () => {
+    const project = buildProject(C60, [], {
+      elements: [titleBlockAt(1, 'jcard_front', 40)],
+    });
+    project.addText('jcard_back', NEW_FRAME, 'Pour Théo');
+
+    project.startFromTemplate(TEMPLATES.white);
+
+    expect(project.palette).toEqual(TEMPLATES.white.palette);
+    expect(project.typeSet).toBe('white');
+    expect(jcardContents(project)).toEqual([
+      'title',
+      'duration_a',
+      'title',
+      'tracklist_a',
+      'notes',
+      'tracklist_b',
+    ]);
+    expect(project.elements.map((element) => element.stackRank)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
+  });
+
+  it('remplace les éléments de la J-card, au recto comme au verso, et garde ceux des étiquettes', () => {
+    const project = buildProject(C60, [], {
+      elements: [
+        titleBlockAt(1, 'jcard_front', 40),
+        titleBlockAt(2, 'label_a', 5),
+        titleBlockAt(3, 'jcard_back', 10),
+      ],
+    });
+
+    project.startFromTemplate(TEMPLATES.dark);
+
+    const label = project.elementNumbered(2);
+    expect(label?.surface).toBe('label_a');
+    expect(label?.stackRank).toBe(1);
+    // les blocs de départ prennent les numéros qui suivent le plus grand, au-dessus de l'étiquette :
+    // un numéro désigne toujours le même élément
+    expect(project.elements.map((element) => element.number)).toEqual([
+      2, 4, 5, 6, 7, 8, 9,
+    ]);
+    expect(
+      project.elements.filter((element) => element.isOnJcard()),
+    ).toHaveLength(6);
+  });
+
+  it('garde la forme et les options des listes, et pose les blocs sous les volets intérieurs', () => {
+    const project = buildProject(C60, [], {
+      panelCount: 5,
+      flapType: 'short',
+      numberedTracklist: false,
+    });
+
+    project.startFromTemplate(TEMPLATES.vermilion);
+
+    expect(project.panelCount).toBe(5);
+    expect(project.flapType).toBe('short');
+    expect(project.numberedTracklist).toBe(false);
+    // 5 volets : 63,4125 + 61,825 = 125,2375 mm au-dessus de la façade, au centième près
+    expect(ordinates(project)).toEqual([
+      155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
+    ]);
+  });
+});
 
 describe('Les plis et la zone sûre', () => {
   it('ne signale rien pour un élément tenu sur un volet, à 3 mm de ses bords', () => {

@@ -8,6 +8,7 @@ import {
 import { type ProjectFilter } from './project-filter.js';
 import { OUTDATED_VERSION_MESSAGE } from './project-version.js';
 import { Project } from './project.js';
+import { TEMPLATES, type TemplateName } from './templates.js';
 import {
   ProjectsRepository,
   type ProjectCounts,
@@ -104,6 +105,31 @@ export class ProjectsService {
     }
     project.changeShape(changes);
     const savedProject = await this.projectsRepository.saveJcard(
+      project,
+      expectedVersion,
+    );
+    // entre la lecture et l'enregistrement, un autre appareil a pu enregistrer
+    if (savedProject === null) {
+      throw new PreconditionFailedException(OUTDATED_VERSION_MESSAGE);
+    }
+    return savedProject;
+  }
+
+  // Repart d'un modèle (SPECS § 2.2) : la J-card reprend sa palette, son jeu typographique et ses
+  // blocs de départ, d'un seul tenant. 412 pour une version dépassée.
+  async startFromTemplate(
+    userId: number,
+    projectId: number,
+    expectedVersion: Date,
+    templateName: TemplateName,
+  ): Promise<Project> {
+    const project = await this.findAtVersion(
+      userId,
+      projectId,
+      expectedVersion,
+    );
+    project.startFromTemplate(TEMPLATES[templateName]);
+    const savedProject = await this.projectsRepository.saveTemplateStart(
       project,
       expectedVersion,
     );

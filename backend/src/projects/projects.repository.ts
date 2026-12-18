@@ -158,6 +158,30 @@ function toTrack(row: TrackRow): Track {
 
 // Traduit une ligne de t_elements en objet du domaine, selon sa nature : un bloc lié ou un texte ;
 // l'image viendra avec ses outils.
+// Écrit les éléments d'un projet dans une transaction : ceux qu'il n'a plus sont supprimés, les
+// autres créés s'ils sont nouveaux ou mis à jour, chacun désigné par son numéro. L'unicité des
+// rangs n'est vérifiée qu'à la fin de la transaction (migration deferrable_stack_rank).
+async function writeElements(
+  transaction: Prisma.TransactionClient,
+  project: Project,
+): Promise<void> {
+  const keptNumbers = project.elements.map((element) => element.number);
+  await transaction.element.deleteMany({
+    where: { projectId: project.id, number: { notIn: keptNumbers } },
+  });
+  for (const element of project.elements) {
+    const values = element.values();
+    await transaction.element.upsert({
+      where: {
+        projectId_number: { projectId: project.id, number: element.number },
+      },
+      create: { projectId: project.id, ...values },
+      update: values,
+      select: { id: true },
+    });
+  }
+}
+
 function toElement(row: ElementRow): Element {
   if (!isSurface(row.surface)) {
     throw new Error(`Emplacement inconnu : ${row.surface}`);
@@ -378,7 +402,6 @@ export class ProjectsRepository {
     project: Project,
     expectedModificationDate: Date,
   ): Promise<Project | null> {
-    const keptNumbers = project.elements.map((element) => element.number);
     return this.prisma.$transaction(async (transaction) => {
       // la version n'avance que si elle est encore celle attendue (voir saveTracks)
       const versionUpdate = await transaction.project.updateMany({
@@ -388,21 +411,43 @@ export class ProjectsRepository {
       if (versionUpdate.count === 0) {
         return null;
       }
-      await transaction.element.deleteMany({
-        where: { projectId: project.id, number: { notIn: keptNumbers } },
+      await writeElements(transaction, project);
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
       });
-      // un élément se crée s'il est nouveau, se met à jour sinon : son numéro le désigne
-      for (const element of project.elements) {
-        const values = element.values();
-        await transaction.element.upsert({
-          where: {
-            projectId_number: { projectId: project.id, number: element.number },
-          },
-          create: { projectId: project.id, ...values },
-          update: values,
-          select: { id: true },
-        });
+      return toProject(row);
+    });
+  }
+
+  // Enregistre d'un seul tenant un projet reparti d'un modèle (SPECS § 2.2) : sa palette, son jeu
+  // typographique et ses éléments ; ses deux étiquettes reprennent le fond du modèle, qui les avait
+  // initialisées. Renvoie le projet relu dans sa nouvelle version, ou null, sans rien enregistrer,
+  // si le projet n'est plus à la version attendue.
+  async saveTemplateStart(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // la version n'avance que si elle est encore celle attendue (voir saveTracks)
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: {
+          modificationDate: new Date(),
+          primaryColor: project.palette.primary,
+          secondaryColor: project.palette.secondary,
+          accentColor: project.palette.accent,
+          typeSet: project.typeSet,
+        },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
       }
+      await transaction.sticker.updateMany({
+        where: { projectId: project.id },
+        data: { backgroundColor: project.palette.primary },
+      });
+      await writeElements(transaction, project);
       const row = await transaction.project.findUniqueOrThrow({
         where: { id: project.id },
         select: PROJECT_COLUMNS,

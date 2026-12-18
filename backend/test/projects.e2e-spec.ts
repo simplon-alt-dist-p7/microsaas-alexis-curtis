@@ -1111,5 +1111,138 @@ describe('Les projets', () => {
 
       expect(response.get('ETag')).toBe(await currentVersion(projectId));
     });
+
+    describe('Repartir d’un modèle', () => {
+      // Un départ d'un modèle, comme l'envoie le front : avec la session, l'origine du front et la
+      // version du projet (If-Match). Sans version donnée, la dernière.
+      async function startFromTemplate(
+        sessionToken: string,
+        projectId: number,
+        body: object,
+        version?: string,
+      ): Promise<request.Response> {
+        return await request(app.getHttpServer())
+          .post(`/projects/${projectId}/template`)
+          .set('Origin', FRONTEND_ORIGIN)
+          .set('Cookie', `session=${sessionToken}`)
+          .set('If-Match', version ?? (await currentVersion(projectId)))
+          .send(body);
+      }
+
+      // Le fond des deux étiquettes, tel que la base le garde.
+      async function stickerBackgrounds(projectId: number): Promise<string[]> {
+        const stickers = await prisma.sticker.findMany({
+          where: { projectId },
+          select: { backgroundColor: true },
+          orderBy: { side: 'asc' },
+        });
+        return stickers.map((sticker) => sticker.backgroundColor);
+      }
+
+      it('repart du modèle Blanc : palette, jeu, blocs de départ et fond des étiquettes ; la forme et les options restent', async () => {
+        const { sessionToken, projectId } = await ownProject();
+        await updateProject(sessionToken, projectId, {
+          panelCount: 4,
+          showDurations: false,
+        });
+        await prisma.element.create({
+          data: {
+            projectId,
+            number: 7,
+            type: 'text',
+            surface: 'jcard_back',
+            posXMm: 10,
+            posYMm: 10,
+            widthMm: 60,
+            heightMm: 10,
+            rotationDegrees: 0,
+            stackRank: 7,
+            content: 'Pour Théo',
+          },
+        });
+
+        const response = await startFromTemplate(sessionToken, projectId, {
+          template: 'white',
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          colors: {
+            primary: '#F9F9F6',
+            secondary: '#1A1C1B',
+            accent: '#B81211',
+          },
+          typeSet: 'white',
+          panelCount: 4,
+          showDurations: false,
+        });
+        // les six blocs de départ, sous le volet intérieur de 63,41 mm ; le texte n'est plus là
+        expect(await savedOrdinates(projectId)).toEqual(
+          ORDINATES_AT_CREATION.map(
+            (ordinate) => Math.round((ordinate + 63.4125) * 100) / 100,
+          ),
+        );
+        expect(await stickerBackgrounds(projectId)).toEqual([
+          '#F9F9F6',
+          '#F9F9F6',
+        ]);
+        expect(response.get('ETag')).toBe(await currentVersion(projectId));
+      });
+
+      it('refuse un modèle inconnu ou absent, sans rien changer', async () => {
+        const { sessionToken, projectId } = await ownProject();
+        const invalidBodies = [
+          { template: 'pastel' },
+          { template: 'White' },
+          { template: null },
+          {},
+          { template: 'white', keepElements: true },
+        ];
+
+        for (const body of invalidBodies) {
+          const response = await startFromTemplate(
+            sessionToken,
+            projectId,
+            body,
+          );
+          expect(response.status, JSON.stringify(body)).toBe(400);
+        }
+        expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+        expect(await savedOrdinates(projectId)).toEqual(ORDINATES_AT_CREATION);
+      });
+
+      it("refuse de faire repartir le projet d'un autre utilisateur, sans rien changer", async () => {
+        const { projectId } = await ownProject();
+        const other = await connectedUser(OTHER_EMAIL);
+
+        const response = await startFromTemplate(
+          other.sessionToken,
+          projectId,
+          { template: 'vermilion' },
+        );
+
+        expect(response.status).toBe(403);
+        expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+      });
+
+      it('refuse un départ parti d’une version dépassée, sans rien changer', async () => {
+        const { sessionToken, projectId } = await ownProject();
+        const readVersion = await currentVersion(projectId);
+        await updateProject(sessionToken, projectId, { showDurations: false });
+
+        const response = await startFromTemplate(
+          sessionToken,
+          projectId,
+          { template: 'vermilion' },
+          readVersion,
+        );
+
+        expect(response.status).toBe(412);
+        expect(await savedSettings(projectId)).toMatchObject({
+          typeSet: 'dark',
+          primaryColor: '#1A1C1B',
+        });
+      });
+    });
   });
 });

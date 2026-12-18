@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -24,6 +26,7 @@ import {
 } from './project-response.js';
 import { readIfMatch } from './project-version.js';
 import { ProjectsService } from './projects.service.js';
+import { StartTemplateDto } from './start-template.dto.js';
 import { UpdateProjectDto } from './update-project.dto.js';
 
 // Les projets de l'utilisateur connecté : chaque route demande une session (401 sinon).
@@ -88,6 +91,26 @@ export class ProjectsController {
       projectId,
       readIfMatch(ifMatch),
       changes,
+    );
+    return respondWithProject(response, project);
+  }
+
+  // Repartir d'un modèle, avec la version du projet que le front a lue (If-Match) : une action
+  // sur le projet, qui ne crée pas de ressource ; 200 avec le projet à jour et sa nouvelle version.
+  @Post(':id/template')
+  @HttpCode(HttpStatus.OK)
+  async startFromTemplate(
+    @CurrentUserId() userId: number,
+    @Param('id', ParseIntPipe) projectId: number,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Body() { template }: StartTemplateDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ProjectResponse> {
+    const project = await this.projectsService.startFromTemplate(
+      userId,
+      projectId,
+      readIfMatch(ifMatch),
+      template,
     );
     return respondWithProject(response, project);
   }
