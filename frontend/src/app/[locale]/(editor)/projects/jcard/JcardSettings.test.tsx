@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { stubBrowserText } from '@/test/stubBrowserText';
+import { stubDialog } from '@/test/stubDialog';
 import { stubScreen } from '@/test/stubScreen';
 import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
 import Jcard from './Jcard';
@@ -12,6 +13,9 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams('id=767'),
 }));
+
+// jsdom ne sait pas ouvrir une fenêtre modale : une doublure fait comme le navigateur.
+stubDialog();
 
 // Une modification envoyée à l'API, partie de la version lue (If-Match), avec ce corps.
 function patchOf(body: object): unknown {
@@ -750,6 +754,164 @@ describe('La configuration de la J-card', () => {
       // un seul onglet dans l'ordre de tabulation : celui qui est ouvert
       expect(templateTab).toHaveAttribute('tabindex', '-1');
       expect(backgroundTab).toHaveAttribute('tabindex', '0');
+    });
+  });
+
+  describe('Repartir d’un modèle', () => {
+    // Le projet tel que l'API le rend reparti du modèle Blanc : sa palette, son jeu et ses blocs.
+    const FROM_WHITE = {
+      ...NUIT_BLANCHE,
+      typeSet: 'white',
+      colors: { primary: '#F9F9F6', secondary: '#1A1C1B', accent: '#B81211' },
+    };
+
+    it('propose les trois modèles en vignettes', async () => {
+      // Préparer
+      apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+
+      // Agir
+      renderWithProviders(<Jcard />);
+
+      // Vérifier
+      const settings = await settingsColumn();
+      const templates = within(settings).getByRole('group', {
+        name: 'Repartir d’un modèle',
+      });
+      expect(
+        within(templates)
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['Sombre', 'Blanc', 'Vermillon']);
+    });
+
+    it('demande confirmation, puis repart du modèle Blanc : la J-card en prend les couleurs et le jeu', async () => {
+      // Préparer
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [{ status: 200, body: FROM_WHITE, version: '"2"' }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+
+      // Agir
+      await user.click(within(settings).getByRole('button', { name: 'Blanc' }));
+      const dialog = screen.getByRole('alertdialog', {
+        name: 'Repartir du modèle Blanc ?',
+      });
+      // la fenêtre dit ce qui sera remplacé, et un lecteur d'écran le lit dès l'ouverture
+      expect(dialog).toHaveAccessibleDescription(
+        /tes éléments du recto et du verso sont remplacés/,
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Repartir' }),
+      );
+
+      // Vérifier
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767/template',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({ 'If-Match': '"1"' }) as unknown,
+          body: JSON.stringify({ template: 'white' }),
+        }),
+      );
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      });
+      expect(recto().querySelector('rect')).toHaveAttribute('fill', '#F9F9F6');
+      expect(
+        await within(recto()).findAllByText('Nuit blanche'),
+      ).not.toHaveLength(0);
+    });
+
+    it('n’envoie rien quand on annule', async () => {
+      // Préparer
+      const fetchMock = apiReplies([
+        { status: 200, body: NUIT_BLANCHE, version: '"1"' },
+      ]);
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      await user.click(
+        within(settings).getByRole('button', { name: 'Vermillon' }),
+      );
+
+      // Agir
+      await user.click(
+        within(
+          screen.getByRole('alertdialog', {
+            name: 'Repartir du modèle Vermillon ?',
+          }),
+        ).getByRole('button', { name: 'Annuler' }),
+      );
+
+      // Vérifier
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(recto().querySelector('rect')).toHaveAttribute('fill', '#1A1C1B');
+    });
+
+    it('dit dans la fenêtre que le départ a échoué, et garde la J-card', async () => {
+      // Préparer
+      apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [{ status: 500 }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      await user.click(within(settings).getByRole('button', { name: 'Blanc' }));
+      const dialog = screen.getByRole('alertdialog', {
+        name: 'Repartir du modèle Blanc ?',
+      });
+
+      // Agir
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Repartir' }),
+      );
+
+      // Vérifier
+      expect(
+        await within(dialog).findByText(
+          'La modification n’a pas pu être enregistrée. Réessaie dans un instant.',
+        ),
+      ).toBeInTheDocument();
+      expect(dialog).toHaveAttribute('open');
+      expect(recto().querySelector('rect')).toHaveAttribute('fill', '#1A1C1B');
+    });
+
+    it('oublie l’échec précédent quand on rouvre la fenêtre', async () => {
+      // Préparer : un départ a échoué, puis la fenêtre a été fermée
+      apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [{ status: 500 }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      await user.click(within(settings).getByRole('button', { name: 'Blanc' }));
+      const dialog = screen.getByRole('alertdialog', {
+        name: 'Repartir du modèle Blanc ?',
+      });
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Repartir' }),
+      );
+      await within(dialog).findByText(
+        'La modification n’a pas pu être enregistrée. Réessaie dans un instant.',
+      );
+      await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+
+      // Agir
+      await user.click(
+        within(settings).getByRole('button', { name: 'Vermillon' }),
+      );
+
+      // Vérifier
+      const reopened = screen.getByRole('alertdialog', {
+        name: 'Repartir du modèle Vermillon ?',
+      });
+      expect(within(reopened).getByRole('alert')).toBeEmptyDOMElement();
     });
   });
 

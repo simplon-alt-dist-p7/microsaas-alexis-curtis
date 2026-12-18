@@ -267,6 +267,18 @@
         "template": "Template",
         "background": "Background"
       },
+      "restart": {
+        "title": "Start over from a template",
+        "confirmTitle": "Start over from the {template} template?",
+        "confirmText": "The J-card takes the template’s starting elements, palette and type set: your front and back elements are replaced. The shape and the list options stay as they are.",
+        "cancel": "Cancel",
+        "confirm": "Start over"
+      },
+      "templates": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      },
       "backgroundColor": "Background color",
       "backgrounds": {
         "ink": "Black",

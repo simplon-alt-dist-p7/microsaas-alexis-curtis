@@ -35,6 +35,11 @@ export const TYPE_SETS = ['dark', 'white', 'vermilion'] as const;
 
 export type TypeSet = (typeof TYPE_SETS)[number];
 
+// Les trois modèles de Curtis, nommés comme le jeu typographique qu'ils proposent.
+export const TEMPLATE_NAMES = ['dark', 'white', 'vermilion'] as const;
+
+export type TemplateName = (typeof TEMPLATE_NAMES)[number];
+
 // Une couleur de la palette, en #RRGGBB.
 const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
@@ -280,6 +285,19 @@ export async function addElement(
       version,
       element,
     ),
+  );
+}
+
+// Repartir d'un modèle : l'API remplace la composition de la J-card, sa palette et son jeu.
+export async function startFromTemplate(
+  projectId: number,
+  version: string,
+  template: TemplateName,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion('POST', `/projects/${projectId}/template`, version, {
+      template,
+    }),
   );
 }
 

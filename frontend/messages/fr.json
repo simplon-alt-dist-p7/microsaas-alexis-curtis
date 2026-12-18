@@ -267,6 +267,18 @@
         "template": "Modèle",
         "background": "Fond"
       },
+      "restart": {
+        "title": "Repartir d’un modèle",
+        "confirmTitle": "Repartir du modèle {template} ?",
+        "confirmText": "La J-card reprend les éléments de départ, la palette et le jeu typographique du modèle : tes éléments du recto et du verso sont remplacés. La forme et les options de la liste ne changent pas.",
+        "cancel": "Annuler",
+        "confirm": "Repartir"
+      },
+      "templates": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      },
       "backgroundColor": "Couleur de fond",
       "backgrounds": {
         "ink": "Noir",

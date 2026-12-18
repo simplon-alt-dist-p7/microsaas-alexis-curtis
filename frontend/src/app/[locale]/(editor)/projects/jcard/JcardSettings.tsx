@@ -15,6 +15,7 @@ import { useProjectWrite } from '../../useProjectWrite';
 import BackgroundSettings from './BackgroundSettings';
 import styles from './jcard.module.scss';
 import ShapeSettings from './ShapeSettings';
+import TemplateSettings from './TemplateSettings';
 import TypeSetSettings from './TypeSetSettings';
 import { useFailureMessage } from './useFailureMessage';
 
@@ -107,6 +108,7 @@ export default function JcardSettings({
         <PrintedTextsForm project={project} />
         <TracklistOptions project={project} />
         <ShapeSettings project={project} />
+        <TemplateSettings project={project} />
         <TypeSetSettings project={project} />
       </div>
       <div

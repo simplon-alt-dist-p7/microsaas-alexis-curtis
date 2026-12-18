@@ -179,6 +179,71 @@
   gap: var(--space-md);
 }
 
+// « Repartir d'un modèle » (D04) : trois vignettes de 84 px de haut, à 8 px l'une de l'autre,
+// aux couleurs du modèle : son fond, son accent en trait, son nom en bas, dans son texte.
+.templates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  min-height: rem(84);
+  padding: var(--space-sm);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  @include typography.mono-label-xs;
+}
+
+.templateAccent {
+  width: rem(32);
+  height: rem(5);
+}
+
+// La fenêtre qui demande de confirmer un départ d'un modèle, au centre de l'écran, sur un voile.
+.confirm {
+  width: rem(400);
+  max-width: calc(100% - 2 * var(--space-lg));
+  padding: 0;
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+}
+
+.confirm::backdrop {
+  background-color: var(--surface-scrim);
+}
+
+.confirmContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.confirmTitle {
+  margin: 0;
+  @include typography.title;
+}
+
+.confirmText {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
 // Les couleurs de fond (D04a) : cinq pastilles de 44 px de haut, à 8 px l'une de l'autre. Le
 // fond de chacune vient de sa palette ; un filet l'entoure, épais sur la pastille choisie.
 .swatches {
