@@ -166,8 +166,9 @@ describe('Une image', () => {
     expect(starImage().isLowResolution()).toBe(false);
   });
 
-  it('n’est jamais signalée : elle peut franchir un pli et aller jusqu’aux bords', () => {
+  it('n’est jamais signalée : elle peut franchir un pli ou une fenêtre et aller jusqu’aux bords', () => {
     expect(starImage().crossesFold()).toBe(false);
+    expect(starImage().crossesWindow()).toBe(false);
     expect(starImage().leavesSafeArea()).toBe(false);
   });
 

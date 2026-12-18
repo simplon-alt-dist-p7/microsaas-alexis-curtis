@@ -1,5 +1,10 @@
+import type { Surface } from '../elements/element.js';
 import type { ListeningSide } from '../tracks/listening-side.js';
-import type { WindowShape } from './sticker-shape.js';
+import {
+  STICKER_OUTLINES,
+  type StickerOutline,
+  type WindowShape,
+} from './sticker-shape.js';
 
 export type StickerValues = {
   side: ListeningSide;
@@ -26,6 +31,16 @@ export class Sticker {
 
   get windowShape(): WindowShape {
     return this._windowShape;
+  }
+
+  // L'emplacement de ses éléments : label_a pour la face A, label_b pour la face B.
+  get surface(): Surface {
+    return this.side === 'A' ? 'label_a' : 'label_b';
+  }
+
+  // Ses cotes : celles du gabarit de sa fenêtre.
+  outline(): StickerOutline {
+    return STICKER_OUTLINES[this._windowShape];
   }
 
   // Sa couleur de fond et sa fenêtre ; une valeur absente garde la sienne. La couleur reste

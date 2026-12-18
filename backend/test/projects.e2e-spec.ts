@@ -417,9 +417,36 @@ describe('Les projets', () => {
         stackRank: 9,
         // tenu sur la façade, à 3 mm de ses bords ; un bloc lié n'a pas de définition
         crossesFold: false,
+        crossesWindow: false,
         leavesSafeArea: false,
         lowResolution: false,
       });
+    });
+
+    it('ne signale aucun élément de départ', async () => {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      const projectId = await projectIdOf('Nuit blanche');
+
+      const response = await readProject(sessionToken, projectId);
+
+      const { elements } = response.body as {
+        elements: {
+          crossesFold: boolean;
+          crossesWindow: boolean;
+          leavesSafeArea: boolean;
+        }[];
+      };
+      for (const element of elements) {
+        expect(element).toMatchObject({
+          crossesFold: false,
+          crossesWindow: false,
+          leavesSafeArea: false,
+        });
+      }
     });
 
     it('signale un élément à cheval sur un pli, et donc hors de sa zone sûre', async () => {

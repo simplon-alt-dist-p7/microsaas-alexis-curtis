@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LinkedBlock, type Surface } from '../elements/element.js';
 import { Sticker } from '../stickers/sticker.js';
+import type { WindowShape } from '../stickers/sticker-shape.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
@@ -1077,11 +1078,14 @@ describe('Les plis et la zone sûre', () => {
 
   it('signale un élément à moins de 3 mm d’un bord ou d’un pli, sans le franchir', () => {
     const nearEdge = frontBlock(2, 30, 50, 9);
+    // 95 à 102 mm : à moins de 3 mm du bas du rabat, à 104 mm
+    const nearBottom = frontBlock(5.9, 95, 50, 7);
     const nearFold = frontBlock(5.9, 55, 89.6, 8);
     const project = buildProject(C60, [], { elements: [nearEdge] });
 
     expect(nearEdge.crossesFold(project)).toBe(false);
     expect(nearEdge.leavesSafeArea(project)).toBe(true);
+    expect(nearBottom.leavesSafeArea(project)).toBe(true);
     expect(nearFold.crossesFold(project)).toBe(false);
     expect(nearFold.leavesSafeArea(project)).toBe(true);
   });
@@ -1098,12 +1102,11 @@ describe('Les plis et la zone sûre', () => {
     expect(element.leavesSafeArea(project)).toBe(true);
   });
 
-  it('ne signale rien sur une étiquette, qui n’a pas de pli', () => {
-    const element = titleBlockAt(1, 'label_a', 0);
+  it('ne signale aucune fenêtre sur la J-card', () => {
+    const element = frontBlock(5.9, 15, 89.6, 20);
     const project = buildProject(C60, [], { elements: [element] });
 
-    expect(element.crossesFold(project)).toBe(false);
-    expect(element.leavesSafeArea(project)).toBe(false);
+    expect(element.crossesWindow(project)).toBe(false);
   });
 });
 
@@ -1137,5 +1140,143 @@ describe('Les étiquettes', () => {
     project.changeSticker('A', {});
 
     expect(stickerSettings(project)[0]).toBe('A #1A1C1B square');
+  });
+
+  it('trouve l’étiquette d’un emplacement, et aucune pour la J-card', () => {
+    const project = buildProject(C60, []);
+
+    expect(project.stickerOf('label_a')?.side).toBe('A');
+    expect(project.stickerOf('label_b')?.side).toBe('B');
+    expect(project.stickerOf('jcard_front')).toBeUndefined();
+    expect(project.stickerOf('jcard_back')).toBeUndefined();
+  });
+
+  it('a les cotes du gabarit de sa fenêtre', () => {
+    const project = buildProject(C60, []);
+    project.changeSticker('B', { windowShape: 'square' });
+
+    expect(project.stickerOf('label_a')?.outline()).toMatchObject({
+      widthMm: 88.9,
+      heightMm: 40.92,
+      window: { widthMm: 58.1, heightMm: 16.1 },
+    });
+    expect(project.stickerOf('label_b')?.outline()).toMatchObject({
+      widthMm: 88.56,
+      heightMm: 40.25,
+      window: { widthMm: 61.35, heightMm: 15.67 },
+    });
+  });
+});
+
+describe('La fenêtre et la zone sûre des étiquettes', () => {
+  // Un élément de l'étiquette A, à ce cadre et à cette rotation.
+  function stickerBlock(
+    posXMm: number,
+    posYMm: number,
+    widthMm: number,
+    heightMm: number,
+    rotationDegrees = 0,
+  ): LinkedBlock {
+    return new LinkedBlock(
+      {
+        number: 1,
+        surface: 'label_a',
+        posXMm,
+        posYMm,
+        widthMm,
+        heightMm,
+        rotationDegrees,
+        stackRank: 1,
+      },
+      'title',
+    );
+  }
+
+  // Un projet dont l'étiquette A a cette fenêtre et porte cet élément.
+  function projectWithSticker(
+    windowShape: WindowShape,
+    element: LinkedBlock,
+  ): Project {
+    const project = buildProject(C60, [], { elements: [element] });
+    project.changeSticker('A', { windowShape });
+    return project;
+  }
+
+  it('ne signale rien pour un élément tenu au-dessus de la fenêtre, à 3 mm des bords', () => {
+    const element = stickerBlock(4, 5, 80.9, 6);
+
+    for (const windowShape of ['round', 'square'] as const) {
+      const project = projectWithSticker(windowShape, element);
+      expect(element.crossesWindow(project)).toBe(false);
+      expect(element.leavesSafeArea(project)).toBe(false);
+      expect(element.crossesFold(project)).toBe(false);
+    }
+  });
+
+  it('signale un élément à cheval sur la fenêtre, arrondie ou rectangulaire', () => {
+    const element = stickerBlock(30, 12, 30, 6);
+
+    for (const windowShape of ['round', 'square'] as const) {
+      const project = projectWithSticker(windowShape, element);
+      expect(element.crossesWindow(project)).toBe(true);
+      expect(element.leavesSafeArea(project)).toBe(true);
+    }
+  });
+
+  it('suit la forme de la fenêtre : le coin de la fenêtre ovale reste imprimé', () => {
+    // dans le coin haut gauche de la boîte de la fenêtre ovale, hors du bout en demi-ellipse ; la
+    // fenêtre rectangulaire, elle, le découpe
+    const element = stickerBlock(15.5, 15.5, 2, 1.5);
+
+    expect(element.crossesWindow(projectWithSticker('round', element))).toBe(
+      false,
+    );
+    expect(element.leavesSafeArea(projectWithSticker('round', element))).toBe(
+      true,
+    );
+    expect(element.crossesWindow(projectWithSticker('square', element))).toBe(
+      true,
+    );
+  });
+
+  it('signale un élément à moins de 3 mm de la fenêtre ou d’un bord, sans toucher la fenêtre', () => {
+    // au-dessus du milieu de la fenêtre, à 1,8 mm de son bord haut
+    const nearWindow = stickerBlock(40, 10, 10, 3.5);
+    // 34,56 à 37,76 mm : à 3 mm du bas de l'étiquette à fenêtre arrondie (40,92 mm), plus près de
+    // celui de l'étiquette à fenêtre rectangulaire (40,25 mm)
+    const nearBottom = stickerBlock(4, 34.56, 46, 3.2);
+
+    for (const windowShape of ['round', 'square'] as const) {
+      const project = projectWithSticker(windowShape, nearWindow);
+      expect(nearWindow.leavesSafeArea(project)).toBe(true);
+      expect(nearWindow.crossesWindow(project)).toBe(false);
+    }
+    expect(
+      nearBottom.leavesSafeArea(projectWithSticker('round', nearBottom)),
+    ).toBe(false);
+    expect(
+      nearBottom.leavesSafeArea(projectWithSticker('square', nearBottom)),
+    ).toBe(true);
+  });
+
+  it('signale un élément à gauche de la fenêtre rectangulaire, plus large, et pas de l’ovale', () => {
+    // à mi-hauteur, jusqu'à 12 mm : à 1,6 mm de la fenêtre rectangulaire, à 3,4 mm de l'ovale
+    const element = stickerBlock(4, 20, 8, 6);
+
+    expect(element.leavesSafeArea(projectWithSticker('square', element))).toBe(
+      true,
+    );
+    expect(element.leavesSafeArea(projectWithSticker('round', element))).toBe(
+      false,
+    );
+  });
+
+  it('tient compte de la rotation : un élément pivoté peut atteindre la fenêtre', () => {
+    // 14 mm de large, pivoté d'un quart de tour : il occupe 14 mm de haut, de 2,5 à 16,5 mm
+    const element = stickerBlock(30, 8, 14, 3, 90);
+
+    expect(element.crossesWindow(projectWithSticker('round', element))).toBe(
+      true,
+    );
   });
 });

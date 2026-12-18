@@ -139,6 +139,11 @@ export class Project {
     return this._stickers;
   }
 
+  // L'étiquette d'un emplacement ; undefined pour le recto et le verso de la J-card.
+  stickerOf(surface: Surface): Sticker | undefined {
+    return this._stickers.find((sticker) => sticker.surface === surface);
+  }
+
   // La couleur de fond et la fenêtre de l'étiquette d'une face (US-09) ; une valeur absente garde
   // la sienne. Ses éléments restent où ils sont : les alertes signalent ceux que la nouvelle
   // fenêtre rapproche d'un bord.

@@ -43,10 +43,12 @@ export type ProjectResponse = {
     windowShape: WindowShape;
   }[];
   // les éléments de la J-card et des étiquettes, du fond vers le dessus, avec leurs alertes :
-  // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou
+  // à cheval sur un pli ou sur la fenêtre d'une étiquette, à moins de 3 mm d'un bord, d'un pli,
+  // d'un trou ou d'une fenêtre, ou d'une définition trop faible
   elements: (ElementPlacement &
     NatureValues & {
       crossesFold: boolean;
+      crossesWindow: boolean;
       leavesSafeArea: boolean;
       lowResolution: boolean;
     })[];
@@ -85,6 +87,7 @@ export function toProjectResponse(project: Project): ProjectResponse {
     elements: project.elements.map((element) => ({
       ...element.values(),
       crossesFold: element.crossesFold(project),
+      crossesWindow: element.crossesWindow(project),
       leavesSafeArea: element.leavesSafeArea(project),
       lowResolution: element.isLowResolution(),
     })),
