@@ -225,6 +225,24 @@
     "printed": {
       "sideHeading": "Side {side}",
       "sideDuration": "{count, plural, =0 {No tracks} one {# track} other {# tracks}} · {duration}"
+    },
+    "settings": {
+      "title": "Settings",
+      "jcardTitle": "Printed title",
+      "jcardTitleHint": "A line break prints it on two lines.",
+      "jcardNotes": "Notes",
+      "tracklistOptions": "Tracklist options",
+      "numberedTracklist": "Number the tracks",
+      "showDurations": "Show durations",
+      "saved": "Saved."
+    },
+    "errors": {
+      "jcardTitleRequired": "The printed title is required",
+      "jcardTitleTooLong": "100 characters at most",
+      "jcardNotesTooLong": "500 characters at most",
+      "signInRequired": "Your session has expired: sign in again.",
+      "editConflict": "The project changed on another device: check the J-card, then try again.",
+      "saveFailed": "The change could not be saved. Try again in a moment."
     }
   }
 }

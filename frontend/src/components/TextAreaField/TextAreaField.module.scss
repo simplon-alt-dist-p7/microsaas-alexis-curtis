@@ -1,0 +1,24 @@
+@use '../../styles/field';
+
+.field {
+  @include field.field;
+}
+
+.label {
+  @include field.label;
+}
+
+// La hauteur suit le nombre de lignes demandé ; l'utilisateur peut l'agrandir.
+.textarea {
+  padding: var(--space-md) var(--space-lg);
+  resize: vertical;
+  @include field.control;
+}
+
+.hint {
+  @include field.hint;
+}
+
+.error {
+  @include field.error;
+}

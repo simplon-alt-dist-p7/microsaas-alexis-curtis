@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { stubBrowserText } from '@/test/stubBrowserText';
 import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
 import Jcard from './Jcard';
 
@@ -9,23 +10,6 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams('id=767'),
 }));
-
-// jsdom n'a ni canvas ni API des polices : deux doublures d'API du navigateur. Le canvas mesure
-// comme une police à chasse fixe, et les polices sont chargées.
-function stubBrowserText(): void {
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    font: '',
-    measureText: (text: string) => ({ width: [...text].length * 60 }),
-  } as unknown as CanvasRenderingContext2D);
-  Object.defineProperty(document, 'fonts', {
-    configurable: true,
-    value: {
-      status: 'loaded',
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    },
-  });
-}
 
 // Note : Testing Library ramène les espaces doublés à un seul dans le texte qu'il lit
 // (« 01  CEREMONY » se lit « 01 CEREMONY »).

@@ -5,9 +5,10 @@ import EditorStep from '../../EditorStep';
 import type { Project } from '../../project';
 import styles from './jcard.module.scss';
 import JcardPreview from './JcardPreview';
+import JcardSettings from './JcardSettings';
 
-// L'étape 2 de l'éditeur : la J-card du projet (maquettes M06, D04). Pour l'instant, son recto
-// tel que le modèle l'a posé, sans réglage.
+// L'étape 2 de l'éditeur : la J-card du projet (maquettes M06, D04). Son recto, et la colonne
+// des réglages de l'objet.
 export default function Jcard() {
   return (
     <EditorStep step="jcard">
@@ -21,10 +22,13 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
 
   return (
     <div className={styles.layout}>
-      <figure className={styles.figure}>
-        <JcardPreview project={project} />
-        <figcaption className={styles.caption}>{t('caption')}</figcaption>
-      </figure>
+      <div className={styles.previewArea}>
+        <figure className={styles.figure}>
+          <JcardPreview project={project} />
+          <figcaption className={styles.caption}>{t('caption')}</figcaption>
+        </figure>
+      </div>
+      <JcardSettings project={project} />
     </div>
   );
 }

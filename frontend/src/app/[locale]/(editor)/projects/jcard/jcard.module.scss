@@ -2,18 +2,37 @@
 @use '../../../../../styles/rem' as *;
 @use '../../../../../styles/typography';
 
-// Sur un téléphone, la J-card prend la largeur de l'écran (M06) ; sur un grand écran, elle se
-// centre sur un fond plus soutenu, comme posée sur une table (D04).
+// Sur un téléphone, la J-card puis ses réglages (M06). Sur un grand écran, la J-card au centre
+// et les réglages dans la colonne de droite, de 320 px (D04).
 .layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+// Sur un téléphone, la J-card prend la largeur de l'écran ; sur un grand écran, elle se centre
+// sur un fond plus soutenu, comme posée sur une table.
+.previewArea {
   display: flex;
   justify-content: center;
 }
 
 @media (min-width: $desktop) {
   .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) rem(320);
+    gap: 0;
+  }
+
+  .previewArea {
     align-items: center;
     padding: var(--space-2xl);
     background-color: var(--surface-container);
+  }
+
+  .settings {
+    padding: var(--space-xl);
+    border-left: var(--stroke-hairline) solid var(--border-subtle);
   }
 }
 
@@ -46,4 +65,75 @@
   color: var(--text-muted);
   text-align: center;
   @include typography.mono-label-sm;
+}
+
+// La colonne « Configuration » : son titre, puis un groupe par réglage (D04).
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.settingsTitle {
+  margin: 0;
+  @include typography.title;
+}
+
+// Les messages suivent les champs sans écart automatique : vides, ils ne prennent pas de place.
+.printedTexts {
+  display: flex;
+  flex-direction: column;
+}
+
+.settingsFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.settingsGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settingsLabel {
+  margin-bottom: var(--space-md);
+  padding: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.optionRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.settingsAlert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.settingsAlert:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.settingsLink {
+  margin-top: var(--space-sm);
+  color: var(--text-accent);
+  text-decoration: none;
+  @include typography.body-md;
+}
+
+.settingsStatus {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.settingsStatus:not(:empty) {
+  margin-top: var(--space-sm);
 }

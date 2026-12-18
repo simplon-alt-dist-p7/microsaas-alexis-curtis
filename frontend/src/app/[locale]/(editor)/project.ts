@@ -165,3 +165,21 @@ export async function removeTrack(
     ),
   );
 }
+
+// Les réglages de la J-card modifiés à l'étape 2, et eux seuls : un réglage absent garde sa
+// valeur. Des mentions vidées ('') n'en sont plus : l'API les enregistre comme absentes.
+export type ProjectChanges = Partial<
+  Pick<Project, 'jcardTitle' | 'numberedTracklist' | 'showDurations'> & {
+    jcardNotes: string;
+  }
+>;
+
+export async function updateProject(
+  projectId: number,
+  version: string,
+  changes: ProjectChanges,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion('PATCH', `/projects/${projectId}`, version, changes),
+  );
+}

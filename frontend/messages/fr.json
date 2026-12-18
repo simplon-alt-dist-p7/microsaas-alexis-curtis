@@ -225,6 +225,24 @@
     "printed": {
       "sideHeading": "Face {side}",
       "sideDuration": "{count, plural, =0 {Aucun titre} one {# titre} other {# titres}} · {duration}"
+    },
+    "settings": {
+      "title": "Configuration",
+      "jcardTitle": "Titre imprimé",
+      "jcardTitleHint": "Un retour à la ligne l’imprime sur deux lignes.",
+      "jcardNotes": "Mentions",
+      "tracklistOptions": "Options de la liste",
+      "numberedTracklist": "Numéroter les titres",
+      "showDurations": "Afficher les durées",
+      "saved": "Enregistré."
+    },
+    "errors": {
+      "jcardTitleRequired": "Le titre imprimé est obligatoire",
+      "jcardTitleTooLong": "100 caractères au plus",
+      "jcardNotesTooLong": "500 caractères au plus",
+      "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
+      "editConflict": "Le projet a changé sur un autre appareil : vérifie la J-card, puis recommence.",
+      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant."
     }
   }
 }
