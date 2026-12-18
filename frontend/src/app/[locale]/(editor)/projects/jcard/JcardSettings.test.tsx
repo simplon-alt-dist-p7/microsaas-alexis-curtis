@@ -692,6 +692,163 @@ describe('La configuration de la J-card', () => {
     });
   });
 
+  describe('Les onglets Modèle et Fond', () => {
+    it('ouvre l’onglet Modèle, puis l’onglet Fond au clic', async () => {
+      // Préparer
+      apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      const templateTab = within(settings).getByRole('tab', { name: 'Modèle' });
+      expect(templateTab).toHaveAttribute('aria-selected', 'true');
+      expect(
+        within(settings).getByRole('group', { name: 'Jeu typographique' }),
+      ).toBeInTheDocument();
+
+      // Agir
+      await user.click(within(settings).getByRole('tab', { name: 'Fond' }));
+
+      // Vérifier
+      expect(
+        within(settings).getByRole('tab', { name: 'Fond' }),
+      ).toHaveAttribute('aria-selected', 'true');
+      expect(templateTab).toHaveAttribute('aria-selected', 'false');
+      expect(
+        within(settings).getByRole('tabpanel', { name: 'Fond' }),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).getByRole('group', { name: 'Couleur de fond' }),
+      ).toBeInTheDocument();
+      expect(
+        within(settings).queryByRole('group', { name: 'Jeu typographique' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('passe d’un onglet à l’autre au clavier, avec les flèches, Début et Fin', async () => {
+      // Préparer
+      apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const settings = await settingsColumn();
+      const templateTab = within(settings).getByRole('tab', { name: 'Modèle' });
+      const backgroundTab = within(settings).getByRole('tab', { name: 'Fond' });
+      templateTab.focus();
+
+      // Agir et vérifier : l'onglet atteint s'ouvre et prend le focus
+      await user.keyboard('{ArrowRight}');
+      expect(backgroundTab).toHaveFocus();
+      expect(backgroundTab).toHaveAttribute('aria-selected', 'true');
+      await user.keyboard('{ArrowRight}');
+      expect(templateTab).toHaveFocus();
+      await user.keyboard('{End}');
+      expect(backgroundTab).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(templateTab).toHaveFocus();
+      await user.keyboard('{ArrowLeft}');
+      expect(backgroundTab).toHaveFocus();
+      expect(backgroundTab).toHaveAttribute('aria-selected', 'true');
+      // un seul onglet dans l'ordre de tabulation : celui qui est ouvert
+      expect(templateTab).toHaveAttribute('tabindex', '-1');
+      expect(backgroundTab).toHaveAttribute('tabindex', '0');
+    });
+  });
+
+  describe('La couleur de fond', () => {
+    // L'onglet Fond, ouvert.
+    async function backgroundPanel(
+      user: ReturnType<typeof userEvent.setup>,
+    ): Promise<HTMLElement> {
+      const settings = await settingsColumn();
+      await user.click(within(settings).getByRole('tab', { name: 'Fond' }));
+      return within(settings).getByRole('tabpanel', { name: 'Fond' });
+    }
+
+    it('montre la couleur de fond du projet parmi les cinq', async () => {
+      // Préparer
+      apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+
+      // Agir
+      const panel = await backgroundPanel(user);
+
+      // Vérifier
+      expect(
+        within(panel)
+          .getAllByRole('radio')
+          .map((radio) => radio.getAttribute('value')),
+      ).toEqual(['#1A1C1B', '#F9F9F6', '#FFED00', '#B81211', '#686000']);
+      expect(within(panel).getByRole('radio', { name: 'Noir' })).toBeChecked();
+    });
+
+    it('pose la palette du jaune : le choix se montre pendant l’enregistrement, puis la J-card en prend les couleurs', async () => {
+      // Préparer : la réponse attend le signal du test
+      const yellow = {
+        primary: '#FFED00',
+        secondary: '#1A1C1B',
+        accent: '#B81211',
+      };
+      let answerWrite = (): void => undefined;
+      const writeAnswered = new Promise<void>((resolve) => {
+        answerWrite = resolve;
+      });
+      const fetchMock = apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [
+          {
+            status: 200,
+            body: { ...NUIT_BLANCHE, colors: yellow },
+            version: '"2"',
+            until: writeAnswered,
+          },
+        ],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const panel = await backgroundPanel(user);
+
+      // Agir
+      await user.click(within(panel).getByRole('radio', { name: 'Jaune' }));
+
+      // Vérifier : la réponse n'est pas encore là
+      expect(within(panel).getByRole('radio', { name: 'Jaune' })).toBeChecked();
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/projects/767',
+        patchOf({ colors: yellow }),
+      );
+      answerWrite();
+      await waitFor(() => {
+        // le premier rectangle de la J-card est son fond
+        expect(recto().querySelector('rect')).toHaveAttribute(
+          'fill',
+          '#FFED00',
+        );
+      });
+    });
+
+    it('dit qu’une couleur n’a pas pu être enregistrée, et garde celle que l’API garde', async () => {
+      // Préparer
+      apiReplies(
+        [{ status: 200, body: NUIT_BLANCHE, version: '"1"' }],
+        [{ status: 500 }],
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<Jcard />);
+      const panel = await backgroundPanel(user);
+
+      // Agir
+      await user.click(within(panel).getByRole('radio', { name: 'Olive' }));
+
+      // Vérifier
+      expect(
+        await within(panel).findByText(
+          'La modification n’a pas pu être enregistrée. Réessaie dans un instant.',
+        ),
+      ).toBeInTheDocument();
+      expect(within(panel).getByRole('radio', { name: 'Noir' })).toBeChecked();
+    });
+  });
+
   it('existe en anglais', async () => {
     // Préparer
     apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
@@ -725,6 +882,12 @@ describe('La configuration de la J-card', () => {
         within(settings).getByRole('group', { name: 'Type set' }),
       ).getByRole('radio', { name: 'Sombre' }),
     ).toBeChecked();
+    expect(
+      within(settings).getByRole('tab', { name: 'Template' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(settings).getByRole('tab', { name: 'Background' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Unfolded J-card · 101.5 × 104 mm · 3 panels'),
     ).toBeInTheDocument();

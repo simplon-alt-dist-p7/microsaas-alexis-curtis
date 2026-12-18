@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useId, useState, type FocusEvent } from 'react';
+import { useId, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import * as z from 'zod';
 import OptionRow from '@/components/OptionRow/OptionRow';
 import TextAreaField from '@/components/TextAreaField/TextAreaField';
@@ -12,6 +12,7 @@ import {
   type ProjectChanges,
 } from '../../project';
 import { useProjectWrite } from '../../useProjectWrite';
+import BackgroundSettings from './BackgroundSettings';
 import styles from './jcard.module.scss';
 import ShapeSettings from './ShapeSettings';
 import TypeSetSettings from './TypeSetSettings';
@@ -24,6 +25,11 @@ const NOTES_MAX_LENGTH = 500;
 
 type PrintedTexts = { jcardTitle: string; jcardNotes: string };
 
+// Les deux onglets de la colonne (maquettes D04 et D04a) : les réglages de l'objet, et son fond.
+const SETTINGS_TABS = ['template', 'background'] as const;
+
+type SettingsTab = (typeof SETTINGS_TABS)[number];
+
 // La colonne « Configuration » de l'étape 2 (maquette D04) : les réglages de l'objet. Chacun
 // s'enregistre seul (sauvegarde automatique, DESIGN : aucun bouton « Enregistrer »).
 export default function JcardSettings({
@@ -31,16 +37,87 @@ export default function JcardSettings({
 }: Readonly<{ project: Project }>) {
   const t = useTranslations('Jcard');
   const headingId = useId();
+  const tabsId = useId();
+  const [openTab, setOpenTab] = useState<SettingsTab>('template');
+
+  function tabIdOf(tab: SettingsTab): string {
+    return `${tabsId}-tab-${tab}`;
+  }
+
+  function panelIdOf(tab: SettingsTab): string {
+    return `${tabsId}-panel-${tab}`;
+  }
+
+  // Le motif « onglets » de l'APG : les flèches passent d'un onglet à l'autre, Début et Fin vont
+  // au premier et au dernier. L'onglet atteint s'ouvre aussitôt et prend le focus.
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    const index = SETTINGS_TABS.indexOf(openTab);
+    const lastIndex = SETTINGS_TABS.length - 1;
+    let targetIndex: number;
+    if (event.key === 'ArrowRight') {
+      targetIndex = index === lastIndex ? 0 : index + 1;
+    } else if (event.key === 'ArrowLeft') {
+      targetIndex = index === 0 ? lastIndex : index - 1;
+    } else if (event.key === 'Home') {
+      targetIndex = 0;
+    } else if (event.key === 'End') {
+      targetIndex = lastIndex;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const target = SETTINGS_TABS[targetIndex];
+    setOpenTab(target);
+    document.getElementById(tabIdOf(target))?.focus();
+  }
 
   return (
     <section aria-labelledby={headingId} className={styles.settings}>
       <h2 id={headingId} className={styles.settingsTitle}>
         {t('settings.title')}
       </h2>
-      <PrintedTextsForm project={project} />
-      <TracklistOptions project={project} />
-      <ShapeSettings project={project} />
-      <TypeSetSettings project={project} />
+      <div role="tablist" aria-labelledby={headingId} className={styles.tabs}>
+        {SETTINGS_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            id={tabIdOf(tab)}
+            aria-selected={tab === openTab}
+            aria-controls={panelIdOf(tab)}
+            // un seul onglet dans l'ordre de tabulation : celui qui est ouvert
+            tabIndex={tab === openTab ? 0 : -1}
+            onClick={() => setOpenTab(tab)}
+            onKeyDown={handleTabKeyDown}
+            className={styles.tab}
+          >
+            {t(`settings.tabs.${tab}`)}
+          </button>
+        ))}
+      </div>
+      {/* Les deux panneaux restent dans la page : un enregistrement en cours se termine même
+          si l'on change d'onglet. */}
+      <div
+        role="tabpanel"
+        id={panelIdOf('template')}
+        aria-labelledby={tabIdOf('template')}
+        hidden={openTab !== 'template'}
+        className={styles.tabPanel}
+      >
+        <PrintedTextsForm project={project} />
+        <TracklistOptions project={project} />
+        <ShapeSettings project={project} />
+        <TypeSetSettings project={project} />
+      </div>
+      <div
+        role="tabpanel"
+        id={panelIdOf('background')}
+        aria-labelledby={tabIdOf('background')}
+        hidden={openTab !== 'background'}
+        className={styles.tabPanel}
+      >
+        <BackgroundSettings project={project} />
+      </div>
     </section>
   );
 }

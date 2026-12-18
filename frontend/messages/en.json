@@ -262,6 +262,18 @@
         "dark": "Sombre",
         "white": "Blanc",
         "vermilion": "Vermillon"
+      },
+      "tabs": {
+        "template": "Template",
+        "background": "Background"
+      },
+      "backgroundColor": "Background color",
+      "backgrounds": {
+        "ink": "Black",
+        "paper": "White",
+        "mustard": "Yellow",
+        "vermilion": "Vermilion",
+        "olive": "Olive"
       }
     },
     "errors": {

@@ -262,6 +262,18 @@
         "dark": "Sombre",
         "white": "Blanc",
         "vermilion": "Vermillon"
+      },
+      "tabs": {
+        "template": "Modèle",
+        "background": "Fond"
+      },
+      "backgroundColor": "Couleur de fond",
+      "backgrounds": {
+        "ink": "Noir",
+        "paper": "Blanc",
+        "mustard": "Jaune",
+        "vermilion": "Vermillon",
+        "olive": "Olive"
       }
     },
     "errors": {

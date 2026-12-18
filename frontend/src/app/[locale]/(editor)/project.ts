@@ -117,6 +117,9 @@ export type Project = z.infer<typeof projectSchema>;
 
 export type ProjectTrack = Project['tracks'][number];
 
+// Les trois couleurs de la J-card : le fond, le texte et l'accent.
+export type Palette = Project['colors'];
+
 export type ProjectElement = Project['elements'][number];
 
 // Le projet et sa version : chaque écriture renverra la version qu'elle modifie.
@@ -216,6 +219,7 @@ export type ProjectChanges = Partial<
   Pick<
     Project,
     | 'jcardTitle'
+    | 'colors'
     | 'typeSet'
     | 'insertType'
     | 'flapType'

@@ -188,13 +188,23 @@ function ElementText({
       ))}
       {/* un élément à signaler, entouré de la couleur des alertes, s'il n'est pas sélectionné */}
       {isFlagged && !isSelected && (
-        <rect
-          x={element.posXMm}
-          y={element.posYMm}
-          width={element.widthMm}
-          height={element.heightMm}
-          className={styles.flaggedFrame}
-        />
+        <>
+          <rect
+            x={element.posXMm}
+            y={element.posYMm}
+            width={element.widthMm}
+            height={element.heightMm}
+            stroke={color}
+            className={styles.flaggedHalo}
+          />
+          <rect
+            x={element.posXMm}
+            y={element.posYMm}
+            width={element.widthMm}
+            height={element.heightMm}
+            className={styles.flaggedFrame}
+          />
+        </>
       )}
       {isSelected && (
         <rect

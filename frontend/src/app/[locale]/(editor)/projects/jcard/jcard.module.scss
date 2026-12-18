@@ -104,6 +104,49 @@
   @include typography.title;
 }
 
+// Les onglets « Modèle » et « Fond » (D04) : chacun la moitié de la colonne, un trait jaune de
+// 3 px sous l'onglet ouvert, en retrait de 16 px de chaque côté.
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tab {
+  position: relative;
+  min-height: rem(44);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  @include typography.mono-label-sm;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--text-primary);
+}
+
+.tab[aria-selected='true']::after {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: 0;
+  left: var(--space-lg);
+  height: 3px;
+  background-color: var(--accent-mustard);
+  content: '';
+}
+
+// Un panneau d'onglet range ses réglages comme la colonne ; caché, il ne prend aucune place.
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.tabPanel[hidden] {
+  display: none;
+}
+
 // Les messages suivent les champs sans écart automatique : vides, ils ne prennent pas de place.
 .printedTexts {
   display: flex;
@@ -134,6 +177,51 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+// Les couleurs de fond (D04a) : cinq pastilles de 44 px de haut, à 8 px l'une de l'autre. Le
+// fond de chacune vient de sa palette ; un filet l'entoure, épais sur la pastille choisie.
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  cursor: pointer;
+}
+
+.swatch:has(:checked) {
+  border: var(--stroke-thick) solid var(--text-primary);
+}
+
+// Le bouton radio est caché : c'est la pastille qui montre le focus du clavier.
+.swatch:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.swatchName {
+  @include visually-hidden;
+}
+
+// La coche de la pastille choisie, dans la couleur du texte de sa palette : 2 px de trait.
+.swatchCheck {
+  width: rem(16);
+  height: rem(11);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  visibility: hidden;
+}
+
+.swatch:has(:checked) .swatchCheck {
+  visibility: visible;
 }
 
 .settingsAlert {
@@ -485,6 +573,13 @@
   color: var(--text-alert);
   list-style: none;
   @include typography.body-md;
+}
+
+// Sous les tirets d'un élément signalé, un trait plein de la couleur du texte de la J-card : le
+// cadre se voit sur tous les fonds, même vermillon ou olive, proches du rouge des alertes.
+.flaggedHalo {
+  fill: none;
+  stroke-width: 0.8;
 }
 
 // Un élément à signaler, entouré dans l'aperçu, en tirets de la couleur des alertes.
