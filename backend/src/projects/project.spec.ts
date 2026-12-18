@@ -661,3 +661,100 @@ describe('La forme de la J-card', () => {
     expect(project.panelCount).toBe(3);
   });
 });
+
+// Trois blocs titres au recto, numérotés et empilés 1, 2 et 3.
+function projectWithThreeBlocks(): Project {
+  return buildProject(C60, [], {
+    elements: [
+      titleBlockAt(1, 'jcard_front', 10),
+      titleBlockAt(2, 'jcard_front', 20),
+      titleBlockAt(3, 'jcard_front', 30),
+    ],
+  });
+}
+
+// La pile des éléments, du fond vers le dessus : « rang:numéro ».
+function stack(project: Project): string[] {
+  return project.elements.map(
+    (element) => `${element.stackRank}:${element.number}`,
+  );
+}
+
+describe('Les éléments du projet', () => {
+  it('trouve un élément par son numéro, et rien hors du projet', () => {
+    const project = projectWithThreeBlocks();
+
+    expect(project.elementNumbered(2)?.posYMm).toBe(20);
+    expect(project.elementNumbered(9)).toBeUndefined();
+  });
+
+  it('déplace, redimensionne et fait pivoter un élément', () => {
+    const project = projectWithThreeBlocks();
+
+    project.changeElementFrame(2, {
+      posXMm: 10,
+      posYMm: 40,
+      widthMm: 50,
+      heightMm: 12,
+      rotationDegrees: 90,
+    });
+
+    expect(project.elementNumbered(2)?.values()).toMatchObject({
+      posXMm: 10,
+      posYMm: 40,
+      widthMm: 50,
+      heightMm: 12,
+      rotationDegrees: 90,
+    });
+  });
+
+  it('ne change que les cotes reçues', () => {
+    const project = projectWithThreeBlocks();
+
+    project.changeElementFrame(2, { rotationDegrees: 270 });
+
+    expect(project.elementNumbered(2)?.values()).toMatchObject({
+      posXMm: 5.9,
+      posYMm: 20,
+      widthMm: 89.6,
+      heightMm: 9,
+      rotationDegrees: 270,
+    });
+  });
+
+  it('passe un élément tout devant : les autres descendent d’un rang', () => {
+    const project = projectWithThreeBlocks();
+
+    project.changeElementRank(1, 3);
+
+    expect(stack(project)).toEqual(['1:2', '2:3', '3:1']);
+  });
+
+  it('passe un élément tout au fond : les autres montent d’un rang', () => {
+    const project = projectWithThreeBlocks();
+
+    project.changeElementRank(3, 1);
+
+    expect(stack(project)).toEqual(['1:3', '2:1', '3:2']);
+  });
+
+  it('supprime un élément : les rangs restent 1, 2, 3… sans trou', () => {
+    const project = projectWithThreeBlocks();
+
+    project.removeElement(2);
+
+    expect(stack(project)).toEqual(['1:1', '2:3']);
+  });
+
+  it('refuse un élément ou un rang hors de la pile, sans rien changer', () => {
+    const project = projectWithThreeBlocks();
+
+    expect(() => project.changeElementRank(9, 1)).toThrow(RangeError);
+    expect(() => project.changeElementRank(1, 4)).toThrow(RangeError);
+    expect(() => project.removeElement(9)).toThrow(RangeError);
+    expect(() => project.changeElementFrame(9, { posXMm: 1 })).toThrow(
+      RangeError,
+    );
+    expect(stack(project)).toEqual(['1:1', '2:2', '3:3']);
+  });
+});

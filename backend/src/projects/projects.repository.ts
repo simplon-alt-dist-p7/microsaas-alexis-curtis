@@ -358,6 +358,52 @@ export class ProjectsRepository {
     });
   }
 
+  // Enregistre les éléments d'un projet d'un seul tenant : leur cadre, leur rotation et leur rang,
+  // et la suppression de ceux qu'il n'a plus ; renvoie le projet relu dans sa nouvelle version.
+  // Renvoie null, sans rien enregistrer, si le projet n'est plus à la version attendue.
+  // L'unicité des rangs n'est vérifiée qu'à la fin de la transaction (migration
+  // deferrable_stack_rank) : l'ordre des écritures est libre.
+  async saveElements(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    const keptNumbers = project.elements.map((element) => element.number);
+    return this.prisma.$transaction(async (transaction) => {
+      // la version n'avance que si elle est encore celle attendue (voir saveTracks)
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: { modificationDate: new Date() },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
+      }
+      await transaction.element.deleteMany({
+        where: { projectId: project.id, number: { notIn: keptNumbers } },
+      });
+      for (const element of project.elements) {
+        await transaction.element.update({
+          where: {
+            projectId_number: { projectId: project.id, number: element.number },
+          },
+          data: {
+            posXMm: element.posXMm,
+            posYMm: element.posYMm,
+            widthMm: element.widthMm,
+            heightMm: element.heightMm,
+            rotationDegrees: element.rotationDegrees,
+            stackRank: element.stackRank,
+          },
+          select: { id: true },
+        });
+      }
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
+  }
+
   // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu dans
   // sa nouvelle version. Renvoie null, sans rien enregistrer, si le projet n'est plus à la version
   // attendue : un autre appareil l'a enregistré entre-temps.

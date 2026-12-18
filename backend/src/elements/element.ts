@@ -63,23 +63,24 @@ export type NatureValues = {
 export abstract class Element {
   readonly number: number;
   readonly surface: Surface;
-  // sa position ne change que par moveTo, qui la garde dans l'emplacement
+  // son cadre, sa rotation et son rang ne changent que par ses méthodes, qui gardent les règles
+  // de la base
   private _posXMm: number;
   private _posYMm: number;
-  readonly widthMm: number;
-  readonly heightMm: number;
-  readonly rotationDegrees: number;
-  readonly stackRank: number;
+  private _widthMm: number;
+  private _heightMm: number;
+  private _rotationDegrees: number;
+  private _stackRank: number;
 
   constructor(placement: ElementPlacement) {
     this.number = placement.number;
     this.surface = placement.surface;
     this._posXMm = placement.posXMm;
     this._posYMm = placement.posYMm;
-    this.widthMm = placement.widthMm;
-    this.heightMm = placement.heightMm;
-    this.rotationDegrees = placement.rotationDegrees;
-    this.stackRank = placement.stackRank;
+    this._widthMm = placement.widthMm;
+    this._heightMm = placement.heightMm;
+    this._rotationDegrees = placement.rotationDegrees;
+    this._stackRank = placement.stackRank;
   }
 
   get posXMm(): number {
@@ -88,6 +89,22 @@ export abstract class Element {
 
   get posYMm(): number {
     return this._posYMm;
+  }
+
+  get widthMm(): number {
+    return this._widthMm;
+  }
+
+  get heightMm(): number {
+    return this._heightMm;
+  }
+
+  get rotationDegrees(): number {
+    return this._rotationDegrees;
+  }
+
+  get stackRank(): number {
+    return this._stackRank;
   }
 
   // Un élément de la J-card, au recto ou au verso ; les autres sont sur les étiquettes.
@@ -105,6 +122,31 @@ export abstract class Element {
     }
     this._posXMm = posXMm;
     this._posYMm = posYMm;
+  }
+
+  // Une taille nulle ne se verrait pas (contraintes t_elements_width_mm_ck et _height_mm_ck).
+  resizeTo(widthMm: number, heightMm: number): void {
+    if (widthMm <= 0 || heightMm <= 0) {
+      throw new RangeError(`Taille nulle : ${widthMm} × ${heightMm}`);
+    }
+    this._widthMm = widthMm;
+    this._heightMm = heightMm;
+  }
+
+  // Un angle s'écrit d'une seule façon, entre 0 et 360° (contrainte t_elements_rotation_degrees_ck).
+  rotateTo(rotationDegrees: number): void {
+    if (rotationDegrees < 0 || rotationDegrees >= 360) {
+      throw new RangeError(`Rotation hors de 0 à 360° : ${rotationDegrees}`);
+    }
+    this._rotationDegrees = rotationDegrees;
+  }
+
+  // 1 tout au fond (contrainte t_elements_stack_rank_ck) ; c'est le projet qui range sa pile.
+  changeStackRank(stackRank: number): void {
+    if (stackRank < 1) {
+      throw new RangeError(`Rang d'empilement sous le premier : ${stackRank}`);
+    }
+    this._stackRank = stackRank;
   }
 
   // Les valeurs propres à sa nature : chaque nature donne les siennes, sans que l'appelant ait

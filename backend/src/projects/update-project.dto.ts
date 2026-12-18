@@ -8,6 +8,7 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
+import { isSent } from '../validation/is-sent.js';
 import { trimText } from '../validation/trim-text.js';
 import {
   FLAP_TYPES,
@@ -20,12 +21,6 @@ import {
 
 // La longueur maximale des mentions : celle d'un texte libre (t_elements.text_content).
 const NOTES_MAX_LENGTH = 500;
-
-// Un réglage n'est vérifié que s'il est envoyé. @IsOptional laisserait aussi passer null, qui
-// n'est pas une absence : avec cette condition, null est vérifié, donc refusé.
-function isSent(_changes: UpdateProjectDto, value: unknown): boolean {
-  return value !== undefined;
-}
 
 // Les réglages de la J-card, tous facultatifs (PATCH) : un réglage absent garde sa valeur.
 // Pour les mentions seules, null a un sens : il les efface.

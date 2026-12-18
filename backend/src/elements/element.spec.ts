@@ -35,6 +35,47 @@ describe('Un élément', () => {
     expect(element.posYMm).toBe(30);
   });
 
+  it('se redimensionne', () => {
+    const element = titleBlockAt('jcard_front', 30);
+
+    element.resizeTo(50, 12);
+
+    expect(element.widthMm).toBe(50);
+    expect(element.heightMm).toBe(12);
+  });
+
+  it('refuse une taille nulle, sans changer', () => {
+    const element = titleBlockAt('jcard_front', 30);
+
+    expect(() => element.resizeTo(0, 12)).toThrow(RangeError);
+    expect(element.widthMm).toBe(89.6);
+  });
+
+  it('pivote', () => {
+    const element = titleBlockAt('jcard_front', 30);
+
+    element.rotateTo(270);
+
+    expect(element.rotationDegrees).toBe(270);
+  });
+
+  it('refuse une rotation hors de 0 à 360°, sans pivoter', () => {
+    const element = titleBlockAt('jcard_front', 30);
+
+    expect(() => element.rotateTo(360)).toThrow(RangeError);
+    expect(() => element.rotateTo(-90)).toThrow(RangeError);
+    expect(element.rotationDegrees).toBe(0);
+  });
+
+  it('change de rang d’empilement, jamais sous le premier', () => {
+    const element = titleBlockAt('jcard_front', 30);
+
+    element.changeStackRank(3);
+
+    expect(element.stackRank).toBe(3);
+    expect(() => element.changeStackRank(0)).toThrow(RangeError);
+  });
+
   it('sait s’il est sur la J-card, au recto ou au verso, ou sur une étiquette', () => {
     expect(titleBlockAt('jcard_front', 30).isOnJcard()).toBe(true);
     expect(titleBlockAt('jcard_back', 30).isOnJcard()).toBe(true);

@@ -233,6 +233,51 @@ export class Project {
     }
   }
 
+  // L'élément de ce numéro ; undefined s'il n'y en a pas, et le service répond 404.
+  elementNumbered(number: number): Element | undefined {
+    return this._elements.find((element) => element.number === number);
+  }
+
+  // Le cadre d'un élément : sa position, sa taille, sa rotation. Une cote absente garde la sienne.
+  changeElementFrame(
+    number: number,
+    frame: {
+      posXMm?: number;
+      posYMm?: number;
+      widthMm?: number;
+      heightMm?: number;
+      rotationDegrees?: number;
+    },
+  ): void {
+    const element = this._elements[this.indexOfElement(number)];
+    element.moveTo(
+      frame.posXMm ?? element.posXMm,
+      frame.posYMm ?? element.posYMm,
+    );
+    element.resizeTo(
+      frame.widthMm ?? element.widthMm,
+      frame.heightMm ?? element.heightMm,
+    );
+    element.rotateTo(frame.rotationDegrees ?? element.rotationDegrees);
+  }
+
+  // Passe un élément à ce rang d'empilement, 1 tout au fond : les autres se décalent d'un rang.
+  changeElementRank(number: number, stackRank: number): void {
+    const index = this.indexOfElement(number);
+    // vérifié avant de retirer l'élément : un refus laisse la pile intacte
+    if (stackRank < 1 || stackRank > this._elements.length) {
+      throw new RangeError(`Aucun rang ${stackRank} dans la pile`);
+    }
+    const [element] = this._elements.splice(index, 1);
+    this._elements.splice(stackRank - 1, 0, element);
+    this.renumberStackRanks();
+  }
+
+  removeElement(number: number): void {
+    this._elements.splice(this.indexOfElement(number), 1);
+    this.renumberStackRanks();
+  }
+
   // La forme de la J-card (RG-07 à RG-09) : son insert, son rabat, son nombre de volets. Une
   // valeur absente garde la sienne.
   changeShape(shape: {
@@ -319,6 +364,24 @@ export class Project {
 
   private jcardElements(): Element[] {
     return this._elements.filter((element) => element.isOnJcard());
+  }
+
+  // Comme pour les morceaux : sans ce contrôle, un numéro inconnu donnerait l'indice -1.
+  private indexOfElement(number: number): number {
+    const index = this._elements.findIndex(
+      (element) => element.number === number,
+    );
+    if (index === -1) {
+      throw new RangeError(`Aucun élément numéro ${number}`);
+    }
+    return index;
+  }
+
+  // Les éléments sont rangés du fond vers le dessus : leurs rangs suivent, 1, 2, 3… sans trou.
+  private renumberStackRanks(): void {
+    for (const [index, element] of this._elements.entries()) {
+      element.changeStackRank(index + 1);
+    }
   }
 
   // Sans ce contrôle, une position inconnue donnerait l'indice -1,
