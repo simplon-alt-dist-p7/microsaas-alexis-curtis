@@ -400,6 +400,41 @@ describe('Les projets', () => {
         heightMm: 9,
         rotationDegrees: 0,
         stackRank: 7,
+        // tenu sur la façade, à 3 mm de ses bords
+        crossesFold: false,
+        leavesSafeArea: false,
+      });
+    });
+
+    it('signale un élément à cheval sur un pli, et donc hors de sa zone sûre', async () => {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      const projectId = await projectIdOf('Nuit blanche');
+      // le titre de la façade descend sur le pli de la façade et du dos, à 65 mm
+      await prisma.element.update({
+        where: { projectId_number: { projectId, number: 1 } },
+        data: { posYMm: 60 },
+      });
+
+      const response = await readProject(sessionToken, projectId);
+
+      const { elements } = response.body as {
+        elements: {
+          number: number;
+          crossesFold: boolean;
+          leavesSafeArea: boolean;
+        }[];
+      };
+      expect(elements.find((element) => element.number === 1)).toMatchObject({
+        crossesFold: true,
+        leavesSafeArea: true,
+      });
+      expect(elements.find((element) => element.number === 2)).toMatchObject({
+        crossesFold: false,
+        leavesSafeArea: false,
       });
     });
 

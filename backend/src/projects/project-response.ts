@@ -35,8 +35,10 @@ export type ProjectResponse = {
     durationSeconds: number;
     listeningSide: ListeningSide;
   }[];
-  // les éléments de la J-card et des étiquettes, du fond vers le dessus
-  elements: (ElementPlacement & NatureValues)[];
+  // les éléments de la J-card et des étiquettes, du fond vers le dessus, avec leurs alertes :
+  // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou
+  elements: (ElementPlacement &
+    NatureValues & { crossesFold: boolean; leavesSafeArea: boolean })[];
 };
 
 export function toProjectResponse(project: Project): ProjectResponse {
@@ -68,7 +70,11 @@ export function toProjectResponse(project: Project): ProjectResponse {
       durationSeconds: track.durationSeconds,
       listeningSide: track.listeningSide,
     })),
-    elements: project.elements.map((element) => element.values()),
+    elements: project.elements.map((element) => ({
+      ...element.values(),
+      crossesFold: element.crossesFold(project),
+      leavesSafeArea: element.leavesSafeArea(project),
+    })),
   };
 }
 

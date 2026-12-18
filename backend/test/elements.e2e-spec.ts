@@ -231,6 +231,136 @@ describe('Les éléments d’un projet', () => {
     });
   });
 
+  describe('L’ajout d’un élément', () => {
+    // Le cadre d'un nouvel élément : au milieu de la façade, 60 × 10 mm.
+    const NEW_FRAME = {
+      posXMm: 20.75,
+      posYMm: 27.5,
+      widthMm: 60,
+      heightMm: 10,
+      rotationDegrees: 0,
+    };
+
+    function addElement(body: object): Promise<request.Response> {
+      return currentVersion().then((version) =>
+        request(app.getHttpServer())
+          .post(`/projects/${projectId}/elements`)
+          .set('Origin', FRONTEND_ORIGIN)
+          .set('Cookie', `session=${sessionToken}`)
+          .set('If-Match', version)
+          .send(body),
+      );
+    }
+
+    // Le septième élément, tel que la base le garde.
+    function savedSeventh() {
+      return prisma.element.findFirstOrThrow({
+        where: { projectId, number: 7 },
+        select: {
+          type: true,
+          surface: true,
+          displayedData: true,
+          content: true,
+          stackRank: true,
+        },
+      });
+    }
+
+    it('pose un texte au-dessus des autres (201)', async () => {
+      const response = await addElement({
+        surface: 'jcard_front',
+        type: 'text',
+        content: 'Pour Théo',
+        ...NEW_FRAME,
+      });
+
+      expect(response.status).toBe(201);
+      expect(await savedSeventh()).toEqual({
+        type: 'text',
+        surface: 'jcard_front',
+        displayedData: null,
+        content: 'Pour Théo',
+        stackRank: 7,
+      });
+      expect(response.get('ETag')).toBe(await currentVersion());
+    });
+
+    it('pose un bloc lié dont la donnée est déjà affichée', async () => {
+      const response = await addElement({
+        surface: 'jcard_back',
+        type: 'linked_block',
+        displayedData: 'title',
+        ...NEW_FRAME,
+      });
+
+      expect(response.status).toBe(201);
+      expect(await savedSeventh()).toEqual({
+        type: 'linked_block',
+        surface: 'jcard_back',
+        displayedData: 'title',
+        content: null,
+        stackRank: 7,
+      });
+    });
+
+    it('change le contenu d’un texte, et refuse celui d’un bloc lié', async () => {
+      await addElement({
+        surface: 'jcard_front',
+        type: 'text',
+        content: 'Pour Théo',
+        ...NEW_FRAME,
+      });
+
+      const textChange = await write('patch', 7, { content: 'Pour Léa' });
+      const blockChange = await write('patch', 1, { content: 'Pour Léa' });
+
+      expect(textChange.status).toBe(200);
+      expect((await savedSeventh()).content).toBe('Pour Léa');
+      expect(blockChange.status).toBe(400);
+    });
+
+    it('refuse une nature, une donnée, un texte, une pièce ou un cadre invalides, sans rien poser', async () => {
+      const invalidElements = [
+        { surface: 'jcard_front', type: 'image', ...NEW_FRAME },
+        { surface: 'jcard_front', type: 'text', ...NEW_FRAME },
+        { surface: 'jcard_front', type: 'text', content: '   ', ...NEW_FRAME },
+        {
+          surface: 'jcard_front',
+          type: 'text',
+          content: 'T'.repeat(501),
+          ...NEW_FRAME,
+        },
+        { surface: 'jcard_front', type: 'linked_block', ...NEW_FRAME },
+        {
+          surface: 'jcard_front',
+          type: 'linked_block',
+          displayedData: 'artist',
+          ...NEW_FRAME,
+        },
+        {
+          surface: 'pochette',
+          type: 'text',
+          content: 'Pour Théo',
+          ...NEW_FRAME,
+        },
+        {
+          surface: 'jcard_front',
+          type: 'text',
+          content: 'Pour Théo',
+          ...NEW_FRAME,
+          widthMm: 0,
+        },
+        { surface: 'jcard_front', type: 'text', content: 'Pour Théo' },
+      ];
+
+      for (const element of invalidElements) {
+        const response = await addElement(element);
+        expect(response.status, JSON.stringify(element)).toBe(400);
+      }
+      expect(await savedStack()).toEqual(STACK_AT_CREATION);
+    });
+  });
+
   describe('Les refus', () => {
     it('répond 404 à un élément inconnu ou à un rang hors de la pile', async () => {
       expect((await write('patch', 99, { posXMm: 10 })).status).toBe(404);

@@ -1,11 +1,21 @@
-import { Element, roundToHundredthMm } from '../elements/element.js';
+import {
+  Element,
+  LinkedBlock,
+  roundToHundredthMm,
+  Text,
+  type DisplayedData,
+  type ElementFrame,
+  type Surface,
+} from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
 import {
   innerPanelsLengthMm,
+  jcardPanels,
   type FlapType,
   type InsertType,
+  type Panel,
   type PanelCount,
 } from './jcard-shape.js';
 import { TypeSet } from './type-set.js';
@@ -134,6 +144,11 @@ export class Project {
     return this._panelCount;
   }
 
+  // Les volets de sa J-card dépliée, de haut en bas : ils donnent ses plis et ses trous.
+  panels(): Panel[] {
+    return jcardPanels(this);
+  }
+
   get numberedTracklist(): boolean {
     return this._numberedTracklist;
   }
@@ -236,6 +251,41 @@ export class Project {
   // L'élément de ce numéro ; undefined s'il n'y en a pas, et le service répond 404.
   elementNumbered(number: number): Element | undefined {
     return this._elements.find((element) => element.number === number);
+  }
+
+  // Pose un texte libre au-dessus des autres éléments de la pièce.
+  addText(surface: Surface, frame: ElementFrame, content: string): void {
+    this._elements.push(
+      new Text(this.placementOfNewElement(surface, frame), content),
+    );
+  }
+
+  // Pose un bloc lié au-dessus des autres : une même donnée peut s'afficher plusieurs fois
+  // (SPECS § 2.2).
+  addLinkedBlock(
+    surface: Surface,
+    frame: ElementFrame,
+    displayedData: DisplayedData,
+  ): void {
+    this._elements.push(
+      new LinkedBlock(
+        this.placementOfNewElement(surface, frame),
+        displayedData,
+      ),
+    );
+  }
+
+  // Seul un texte libre a un contenu à changer : celui d'un bloc lié suit le projet.
+  hasText(number: number): boolean {
+    return this.elementNumbered(number) instanceof Text;
+  }
+
+  changeTextContent(number: number, content: string): void {
+    const element = this.elementNumbered(number);
+    if (!(element instanceof Text)) {
+      throw new RangeError(`L'élément numéro ${number} n'est pas un texte`);
+    }
+    element.changeContent(content);
   }
 
   // Le cadre d'un élément : sa position, sa taille, sa rotation. Une cote absente garde la sienne.
@@ -364,6 +414,21 @@ export class Project {
 
   private jcardElements(): Element[] {
     return this._elements.filter((element) => element.isOnJcard());
+  }
+
+  // Un nouvel élément prend le numéro qui suit le plus grand : deux éléments n'ont jamais le même
+  // numéro. Il prend aussi le rang le plus haut : il se pose au-dessus des autres.
+  private placementOfNewElement(surface: Surface, frame: ElementFrame) {
+    let lastNumber = 0;
+    for (const element of this._elements) {
+      lastNumber = Math.max(lastNumber, element.number);
+    }
+    return {
+      number: lastNumber + 1,
+      surface,
+      ...frame,
+      stackRank: this._elements.length + 1,
+    };
   }
 
   // Comme pour les morceaux : sans ce contrôle, un numéro inconnu donnerait l'indice -1.

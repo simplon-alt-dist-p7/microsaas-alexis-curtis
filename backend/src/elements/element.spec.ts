@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { LinkedBlock, roundToHundredthMm, type Surface } from './element.js';
+import {
+  LinkedBlock,
+  roundToHundredthMm,
+  Text,
+  type Surface,
+} from './element.js';
 
 // Un bloc titre posé sur cet emplacement, à cette ordonnée.
 function titleBlockAt(surface: Surface, posYMm: number): LinkedBlock {
@@ -91,5 +96,46 @@ describe('Une cote', () => {
 
   it('ne devient pas négative pour un écart de calcul', () => {
     expect(roundToHundredthMm(63.41 - 63.4125)).toBe(0);
+  });
+});
+
+describe('Un texte libre', () => {
+  // Un texte posé au recto, au milieu de la façade.
+  function textBlock(content: string): Text {
+    return new Text(
+      {
+        number: 7,
+        surface: 'jcard_front',
+        posXMm: 20.75,
+        posYMm: 27.5,
+        widthMm: 60,
+        heightMm: 10,
+        rotationDegrees: 0,
+        stackRank: 7,
+      },
+      content,
+    );
+  }
+
+  it('donne sa nature et son contenu', () => {
+    expect(textBlock('Pour Théo').natureValues()).toEqual({
+      type: 'text',
+      content: 'Pour Théo',
+    });
+  });
+
+  it('change de contenu', () => {
+    const text = textBlock('Pour Théo');
+
+    text.changeContent('Pour Léa');
+
+    expect(text.content).toBe('Pour Léa');
+  });
+
+  it('refuse un contenu vide, sans changer', () => {
+    const text = textBlock('Pour Théo');
+
+    expect(() => text.changeContent('')).toThrow(RangeError);
+    expect(text.content).toBe('Pour Théo');
   });
 });

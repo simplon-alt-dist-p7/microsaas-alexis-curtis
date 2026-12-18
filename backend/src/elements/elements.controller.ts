@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -17,6 +18,7 @@ import {
   type ProjectResponse,
 } from '../projects/project-response.js';
 import { readIfMatch } from '../projects/project-version.js';
+import { AddElementDto } from './add-element.dto.js';
 import { ElementsService } from './elements.service.js';
 import { UpdateElementDto } from './update-element.dto.js';
 
@@ -27,6 +29,24 @@ import { UpdateElementDto } from './update-element.dto.js';
 @UseGuards(SessionGuard)
 export class ElementsController {
   constructor(private readonly elementsService: ElementsService) {}
+
+  // 201 : l'élément est posé au-dessus des autres
+  @Post()
+  async add(
+    @CurrentUserId() userId: number,
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Body() element: AddElementDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ProjectResponse> {
+    const project = await this.elementsService.addElement(
+      userId,
+      projectId,
+      readIfMatch(ifMatch),
+      element,
+    );
+    return respondWithProject(response, project);
+  }
 
   @Patch(':number')
   async update(

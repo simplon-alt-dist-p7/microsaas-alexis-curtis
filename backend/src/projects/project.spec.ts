@@ -758,3 +758,160 @@ describe('Les éléments du projet', () => {
     expect(stack(project)).toEqual(['1:1', '2:2', '3:3']);
   });
 });
+
+// Le cadre d'un nouvel élément : au milieu de la façade, 60 × 10 mm.
+const NEW_FRAME = {
+  posXMm: 20.75,
+  posYMm: 27.5,
+  widthMm: 60,
+  heightMm: 10,
+  rotationDegrees: 0,
+};
+
+describe('L’ajout d’un élément', () => {
+  it('pose un texte au-dessus des autres, avec le numéro suivant', () => {
+    const project = projectWithThreeBlocks();
+
+    project.addText('jcard_front', NEW_FRAME, 'Pour Théo');
+
+    expect(project.elementNumbered(4)?.values()).toEqual({
+      number: 4,
+      surface: 'jcard_front',
+      ...NEW_FRAME,
+      stackRank: 4,
+      type: 'text',
+      content: 'Pour Théo',
+    });
+  });
+
+  it('pose un bloc lié, même si sa donnée est déjà affichée', () => {
+    const project = projectWithThreeBlocks();
+
+    project.addLinkedBlock('jcard_back', NEW_FRAME, 'title');
+
+    expect(project.elementNumbered(4)?.values()).toMatchObject({
+      surface: 'jcard_back',
+      stackRank: 4,
+      type: 'linked_block',
+      displayedData: 'title',
+    });
+  });
+
+  it('numérote un nouvel élément après le plus grand numéro, même après une suppression', () => {
+    const project = projectWithThreeBlocks();
+    project.removeElement(2);
+
+    project.addText('jcard_front', NEW_FRAME, 'Pour Théo');
+
+    expect(stack(project)).toEqual(['1:1', '2:3', '3:4']);
+  });
+
+  it('numérote un nouvel élément après le plus grand numéro, où qu’il soit dans la pile', () => {
+    const project = projectWithThreeBlocks();
+    // l'élément 3, le plus grand numéro, passe tout au fond
+    project.changeElementRank(3, 1);
+
+    project.addText('jcard_front', NEW_FRAME, 'Pour Théo');
+
+    expect(stack(project)).toEqual(['1:3', '2:1', '3:2', '4:4']);
+  });
+
+  it('change le contenu d’un texte', () => {
+    const project = projectWithThreeBlocks();
+    project.addText('jcard_front', NEW_FRAME, 'Pour Théo');
+
+    project.changeTextContent(4, 'Pour Léa');
+
+    expect(project.hasText(4)).toBe(true);
+    expect(project.elementNumbered(4)?.values()).toMatchObject({
+      content: 'Pour Léa',
+    });
+  });
+
+  it('refuse de changer le contenu d’un bloc lié, qui suit le projet', () => {
+    const project = projectWithThreeBlocks();
+
+    expect(project.hasText(1)).toBe(false);
+    expect(() => project.changeTextContent(1, 'Pour Léa')).toThrow(RangeError);
+  });
+});
+
+// Un élément du recto, à ce cadre et à cette rotation.
+function frontBlock(
+  posXMm: number,
+  posYMm: number,
+  widthMm: number,
+  heightMm: number,
+  rotationDegrees = 0,
+): LinkedBlock {
+  return new LinkedBlock(
+    {
+      number: 1,
+      surface: 'jcard_front',
+      posXMm,
+      posYMm,
+      widthMm,
+      heightMm,
+      rotationDegrees,
+      stackRank: 1,
+    },
+    'title',
+  );
+}
+
+describe('Les plis et la zone sûre', () => {
+  it('ne signale rien pour un élément tenu sur un volet, à 3 mm de ses bords', () => {
+    const element = frontBlock(5.9, 30, 89.6, 9);
+    const project = buildProject(C60, [], { elements: [element] });
+
+    expect(element.crossesFold(project)).toBe(false);
+    expect(element.leavesSafeArea(project)).toBe(false);
+  });
+
+  it('signale un élément à cheval sur le pli de la façade et du dos', () => {
+    const element = frontBlock(5.9, 60, 89.6, 10);
+    const project = buildProject(C60, [], { elements: [element] });
+
+    expect(element.crossesFold(project)).toBe(true);
+    expect(element.leavesSafeArea(project)).toBe(true);
+  });
+
+  it('tient compte de la rotation : un élément pivoté peut atteindre un pli', () => {
+    // 30 mm de large, pivoté d'un quart de tour : il occupe 30 mm de haut, de 39,5 à 69,5 mm
+    const element = frontBlock(20, 50, 30, 9, 90);
+    const project = buildProject(C60, [], { elements: [element] });
+
+    expect(element.crossesFold(project)).toBe(true);
+  });
+
+  it('signale un élément à moins de 3 mm d’un bord ou d’un pli, sans le franchir', () => {
+    const nearEdge = frontBlock(2, 30, 50, 9);
+    const nearFold = frontBlock(5.9, 55, 89.6, 8);
+    const project = buildProject(C60, [], { elements: [nearEdge] });
+
+    expect(nearEdge.crossesFold(project)).toBe(false);
+    expect(nearEdge.leavesSafeArea(project)).toBe(true);
+    expect(nearFold.crossesFold(project)).toBe(false);
+    expect(nearFold.leavesSafeArea(project)).toBe(true);
+  });
+
+  it('signale un élément posé sur un trou de U-card, ou à moins de 3 mm de son bord', () => {
+    // le trou de gauche : centre à 29,3 mm du bord et à 112,4 mm du haut, rayon de 6,35 mm
+    const element = frontBlock(10, 100, 30, 5);
+    const project = buildProject(C60, [], {
+      insertType: 'ucard',
+      elements: [element],
+    });
+
+    expect(element.crossesFold(project)).toBe(false);
+    expect(element.leavesSafeArea(project)).toBe(true);
+  });
+
+  it('ne signale rien sur une étiquette, qui n’a pas de pli', () => {
+    const element = titleBlockAt(1, 'label_a', 0);
+    const project = buildProject(C60, [], { elements: [element] });
+
+    expect(element.crossesFold(project)).toBe(false);
+    expect(element.leavesSafeArea(project)).toBe(false);
+  });
+});

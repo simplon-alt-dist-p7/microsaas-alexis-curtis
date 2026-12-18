@@ -1,15 +1,27 @@
-import { IsInt, IsNumber, Max, Min, ValidateIf } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 import { isSent } from '../validation/is-sent.js';
+import { trimText } from '../validation/trim-text.js';
+import { TEXT_MAX_LENGTH } from './element.js';
+import {
+  MAX_MM,
+  MAX_ROTATION_DEGREES,
+  MM_DECIMALS,
+  SMALLEST_SIZE_MM,
+} from './frame-limits.js';
 
-// Les cotes se gardent au centième de millimètre, 9 999,99 au plus (numeric(6,2)).
-const MM_DECIMALS = { maxDecimalPlaces: 2 };
-const MAX_MM = 9999.99;
-const SMALLEST_SIZE_MM = 0.01;
-// Un angle s'écrit d'une seule façon, entre 0 et 360° (numeric(5,2)).
-const MAX_ROTATION_DEGREES = 359.99;
-
-// Les changements d'un élément, tous facultatifs (PATCH) : son cadre en millimètres, sa rotation
-// et son rang d'empilement. Un champ absent garde sa valeur ; la base reste le dernier rempart.
+// Les changements d'un élément, tous facultatifs (PATCH) : son cadre en millimètres, sa rotation,
+// son rang d'empilement et, pour un texte, son contenu. Un champ absent garde sa valeur ; la base
+// reste le dernier rempart.
 export class UpdateElementDto {
   @ValidateIf(isSent)
   @IsNumber(MM_DECIMALS)
@@ -46,4 +58,12 @@ export class UpdateElementDto {
   @IsInt()
   @Min(1)
   stackRank?: number;
+
+  // le contenu d'un texte libre ; le service refuse d'en donner un à un bloc lié
+  @ValidateIf(isSent)
+  @Transform(({ value }: { value: unknown }) => trimText(value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(TEXT_MAX_LENGTH)
+  content?: string;
 }

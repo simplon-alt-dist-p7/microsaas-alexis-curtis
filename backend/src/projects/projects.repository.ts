@@ -5,6 +5,7 @@ import {
   isDisplayedData,
   isSurface,
   LinkedBlock,
+  Text,
 } from '../elements/element.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isListeningSide } from '../tracks/listening-side.js';
@@ -70,6 +71,7 @@ const PROJECT_COLUMNS = {
       rotationDegrees: true,
       stackRank: true,
       displayedData: true,
+      content: true,
     },
     orderBy: { stackRank: 'asc' },
   },
@@ -97,6 +99,7 @@ type ElementRow = {
   rotationDegrees: Prisma.Decimal;
   stackRank: number;
   displayedData: string | null;
+  content: string | null;
 };
 
 type ProjectRow = {
@@ -153,8 +156,8 @@ function toTrack(row: TrackRow): Track {
   });
 }
 
-// Traduit une ligne de t_elements en objet du domaine, selon sa nature. Le bloc lié est la seule
-// nature que Curtis pose pour l'instant ; le texte et l'image viendront avec leurs outils.
+// Traduit une ligne de t_elements en objet du domaine, selon sa nature : un bloc lié ou un texte ;
+// l'image viendra avec ses outils.
 function toElement(row: ElementRow): Element {
   if (!isSurface(row.surface)) {
     throw new Error(`Emplacement inconnu : ${row.surface}`);
@@ -175,6 +178,9 @@ function toElement(row: ElementRow): Element {
     isDisplayedData(row.displayedData)
   ) {
     return new LinkedBlock(placement, row.displayedData);
+  }
+  if (row.type === 'text' && row.content !== null) {
+    return new Text(placement, row.content);
   }
   throw new Error(`Élément de nature inconnue : ${row.type}`);
 }
@@ -358,8 +364,9 @@ export class ProjectsRepository {
     });
   }
 
-  // Enregistre les éléments d'un projet d'un seul tenant : leur cadre, leur rotation et leur rang,
-  // et la suppression de ceux qu'il n'a plus ; renvoie le projet relu dans sa nouvelle version.
+  // Enregistre les éléments d'un projet d'un seul tenant : les nouveaux, le cadre, la rotation, le
+  // rang et le contenu des autres, et la suppression de ceux qu'il n'a plus ; renvoie le projet
+  // relu dans sa nouvelle version.
   // Renvoie null, sans rien enregistrer, si le projet n'est plus à la version attendue.
   // L'unicité des rangs n'est vérifiée qu'à la fin de la transaction (migration
   // deferrable_stack_rank) : l'ordre des écritures est libre.
@@ -380,19 +387,15 @@ export class ProjectsRepository {
       await transaction.element.deleteMany({
         where: { projectId: project.id, number: { notIn: keptNumbers } },
       });
+      // un élément se crée s'il est nouveau, se met à jour sinon : son numéro le désigne
       for (const element of project.elements) {
-        await transaction.element.update({
+        const values = element.values();
+        await transaction.element.upsert({
           where: {
             projectId_number: { projectId: project.id, number: element.number },
           },
-          data: {
-            posXMm: element.posXMm,
-            posYMm: element.posYMm,
-            widthMm: element.widthMm,
-            heightMm: element.heightMm,
-            rotationDegrees: element.rotationDegrees,
-            stackRank: element.stackRank,
-          },
+          create: { projectId: project.id, ...values },
+          update: values,
           select: { id: true },
         });
       }

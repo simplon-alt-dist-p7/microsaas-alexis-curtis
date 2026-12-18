@@ -1,3 +1,15 @@
+import {
+  foldsMm,
+  HUB_HOLE_RADIUS_MM,
+  hubHoles,
+  JCARD_WIDTH_MM,
+  type HubHole,
+} from '../projects/jcard-shape.js';
+import type { Project } from '../projects/project.js';
+
+// Le contenu se tient à 3 mm des traits de coupe, des plis et du bord des trous (SPECS § 2.1).
+const SAFE_MARGIN_MM = 3;
+
 // Les quatre emplacements où se posent les éléments d'un projet : le recto et le verso de la
 // J-card, les étiquettes des faces A et B. La base n'accepte qu'eux (contrainte t_elements_surface_ck).
 export const SURFACES = [
@@ -52,11 +64,32 @@ export function roundToHundredthMm(valueMm: number): number {
   return rounded === 0 ? 0 : rounded;
 }
 
+// Une boîte alignée sur les bords de la J-card, en millimètres.
+type Box = { left: number; right: number; top: number; bottom: number };
+
+// La distance du centre d'un trou au point le plus proche d'une boîte ; 0 s'il est dedans.
+function distanceToBoxMm(hole: HubHole, box: Box): number {
+  const dx = Math.max(box.left - hole.centerXMm, 0, hole.centerXMm - box.right);
+  const dy = Math.max(box.top - hole.centerYMm, 0, hole.centerYMm - box.bottom);
+  return Math.hypot(dx, dy);
+}
+
 // Ce qui distingue chaque nature d'élément : sa nature, et ce qu'elle affiche.
-export type NatureValues = {
-  type: 'linked_block';
-  displayedData: DisplayedData;
+export type NatureValues =
+  | { type: 'linked_block'; displayedData: DisplayedData }
+  | { type: 'text'; content: string };
+
+// La place d'un nouvel élément : son cadre en millimètres et sa rotation.
+export type ElementFrame = {
+  posXMm: number;
+  posYMm: number;
+  widthMm: number;
+  heightMm: number;
+  rotationDegrees: number;
 };
+
+// La longueur maximale d'un texte libre (t_elements.text_content).
+export const TEXT_MAX_LENGTH = 500;
 
 // Un élément posé sur la J-card ou sur une étiquette. Toutes ses natures se placent, se
 // redimensionnent et s'empilent de la même façon ; chacune ajoute ce qu'elle affiche.
@@ -105,6 +138,63 @@ export abstract class Element {
 
   get stackRank(): number {
     return this._stackRank;
+  }
+
+  // Un élément de la J-card à cheval sur un pli : une partie s'imprimerait sur un volet, le reste
+  // sur l'autre. Les étiquettes n'ont pas de pli.
+  crossesFold(project: Project): boolean {
+    if (!this.isOnJcard()) {
+      return false;
+    }
+    const box = this.printedBoxMm();
+    return foldsMm(project.panels()).some(
+      (foldMm) => foldMm > box.top && foldMm < box.bottom,
+    );
+  }
+
+  // Un élément de la J-card qui s'approche à moins de 3 mm d'un bord, d'un pli ou d'un trou risque
+  // d'être coupé ou plié à l'impression (SPECS § 2.1).
+  leavesSafeArea(project: Project): boolean {
+    if (!this.isOnJcard()) {
+      return false;
+    }
+    const box = this.printedBoxMm();
+    const panels = project.panels();
+    const lastPanel = panels[panels.length - 1];
+    const lengthMm = lastPanel.topMm + lastPanel.lengthMm;
+    const nearEdge =
+      box.left < SAFE_MARGIN_MM ||
+      box.right > JCARD_WIDTH_MM - SAFE_MARGIN_MM ||
+      box.top < SAFE_MARGIN_MM ||
+      box.bottom > lengthMm - SAFE_MARGIN_MM;
+    const nearFold = foldsMm(panels).some(
+      (foldMm) =>
+        foldMm > box.top - SAFE_MARGIN_MM &&
+        foldMm < box.bottom + SAFE_MARGIN_MM,
+    );
+    const nearHole = hubHoles(panels).some(
+      (hole) =>
+        distanceToBoxMm(hole, box) < HUB_HOLE_RADIUS_MM + SAFE_MARGIN_MM,
+    );
+    return nearEdge || nearFold || nearHole;
+  }
+
+  // La boîte qui entoure le cadre tel qu'il s'imprime, tourné autour de son centre : un cadre
+  // de 30 × 9 mm pivoté d'un quart de tour occupe 9 mm de large et 30 mm de haut.
+  private printedBoxMm(): Box {
+    const radians = (this._rotationDegrees * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(radians));
+    const sin = Math.abs(Math.sin(radians));
+    const halfWidth = (this._widthMm * cos + this._heightMm * sin) / 2;
+    const halfHeight = (this._widthMm * sin + this._heightMm * cos) / 2;
+    const centerX = this._posXMm + this._widthMm / 2;
+    const centerY = this._posYMm + this._heightMm / 2;
+    return {
+      left: centerX - halfWidth,
+      right: centerX + halfWidth,
+      top: centerY - halfHeight,
+      bottom: centerY + halfHeight,
+    };
   }
 
   // Un élément de la J-card, au recto ou au verso ; les autres sont sur les étiquettes.
@@ -182,5 +272,34 @@ export class LinkedBlock extends Element {
 
   natureValues(): NatureValues {
     return { type: 'linked_block', displayedData: this.displayedData };
+  }
+}
+
+// Un texte libre, que l'utilisateur écrit lui-même ; un retour à la ligne le fait passer à la
+// ligne suivante, comme le titre imprimé.
+export class Text extends Element {
+  private _content: string;
+
+  constructor(placement: ElementPlacement, content: string) {
+    super(placement);
+    this._content = content;
+  }
+
+  get content(): string {
+    return this._content;
+  }
+
+  // Un texte vide ne s'imprimerait pas : il se supprime plutôt (contrainte de t_elements).
+  changeContent(content: string): void {
+    if (content === '' || content.length > TEXT_MAX_LENGTH) {
+      throw new RangeError(
+        `Texte vide ou trop long : ${content.length} caractères`,
+      );
+    }
+    this._content = content;
+  }
+
+  natureValues(): NatureValues {
+    return { type: 'text', content: this._content };
   }
 }
