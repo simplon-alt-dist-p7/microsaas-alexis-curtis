@@ -511,6 +511,38 @@ export class ProjectsRepository {
     });
   }
 
+  // Enregistre un export du projet, numéroté après le dernier (RG-31), et renvoie son numéro : le
+  // projet a désormais un export, il est prêt. Renvoie null si un autre export a pris ce numéro au
+  // même instant : c'est la base qui tranche, par sa contrainte d'unicité.
+  async addExport(
+    projectId: number,
+    pdfFile: string,
+    date: Date,
+  ): Promise<number | null> {
+    try {
+      return await this.prisma.$transaction(async (transaction) => {
+        const last = await transaction.export.aggregate({
+          where: { projectId },
+          _max: { number: true },
+        });
+        const number = (last._max.number ?? 0) + 1;
+        await transaction.export.create({
+          data: { projectId, number, date, pdfFile },
+          select: { id: true },
+        });
+        return number;
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
   // Enregistre les deux étiquettes d'un projet, leur couleur de fond et leur fenêtre, et renvoie le
   // projet relu dans sa nouvelle version. Renvoie null, sans rien enregistrer, si le projet n'est
   // plus à la version attendue.
