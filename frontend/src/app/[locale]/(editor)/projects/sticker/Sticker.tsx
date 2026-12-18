@@ -12,9 +12,11 @@ import {
   stickerOfSide,
 } from './sticker-shape';
 import StickerPreview from './StickerPreview';
+import StickerSettings from './StickerSettings';
 
 // Les étapes 3 et 4 de l'éditeur : l'étiquette d'une face (maquettes M07, M08, D05, D06). Ses
-// éléments se composent avec les mêmes outils que ceux de la J-card.
+// éléments se composent avec les mêmes outils que ceux de la J-card ; sa fenêtre et sa couleur de
+// fond se règlent dans la colonne de droite.
 export default function Sticker({ side }: Readonly<{ side: ListeningSide }>) {
   return (
     <EditorStep step={side === 'A' ? 'sideA' : 'sideB'}>
@@ -38,7 +40,11 @@ function ProjectSticker({
   } as CSSProperties;
 
   return (
-    <Composition project={project} surface={surface} settings={null}>
+    <Composition
+      project={project}
+      surface={surface}
+      settings={<StickerSettings project={project} side={side} />}
+    >
       <figure className={jcardStyles.figure} style={aspect}>
         <StickerPreview project={project} sticker={sticker} />
         <figcaption className={jcardStyles.caption}>

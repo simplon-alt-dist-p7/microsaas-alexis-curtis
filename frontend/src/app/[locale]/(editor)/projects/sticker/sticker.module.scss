@@ -15,3 +15,9 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+
+// « Même couleur que la J-card » sous les pastilles, sur toute la largeur de la colonne (D05).
+.sameAsJcard {
+  display: grid;
+  margin-top: var(--space-lg);
+}

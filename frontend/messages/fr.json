@@ -418,6 +418,17 @@
   },
   "Sticker": {
     "previewLabel": "Étiquette de la face {side}",
-    "caption": "Étiquette · {window, select, square {fenêtre rectangulaire} other {fenêtre arrondie}} · {width} × {height} mm"
+    "caption": "Étiquette · {window, select, square {fenêtre rectangulaire} other {fenêtre arrondie}} · {width} × {height} mm",
+    "settings": {
+      "title": "Configuration",
+      "window": "Fenêtre",
+      "windows": {
+        "round": "Arrondie",
+        "square": "Rectangulaire"
+      },
+      "size": "{width} × {height} mm",
+      "backgroundColor": "Couleur de fond",
+      "sameAsJcard": "Même couleur que la J-card"
+    }
   }
 }

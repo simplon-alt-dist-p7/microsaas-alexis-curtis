@@ -276,6 +276,30 @@ export async function updateProject(
   );
 }
 
+// Les réglages d'une étiquette modifiés aux étapes 3 et 4, et eux seuls : sa couleur de fond et
+// sa fenêtre.
+export type StickerChanges = Partial<{
+  backgroundColor: string;
+  windowShape: WindowShape;
+}>;
+
+// Une étiquette se désigne par sa face, comme dans l'API.
+export async function updateSticker(
+  projectId: number,
+  version: string,
+  side: ListeningSide,
+  changes: StickerChanges,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'PATCH',
+      `/projects/${projectId}/stickers/${side}`,
+      version,
+      changes,
+    ),
+  );
+}
+
 // Les changements d'un élément, et eux seuls : son cadre en millimètres, sa rotation en degrés
 // et son rang d'empilement, 1 tout au fond.
 export type ElementChanges = Partial<{

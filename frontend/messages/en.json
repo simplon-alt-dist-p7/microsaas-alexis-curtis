@@ -418,6 +418,17 @@
   },
   "Sticker": {
     "previewLabel": "Side {side} label",
-    "caption": "Label · {window, select, square {rectangular window} other {round window}} · {width} × {height} mm"
+    "caption": "Label · {window, select, square {rectangular window} other {round window}} · {width} × {height} mm",
+    "settings": {
+      "title": "Settings",
+      "window": "Window",
+      "windows": {
+        "round": "Round",
+        "square": "Rectangular"
+      },
+      "size": "{width} × {height} mm",
+      "backgroundColor": "Background color",
+      "sameAsJcard": "Same color as the J-card"
+    }
   }
 }

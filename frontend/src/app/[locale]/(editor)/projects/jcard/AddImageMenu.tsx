@@ -25,6 +25,7 @@ import {
 } from '../../visuals';
 import styles from './jcard.module.scss';
 import { newestNumber, newImageFrame } from './new-element-frame';
+import { paletteOfSurface } from './palettes';
 import { useFailureMessage } from './useFailureMessage';
 
 // Un visuel se pose à la taille qu'il a à 300 dpi, un pouce faisant 25,4 mm.
@@ -59,6 +60,8 @@ export default function AddImageMenu({
   const [fileProblem, setFileProblem] = useState('');
   // la bibliothèque et mes visuels ne se lisent qu'à la première ouverture
   const library = useLibrary(isOpen);
+  // les dessins se montrent dans les couleurs de la face où ils se poseront
+  const colors = paletteOfSurface(project, surface);
   const visuals = useMyVisuals(isOpen);
   const add = useProjectWrite(project.id, (current, element: NewElement) =>
     addElement(project.id, current.version, element),
@@ -230,19 +233,19 @@ export default function AddImageMenu({
                             onClick={() => placeLibraryItem(item)}
                             className={styles.libraryItem}
                           >
-                            {/* le dessin, dans les couleurs du projet : sur son fond, de sa couleur */}
+                            {/* le dessin, dans les couleurs de la face : sur son fond, de sa couleur */}
                             <svg
                               viewBox={`0 0 ${item.widthMm} ${item.heightMm}`}
                               aria-hidden="true"
                               className={styles.libraryPreview}
                               style={{
-                                backgroundColor: project.colors.primary,
+                                backgroundColor: colors.primary,
                               }}
                             >
                               <path
                                 d={item.path}
                                 fillRule="evenodd"
-                                fill={project.colors[item.color]}
+                                fill={colors[item.color]}
                               />
                             </svg>
                             {t(`library.names.${item.name}`)}

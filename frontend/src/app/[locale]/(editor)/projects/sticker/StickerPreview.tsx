@@ -6,6 +6,7 @@ import PreviewElements, {
   MARK_OPACITY,
   MARK_STROKE_MM,
 } from '../jcard/PreviewElements';
+import { paletteOfSurface } from '../jcard/palettes';
 import styles from './sticker.module.scss';
 import { STICKER_OUTLINES, STICKER_SURFACES } from './sticker-shape';
 
@@ -25,6 +26,7 @@ export default function StickerPreview({
   const windowMaskId = useId();
   const outline = STICKER_OUTLINES[sticker.windowShape];
   const stickerWindow = outline.window;
+  const colors = paletteOfSurface(project, STICKER_SURFACES[sticker.side]);
 
   return (
     <svg
@@ -72,7 +74,7 @@ export default function StickerPreview({
         rx={stickerWindow.radiusXMm}
         ry={stickerWindow.radiusYMm}
         fill="none"
-        stroke={project.colors.secondary}
+        stroke={colors.secondary}
         strokeOpacity={MARK_OPACITY}
         strokeWidth={MARK_STROKE_MM}
         strokeDasharray={MARK_DASHES_MM}

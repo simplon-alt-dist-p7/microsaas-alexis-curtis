@@ -13,6 +13,7 @@ import { placedLinesOf, textStyleOf } from './element-text';
 import { type TextLine } from './jcard-layout';
 import { linesOfElement } from './jcard-lines';
 import styles from './jcard.module.scss';
+import { paletteOfSurface } from './palettes';
 import { fontFamilyOf, measureText, useFontsStatus } from './text-measure';
 import { hasAlert, useElementAlerts } from './useElementAlerts';
 import { usePrintedTexts } from './usePrintedTexts';
@@ -43,8 +44,9 @@ type PreviewElementsProps = {
   surface: Surface;
 };
 
-// Les éléments d'une face, dans l'aperçu de la J-card ou d'une étiquette, en millimètres : le
-// texte dans la couleur secondaire du projet, le cadre de l'élément sélectionné dans son accent.
+// Les éléments d'une face, dans l'aperçu de la J-card ou d'une étiquette, en millimètres, dans la
+// palette de la face : le texte dans sa couleur secondaire, le cadre de l'élément sélectionné dans
+// son accent.
 // Un élément à signaler (pli, fenêtre, zone sûre, texte trop petit) se dessine entouré.
 export default function PreviewElements({
   project,
@@ -53,6 +55,7 @@ export default function PreviewElements({
   const { selectedNumber, onSelectElement } = useContext(PreviewSelection);
   const fontsStatus = useFontsStatus();
   const alertsOf = useElementAlerts(project);
+  const colors = paletteOfSurface(project, surface);
   const printed = usePrintedTexts();
   const darkenFilterId = useId();
   // les éléments arrivent du fond vers le dessus : chacun se dessine par-dessus les précédents
@@ -101,7 +104,7 @@ export default function PreviewElements({
               }
               darkened={element.darkened}
               darkenFilterId={darkenFilterId}
-              colors={project.colors}
+              colors={colors}
               isSelected={element.number === selectedNumber}
               isFlagged={hasAlert(alertsOf(element))}
               onSelect={() => onSelectElement(element.number)}
@@ -116,8 +119,8 @@ export default function PreviewElements({
               element={element}
               lines={linesOfElement(element, project, printed)}
               typeSet={project.typeSet}
-              color={project.colors.secondary}
-              selectionColor={project.colors.accent}
+              color={colors.secondary}
+              selectionColor={colors.accent}
               isSelected={element.number === selectedNumber}
               isFlagged={hasAlert(alertsOf(element))}
               onSelect={() => onSelectElement(element.number)}
