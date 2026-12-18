@@ -9,6 +9,7 @@ import { Project } from '../projects/project.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { LibraryService } from '../library/library.service.js';
+import { isOwnVisual } from '../visuals/visual-file.js';
 import { AddElementDto } from './add-element.dto.js';
 import { UpdateElementDto } from './update-element.dto.js';
 
@@ -32,7 +33,7 @@ export class ElementsService {
   ) {}
 
   // Pose un texte, un bloc lié ou une image au-dessus des autres éléments. Une image ne montre
-  // qu'un visuel de la bibliothèque commune (400 sinon).
+  // qu'un dessin de la bibliothèque commune ou un visuel que l'utilisateur a déposé (400 sinon).
   async addElement(
     userId: number,
     projectId: number,
@@ -59,7 +60,10 @@ export class ElementsService {
     ) {
       project.addLinkedBlock(element.surface, frame, element.displayedData);
     } else if (element.type === 'image' && element.visualFile !== undefined) {
-      if (!this.libraryService.hasVisual(element.visualFile)) {
+      if (
+        !this.libraryService.hasVisual(element.visualFile) &&
+        !isOwnVisual(userId, element.visualFile)
+      ) {
         throw new BadRequestException(UNKNOWN_VISUAL_MESSAGE);
       }
       project.addImage(element.surface, frame, element.visualFile);

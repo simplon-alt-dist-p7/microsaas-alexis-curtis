@@ -6,9 +6,14 @@ import {
   type HubHole,
 } from '../projects/jcard-shape.js';
 import type { Project } from '../projects/project.js';
+import { visualDetailsOf } from '../visuals/visual-file.js';
 
 // Le contenu se tient à 3 mm des traits de coupe, des plis et du bord des trous (SPECS § 2.1).
 const SAFE_MARGIN_MM = 3;
+
+// Une image s'imprime nette à 300 points par pouce, un pouce faisant 25,4 mm.
+const PRINT_DPI = 300;
+const MM_PER_INCH = 25.4;
 
 // Les quatre emplacements où se posent les éléments d'un projet : le recto et le verso de la
 // J-card, les étiquettes des faces A et B. La base n'accepte qu'eux (contrainte t_elements_surface_ck).
@@ -198,6 +203,11 @@ export abstract class Element {
     };
   }
 
+  // Un élément dont la définition ne suffit pas à 300 dpi ; seul un visuel déposé en a une.
+  isLowResolution(): boolean {
+    return false;
+  }
+
   // Un élément de la J-card, au recto ou au verso ; les autres sont sur les étiquettes.
   isOnJcard(): boolean {
     return this.surface === 'jcard_front' || this.surface === 'jcard_back';
@@ -296,6 +306,18 @@ export class Image extends Element {
 
   changeDarkened(darkened: boolean): void {
     this._darkened = darkened;
+  }
+
+  // Un visuel déposé s'imprime flou en dessous de 300 dpi (SPECS § 2.2) : ses pixels, rapportés à
+  // la taille de son cadre en pouces. Un dessin de la bibliothèque, vectoriel, n'a pas de limite.
+  isLowResolution(): boolean {
+    const details = visualDetailsOf(this.visualFile);
+    if (details === null) {
+      return false;
+    }
+    const widthDpi = details.widthPx / (this.widthMm / MM_PER_INCH);
+    const heightDpi = details.heightPx / (this.heightMm / MM_PER_INCH);
+    return Math.min(widthDpi, heightDpi) < PRINT_DPI;
   }
 
   // Une image peut franchir un pli et aller jusqu'aux bords, comme une image de fond ou de

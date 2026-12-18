@@ -38,7 +38,11 @@ export type ProjectResponse = {
   // les éléments de la J-card et des étiquettes, du fond vers le dessus, avec leurs alertes :
   // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou
   elements: (ElementPlacement &
-    NatureValues & { crossesFold: boolean; leavesSafeArea: boolean })[];
+    NatureValues & {
+      crossesFold: boolean;
+      leavesSafeArea: boolean;
+      lowResolution: boolean;
+    })[];
 };
 
 export function toProjectResponse(project: Project): ProjectResponse {
@@ -70,6 +74,7 @@ export function toProjectResponse(project: Project): ProjectResponse {
       ...element.values(),
       crossesFold: element.crossesFold(project),
       leavesSafeArea: element.leavesSafeArea(project),
+      lowResolution: element.isLowResolution(),
     })),
   };
 }

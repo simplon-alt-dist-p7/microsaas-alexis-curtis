@@ -15,7 +15,7 @@ const OWNER_EMAIL = 'marie.dubois@example.com';
 const OTHER_EMAIL = 'sam.carter@example.com';
 
 // Test d'intégration des éléments d'un projet (US-06) : la vraie application et la vraie base
-// de test. Un nouveau projet a six éléments de départ, numérotés et empilés de 1 à 6.
+// de test. Un nouveau projet a huit éléments de départ, numérotés et empilés de 1 à 8.
 describe('Les éléments d’un projet', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;

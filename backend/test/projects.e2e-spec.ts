@@ -420,9 +420,10 @@ describe('Les projets', () => {
         heightMm: 9,
         rotationDegrees: 0,
         stackRank: 9,
-        // tenu sur la façade, à 3 mm de ses bords
+        // tenu sur la façade, à 3 mm de ses bords ; un bloc lié n'a pas de définition
         crossesFold: false,
         leavesSafeArea: false,
+        lowResolution: false,
       });
     });
 

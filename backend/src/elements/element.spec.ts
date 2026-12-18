@@ -127,6 +127,45 @@ describe('Une image', () => {
     });
   });
 
+  // Un visuel déposé de cette définition, dans un cadre de cette taille.
+  function uploadedImage(
+    [widthPx, heightPx]: [number, number],
+    [widthMm, heightMm]: [number, number],
+  ): Image {
+    return new Image(
+      {
+        number: 7,
+        surface: 'jcard_front',
+        posXMm: 0,
+        posYMm: 0,
+        widthMm,
+        heightMm,
+        rotationDegrees: 0,
+        stackRank: 7,
+      },
+      `visuals/7/2f1c9a3e-5b7d-4e2a-9c1b-0d3e5f7a9b1c-${widthPx}x${heightPx}.webp`,
+      false,
+    );
+  }
+
+  it('signale un visuel déposé imprimé sous 300 dpi, sur sa largeur ou sur sa hauteur', () => {
+    // 101,5 mm font 3,996 pouces : 1 198 px y donnent 299,8 dpi, 1 199 px 300,05 dpi
+    expect(uploadedImage([1198, 768], [101.5, 65]).isLowResolution()).toBe(
+      true,
+    );
+    expect(uploadedImage([1199, 768], [101.5, 65]).isLowResolution()).toBe(
+      false,
+    );
+    // 65 mm font 2,559 pouces : 767 px y donnent 299,7 dpi
+    expect(uploadedImage([1199, 767], [101.5, 65]).isLowResolution()).toBe(
+      true,
+    );
+  });
+
+  it('ne limite pas un dessin de la bibliothèque, vectoriel', () => {
+    expect(starImage().isLowResolution()).toBe(false);
+  });
+
   it('n’est jamais signalée : elle peut franchir un pli et aller jusqu’aux bords', () => {
     expect(starImage().crossesFold()).toBe(false);
     expect(starImage().leavesSafeArea()).toBe(false);

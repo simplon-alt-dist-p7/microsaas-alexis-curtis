@@ -14,6 +14,7 @@ import { OriginGuard } from './auth/origin.guard.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
 import { LibraryModule } from './library/library.module.js';
+import { VisualsModule } from './visuals/visuals.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TracksModule } from './tracks/tracks.module.js';
@@ -38,6 +39,7 @@ const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
     TracksModule,
     ElementsModule,
     LibraryModule,
+    VisualsModule,
   ],
   controllers: [HealthController],
   providers: [
