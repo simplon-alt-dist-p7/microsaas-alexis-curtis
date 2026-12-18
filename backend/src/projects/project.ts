@@ -19,7 +19,7 @@ import {
   type Panel,
   type PanelCount,
 } from './jcard-shape.js';
-import type { Template } from './templates.js';
+import { placeStartingElement, type Template } from './templates.js';
 import { TypeSet } from './type-set.js';
 
 // Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
@@ -277,28 +277,30 @@ export class Project {
     }
   }
 
-  // Repart d'un modèle (SPECS § 2.2, RG-06) : sa palette, son jeu typographique et ses blocs de
+  // Repart d'un modèle (SPECS § 2.2, RG-06) : sa palette, son jeu typographique et ses éléments de
   // départ remplacent ceux de la J-card, au recto comme au verso ; rien ne distingue un élément de
-  // départ d'un élément ajouté. La forme et les options des listes restent, et les blocs se posent
-  // sous les volets intérieurs (RG-26). Les éléments des étiquettes restent, sous les nouveaux.
+  // départ d'un élément ajouté. La forme et les options des listes restent, et les éléments se
+  // posent sous les volets intérieurs (RG-26). Les éléments des étiquettes restent, sous les nouveaux.
   startFromTemplate(template: Template): void {
     this._palette = { ...template.palette };
     this._typeSet = template.typeSet;
     const replacedElements = this.jcardElements();
-    // les blocs prennent les numéros qui suivent le plus grand, avant que les anciens éléments ne
+    // les éléments prennent les numéros qui suivent le plus grand, avant que les anciens ne
     // partent : un numéro désigne toujours le même élément
     const shiftMm = innerPanelsLengthMm(this._panelCount);
-    for (const block of template.blocks) {
-      this.addLinkedBlock(
-        block.surface,
-        {
-          posXMm: block.posXMm,
-          posYMm: roundToHundredthMm(block.posYMm + shiftMm),
-          widthMm: block.widthMm,
-          heightMm: block.heightMm,
-          rotationDegrees: 0,
-        },
-        block.displayedData,
+    for (const element of template.elements) {
+      const frame = {
+        posXMm: element.posXMm,
+        posYMm: roundToHundredthMm(element.posYMm + shiftMm),
+        widthMm: element.widthMm,
+        heightMm: element.heightMm,
+        rotationDegrees: 0,
+      };
+      this._elements.push(
+        placeStartingElement(
+          element,
+          this.placementOfNewElement(element.surface, frame),
+        ),
       );
     }
     for (const element of replacedElements) {

@@ -941,11 +941,14 @@ describe('Repartir d’un modèle', () => {
       .filter((element) => element.isOnJcard())
       .map((element) => {
         const values = element.values();
-        return values.type === 'linked_block' ? values.displayedData : 'texte';
+        if (values.type === 'linked_block') {
+          return values.displayedData;
+        }
+        return values.type === 'image' ? 'image' : 'texte';
       });
   }
 
-  it('reprend la palette, le jeu typographique et les blocs de départ du modèle', () => {
+  it('reprend la palette, le jeu typographique et les éléments de départ du modèle', () => {
     const project = buildProject(C60, [], {
       elements: [titleBlockAt(1, 'jcard_front', 40)],
     });
@@ -956,6 +959,8 @@ describe('Repartir d’un modèle', () => {
     expect(project.palette).toEqual(TEMPLATES.white.palette);
     expect(project.typeSet).toBe('white');
     expect(jcardContents(project)).toEqual([
+      'image',
+      'image',
       'title',
       'duration_a',
       'title',
@@ -964,7 +969,7 @@ describe('Repartir d’un modèle', () => {
       'tracklist_b',
     ]);
     expect(project.elements.map((element) => element.stackRank)).toEqual([
-      1, 2, 3, 4, 5, 6,
+      1, 2, 3, 4, 5, 6, 7, 8,
     ]);
   });
 
@@ -982,17 +987,17 @@ describe('Repartir d’un modèle', () => {
     const label = project.elementNumbered(2);
     expect(label?.surface).toBe('label_a');
     expect(label?.stackRank).toBe(1);
-    // les blocs de départ prennent les numéros qui suivent le plus grand, au-dessus de l'étiquette :
-    // un numéro désigne toujours le même élément
+    // les éléments de départ prennent les numéros qui suivent le plus grand, au-dessus de
+    // l'étiquette : un numéro désigne toujours le même élément
     expect(project.elements.map((element) => element.number)).toEqual([
-      2, 4, 5, 6, 7, 8, 9,
+      2, 4, 5, 6, 7, 8, 9, 10, 11,
     ]);
     expect(
       project.elements.filter((element) => element.isOnJcard()),
-    ).toHaveLength(6);
+    ).toHaveLength(8);
   });
 
-  it('garde la forme et les options des listes, et pose les blocs sous les volets intérieurs', () => {
+  it('garde la forme et les options des listes, et pose les éléments sous les volets intérieurs', () => {
     const project = buildProject(C60, [], {
       panelCount: 5,
       flapType: 'short',
@@ -1006,7 +1011,7 @@ describe('Repartir d’un modèle', () => {
     expect(project.numberedTracklist).toBe(false);
     // 5 volets : 63,4125 + 61,825 = 125,2375 mm au-dessus de la façade, au centième près
     expect(ordinates(project)).toEqual([
-      155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
+      125.24, 148.24, 155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
     ]);
   });
 });

@@ -203,9 +203,24 @@ describe('Les projets', () => {
           type: true,
           surface: true,
           displayedData: true,
+          visualFile: true,
+          darkened: true,
           stackRank: true,
         },
         orderBy: { number: 'asc' },
+      });
+      const image = (
+        number: number,
+        visualFile: string,
+        darkened: boolean,
+      ) => ({
+        number,
+        type: 'image',
+        surface: 'jcard_front',
+        displayedData: null,
+        visualFile,
+        darkened,
+        stackRank: number,
       });
       const linkedBlock = (
         number: number,
@@ -216,15 +231,20 @@ describe('Les projets', () => {
         type: 'linked_block',
         surface,
         displayedData,
+        visualFile: null,
+        darkened: null,
         stackRank: number,
       });
+      // l'image de couverture tout au fond, assombrie, puis la barre au-dessus du titre
       expect(elements).toEqual([
-        linkedBlock(1, 'jcard_front', 'title'),
-        linkedBlock(2, 'jcard_front', 'duration_a'),
+        image(1, 'library/grain', true),
+        image(2, 'library/bar', false),
         linkedBlock(3, 'jcard_front', 'title'),
-        linkedBlock(4, 'jcard_front', 'tracklist_a'),
-        linkedBlock(5, 'jcard_front', 'notes'),
-        linkedBlock(6, 'jcard_back', 'tracklist_b'),
+        linkedBlock(4, 'jcard_front', 'duration_a'),
+        linkedBlock(5, 'jcard_front', 'title'),
+        linkedBlock(6, 'jcard_front', 'tracklist_a'),
+        linkedBlock(7, 'jcard_front', 'notes'),
+        linkedBlock(8, 'jcard_back', 'tracklist_b'),
       ]);
     });
 
@@ -334,7 +354,7 @@ describe('Les projets', () => {
       const { elements, ...project } = response.body as ProjectRead;
       expect(response.status).toBe(200);
       // les éléments de la J-card sont décrits par le test suivant
-      expect(elements).toHaveLength(6);
+      expect(elements).toHaveLength(8);
       expect(project).toEqual({
         id: projectId,
         title: 'Nuit blanche',
@@ -376,21 +396,21 @@ describe('Les projets', () => {
         formatCode: 'C60',
       });
       const projectId = await projectIdOf('Nuit blanche');
-      // l'élément du dessus passe au fond : la lecture suit les rangs, pas les numéros
+      // le titre de la façade passe tout devant : la lecture suit les rangs, pas les numéros
       await prisma.element.update({
-        where: { projectId_number: { projectId, number: 1 } },
-        data: { stackRank: 7 },
+        where: { projectId_number: { projectId, number: 3 } },
+        data: { stackRank: 9 },
       });
 
       const response = await readProject(sessionToken, projectId);
 
       const { elements } = response.body as ProjectRead;
       expect(elements.map((element) => element.number)).toEqual([
-        2, 3, 4, 5, 6, 1,
+        1, 2, 4, 5, 6, 7, 8, 3,
       ]);
       // une cote décimale de la base revient en nombre
-      expect(elements[5]).toEqual({
-        number: 1,
+      expect(elements[7]).toEqual({
+        number: 3,
         type: 'linked_block',
         displayedData: 'title',
         surface: 'jcard_front',
@@ -399,7 +419,7 @@ describe('Les projets', () => {
         widthMm: 89.6,
         heightMm: 9,
         rotationDegrees: 0,
-        stackRank: 7,
+        stackRank: 9,
         // tenu sur la façade, à 3 mm de ses bords
         crossesFold: false,
         leavesSafeArea: false,
@@ -415,7 +435,7 @@ describe('Les projets', () => {
       const projectId = await projectIdOf('Nuit blanche');
       // le titre de la façade descend sur le pli de la façade et du dos, à 65 mm
       await prisma.element.update({
-        where: { projectId_number: { projectId, number: 1 } },
+        where: { projectId_number: { projectId, number: 3 } },
         data: { posYMm: 60 },
       });
 
@@ -428,11 +448,16 @@ describe('Les projets', () => {
           leavesSafeArea: boolean;
         }[];
       };
-      expect(elements.find((element) => element.number === 1)).toMatchObject({
+      expect(elements.find((element) => element.number === 3)).toMatchObject({
         crossesFold: true,
         leavesSafeArea: true,
       });
-      expect(elements.find((element) => element.number === 2)).toMatchObject({
+      expect(elements.find((element) => element.number === 4)).toMatchObject({
+        crossesFold: false,
+        leavesSafeArea: false,
+      });
+      // l'image de couverture va jusqu'aux bords de la façade : une image n'est jamais signalée
+      expect(elements.find((element) => element.number === 1)).toMatchObject({
         crossesFold: false,
         leavesSafeArea: false,
       });
@@ -668,10 +693,10 @@ describe('Les projets', () => {
       showDurations: true,
     };
 
-    // Les ordonnées des éléments de départ, du premier au sixième : le titre, la durée de la
-    // face A, le titre du dos, la liste de la face A et les mentions au recto ; la liste de la
-    // face B au verso.
-    const ORDINATES_AT_CREATION = [30, 55.3, 68.75, 80.5, 80.5, 6];
+    // Les ordonnées des éléments de départ, du premier au huitième : l'image de couverture, la
+    // barre, le titre, la durée de la face A, le titre du dos, la liste de la face A et les
+    // mentions au recto ; la liste de la face B au verso.
+    const ORDINATES_AT_CREATION = [0, 23, 30, 55.3, 68.75, 80.5, 80.5, 6];
 
     // Un projet « Nuit blanche » de l'utilisateur connecté : la session et l'identifiant.
     async function ownProject(): Promise<{
@@ -938,7 +963,7 @@ describe('Les projets', () => {
       expect(response.body).toMatchObject({ panelCount: 5 });
       // 63,4125 et 61,825 mm de volets intérieurs, soit 125,2375 mm, gardés au centième
       expect(await savedOrdinates(projectId)).toEqual([
-        155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
+        125.24, 148.24, 155.24, 180.54, 193.99, 205.74, 205.74, 131.24,
       ]);
     });
 
@@ -970,7 +995,7 @@ describe('Les projets', () => {
       await updateProject(sessionToken, projectId, { panelCount: 4 });
       // le titre de la façade posé sur le volet intérieur, comme le permettra l'éditeur
       await prisma.element.updateMany({
-        where: { projectId, number: 1 },
+        where: { projectId, number: 3 },
         data: { posYMm: 10 },
       });
 
@@ -985,7 +1010,7 @@ describe('Les projets', () => {
         jcardTitle: 'Nuit blanche',
       });
       expect(await savedOrdinates(projectId)).toEqual([
-        10, 118.71, 132.16, 143.91, 143.91, 69.41,
+        63.41, 86.41, 10, 118.71, 132.16, 143.91, 143.91, 69.41,
       ]);
     });
 
@@ -1148,7 +1173,7 @@ describe('Les projets', () => {
         await prisma.element.create({
           data: {
             projectId,
-            number: 7,
+            number: 9,
             type: 'text',
             surface: 'jcard_back',
             posXMm: 10,
@@ -1156,7 +1181,7 @@ describe('Les projets', () => {
             widthMm: 60,
             heightMm: 10,
             rotationDegrees: 0,
-            stackRank: 7,
+            stackRank: 9,
             content: 'Pour Théo',
           },
         });

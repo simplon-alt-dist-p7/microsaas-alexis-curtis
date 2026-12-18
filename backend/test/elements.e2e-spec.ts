@@ -120,7 +120,9 @@ describe('Les éléments d’un projet', () => {
     };
   }
 
-  // Le titre de la façade, premier élément du modèle Sombre, tel qu'il est posé.
+  // Le titre de la façade, troisième élément du modèle Sombre, au-dessus de l'image de couverture
+  // et de la barre, tel qu'il est posé.
+  const FRONT_TITLE = 3;
   const TITLE_FRAME = {
     posXMm: 5.9,
     posYMm: 30,
@@ -128,11 +130,22 @@ describe('Les éléments d’un projet', () => {
     heightMm: 9,
     rotationDegrees: 0,
   };
-  const STACK_AT_CREATION = ['1:1', '2:2', '3:3', '4:4', '5:5', '6:6'];
+  const STACK_AT_CREATION = [
+    '1:1',
+    '2:2',
+    '3:3',
+    '4:4',
+    '5:5',
+    '6:6',
+    '7:7',
+    '8:8',
+  ];
+  // un nouvel élément prend le numéro qui suit les huit éléments de départ
+  const NEW_NUMBER = 9;
 
   describe('Le cadre d’un élément', () => {
     it('déplace, redimensionne et fait pivoter un élément', async () => {
-      const response = await write('patch', 1, {
+      const response = await write('patch', FRONT_TITLE, {
         posXMm: 10,
         posYMm: 20.5,
         widthMm: 50,
@@ -141,7 +154,7 @@ describe('Les éléments d’un projet', () => {
       });
 
       expect(response.status).toBe(200);
-      expect(await savedFrame(1)).toEqual({
+      expect(await savedFrame(FRONT_TITLE)).toEqual({
         posXMm: 10,
         posYMm: 20.5,
         widthMm: 50,
@@ -151,22 +164,22 @@ describe('Les éléments d’un projet', () => {
     });
 
     it('ne change que les cotes envoyées', async () => {
-      await write('patch', 1, { rotationDegrees: 270 });
+      await write('patch', FRONT_TITLE, { rotationDegrees: 270 });
 
-      expect(await savedFrame(1)).toEqual({
+      expect(await savedFrame(FRONT_TITLE)).toEqual({
         ...TITLE_FRAME,
         rotationDegrees: 270,
       });
     });
 
     it('rend le projet à jour, avec sa nouvelle version', async () => {
-      const response = await write('patch', 1, { posXMm: 10 });
+      const response = await write('patch', FRONT_TITLE, { posXMm: 10 });
 
       const project = response.body as {
         elements: { number: number; posXMm: number }[];
       };
       expect(project.elements).toContainEqual(
-        expect.objectContaining({ number: 1, posXMm: 10 }) as unknown,
+        expect.objectContaining({ number: FRONT_TITLE, posXMm: 10 }) as unknown,
       );
       expect(response.get('ETag')).toBe(await currentVersion());
     });
@@ -187,39 +200,43 @@ describe('Les éléments d’un projet', () => {
       ];
 
       for (const changes of invalidChanges) {
-        const response = await write('patch', 1, changes);
+        const response = await write('patch', FRONT_TITLE, changes);
         expect(response.status, JSON.stringify(changes)).toBe(400);
       }
-      expect(await savedFrame(1)).toEqual(TITLE_FRAME);
+      expect(await savedFrame(FRONT_TITLE)).toEqual(TITLE_FRAME);
       expect(await savedStack()).toEqual(STACK_AT_CREATION);
     });
   });
 
   describe('La pile des éléments', () => {
     it('passe un élément tout devant : les autres descendent d’un rang', async () => {
-      const response = await write('patch', 1, { stackRank: 6 });
+      const response = await write('patch', FRONT_TITLE, { stackRank: 8 });
 
       expect(response.status).toBe(200);
       expect(await savedStack()).toEqual([
-        '1:2',
-        '2:3',
+        '1:1',
+        '2:2',
         '3:4',
         '4:5',
         '5:6',
-        '6:1',
+        '6:7',
+        '7:8',
+        '8:3',
       ]);
     });
 
     it('passe un élément tout au fond : les autres montent d’un rang', async () => {
-      await write('patch', 6, { stackRank: 1 });
+      await write('patch', 8, { stackRank: 1 });
 
       expect(await savedStack()).toEqual([
-        '1:6',
+        '1:8',
         '2:1',
         '3:2',
         '4:3',
         '5:4',
         '6:5',
+        '7:6',
+        '8:7',
       ]);
     });
 
@@ -227,7 +244,15 @@ describe('Les éléments d’un projet', () => {
       const response = await write('delete', 2);
 
       expect(response.status).toBe(200);
-      expect(await savedStack()).toEqual(['1:1', '2:3', '3:4', '4:5', '5:6']);
+      expect(await savedStack()).toEqual([
+        '1:1',
+        '2:3',
+        '3:4',
+        '4:5',
+        '5:6',
+        '6:7',
+        '7:8',
+      ]);
     });
   });
 
@@ -252,10 +277,10 @@ describe('Les éléments d’un projet', () => {
       );
     }
 
-    // Le septième élément, tel que la base le garde.
-    function savedSeventh() {
+    // Le nouvel élément, tel que la base le garde.
+    function savedNewElement() {
       return prisma.element.findFirstOrThrow({
-        where: { projectId, number: 7 },
+        where: { projectId, number: NEW_NUMBER },
         select: {
           type: true,
           surface: true,
@@ -275,12 +300,12 @@ describe('Les éléments d’un projet', () => {
       });
 
       expect(response.status).toBe(201);
-      expect(await savedSeventh()).toEqual({
+      expect(await savedNewElement()).toEqual({
         type: 'text',
         surface: 'jcard_front',
         displayedData: null,
         content: 'Pour Théo',
-        stackRank: 7,
+        stackRank: NEW_NUMBER,
       });
       expect(response.get('ETag')).toBe(await currentVersion());
     });
@@ -294,12 +319,12 @@ describe('Les éléments d’un projet', () => {
       });
 
       expect(response.status).toBe(201);
-      expect(await savedSeventh()).toEqual({
+      expect(await savedNewElement()).toEqual({
         type: 'linked_block',
         surface: 'jcard_back',
         displayedData: 'title',
         content: null,
-        stackRank: 7,
+        stackRank: NEW_NUMBER,
       });
     });
 
@@ -311,11 +336,15 @@ describe('Les éléments d’un projet', () => {
         ...NEW_FRAME,
       });
 
-      const textChange = await write('patch', 7, { content: 'Pour Léa' });
-      const blockChange = await write('patch', 1, { content: 'Pour Léa' });
+      const textChange = await write('patch', NEW_NUMBER, {
+        content: 'Pour Léa',
+      });
+      const blockChange = await write('patch', FRONT_TITLE, {
+        content: 'Pour Léa',
+      });
 
       expect(textChange.status).toBe(200);
-      expect((await savedSeventh()).content).toBe('Pour Léa');
+      expect((await savedNewElement()).content).toBe('Pour Léa');
       expect(blockChange.status).toBe(400);
     });
 
@@ -387,10 +416,10 @@ describe('Les éléments d’un projet', () => {
       );
     }
 
-    // Le septième élément, l'image posée, tel que la base le garde.
+    // Le nouvel élément, l'image posée, tel que la base le garde.
     function savedImage() {
       return prisma.element.findFirstOrThrow({
-        where: { projectId, number: 7 },
+        where: { projectId, number: NEW_NUMBER },
         select: {
           type: true,
           visualFile: true,
@@ -408,12 +437,12 @@ describe('Les éléments d’un projet', () => {
         type: 'image',
         visualFile: 'library/star',
         darkened: false,
-        stackRank: 7,
+        stackRank: NEW_NUMBER,
       });
       expect(response.body).toMatchObject({
         elements: expect.arrayContaining([
           expect.objectContaining({
-            number: 7,
+            number: NEW_NUMBER,
             type: 'image',
             visualFile: 'library/star',
             darkened: false,
@@ -439,15 +468,15 @@ describe('Les éléments d’un projet', () => {
     it('assombrit une image, et refuse d’assombrir un bloc lié', async () => {
       await addImage('library/grain');
 
-      const imageChange = await write('patch', 7, { darkened: true });
-      const blockChange = await write('patch', 1, { darkened: true });
+      const imageChange = await write('patch', NEW_NUMBER, { darkened: true });
+      const blockChange = await write('patch', FRONT_TITLE, { darkened: true });
 
       expect(imageChange.status).toBe(200);
       expect((await savedImage()).darkened).toBe(true);
       // la réponse relit l'image en base, assombrie
       expect(imageChange.body).toMatchObject({
         elements: expect.arrayContaining([
-          expect.objectContaining({ number: 7, darkened: true }),
+          expect.objectContaining({ number: NEW_NUMBER, darkened: true }),
         ]) as unknown,
       });
       expect(blockChange.status).toBe(400);
@@ -457,7 +486,7 @@ describe('Les éléments d’un projet', () => {
       await addImage('library/grain');
 
       for (const darkened of [null, 'oui', 1]) {
-        const response = await write('patch', 7, { darkened });
+        const response = await write('patch', NEW_NUMBER, { darkened });
         expect(response.status, String(darkened)).toBe(400);
       }
       expect((await savedImage()).darkened).toBe(false);
@@ -468,7 +497,7 @@ describe('Les éléments d’un projet', () => {
     it('répond 404 à un élément inconnu ou à un rang hors de la pile', async () => {
       expect((await write('patch', 99, { posXMm: 10 })).status).toBe(404);
       expect((await write('delete', 99)).status).toBe(404);
-      expect((await write('patch', 1, { stackRank: 7 })).status).toBe(404);
+      expect((await write('patch', 1, { stackRank: 9 })).status).toBe(404);
       expect(await savedStack()).toEqual(STACK_AT_CREATION);
     });
 

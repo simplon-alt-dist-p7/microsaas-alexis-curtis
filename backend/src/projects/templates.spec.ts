@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STARTING_BLOCKS, TEMPLATES } from './templates.js';
+import { STARTING_ELEMENTS, TEMPLATES } from './templates.js';
 
 describe('Les modèles de départ', () => {
   it('donnent à chaque modèle le jeu typographique de son nom, et sa palette', () => {
@@ -17,9 +17,31 @@ describe('Les modèles de départ', () => {
     });
   });
 
-  it('posent tous les mêmes blocs de départ', () => {
-    expect(TEMPLATES.dark.blocks).toBe(STARTING_BLOCKS);
-    expect(TEMPLATES.white.blocks).toBe(STARTING_BLOCKS);
-    expect(TEMPLATES.vermilion.blocks).toBe(STARTING_BLOCKS);
+  it('posent tous les mêmes éléments de départ', () => {
+    expect(TEMPLATES.dark.elements).toBe(STARTING_ELEMENTS);
+    expect(TEMPLATES.white.elements).toBe(STARTING_ELEMENTS);
+    expect(TEMPLATES.vermilion.elements).toBe(STARTING_ELEMENTS);
+  });
+
+  it('posent tout au fond de la façade l’image de couverture, le grain assombri, puis la barre au-dessus du titre', () => {
+    const [cover, bar, title] = STARTING_ELEMENTS;
+
+    expect(cover).toEqual({
+      type: 'image',
+      visualFile: 'library/grain',
+      darkened: true,
+      surface: 'jcard_front',
+      posXMm: 0,
+      posYMm: 0,
+      widthMm: 101.5,
+      heightMm: 65,
+    });
+    expect(bar).toMatchObject({
+      type: 'image',
+      visualFile: 'library/bar',
+      darkened: false,
+    });
+    // la barre se tient au-dessus du titre de la façade
+    expect(bar.posYMm + bar.heightMm).toBeLessThan(title.posYMm);
   });
 });

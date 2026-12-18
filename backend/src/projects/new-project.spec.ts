@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LinkedBlock } from '../elements/element.js';
+import { Image, LinkedBlock } from '../elements/element.js';
 import { newProjectElements } from './new-project.js';
 
 // La J-card d'un nouveau projet, lue dépliée, la façade en haut (SPECS § 2.1) : 101,5 mm de
@@ -39,19 +39,39 @@ describe("Les éléments d'un nouveau projet (modèle Sombre)", () => {
     expect(displayedDataOn('jcard_back')).toEqual(['tracklist_b']);
   });
 
-  it("numérote les éléments et leurs rangs d'empilement de 1 à 6, sans trou", () => {
+  it('pose au fond de la façade l’image de couverture, assombrie, puis la barre', () => {
+    const [cover, bar] = newProjectElements();
+
+    expect(cover).toBeInstanceOf(Image);
+    expect(cover.values()).toMatchObject({
+      visualFile: 'library/grain',
+      darkened: true,
+      stackRank: 1,
+    });
+    expect(bar.values()).toMatchObject({
+      visualFile: 'library/bar',
+      darkened: false,
+      stackRank: 2,
+    });
+  });
+
+  it("numérote les éléments et leurs rangs d'empilement de 1 à 8, sans trou", () => {
     const elements = newProjectElements();
 
     expect(elements.map((element) => element.number)).toEqual([
-      1, 2, 3, 4, 5, 6,
+      1, 2, 3, 4, 5, 6, 7, 8,
     ]);
     expect(elements.map((element) => element.stackRank)).toEqual([
-      1, 2, 3, 4, 5, 6,
+      1, 2, 3, 4, 5, 6, 7, 8,
     ]);
   });
 
-  it('tient chaque élément sur un seul volet, à 3 mm des bords et des plis', () => {
+  it('tient chaque bloc sur un seul volet, à 3 mm des bords et des plis', () => {
     for (const element of newProjectElements()) {
+      // une image peut aller jusqu'aux bords (SPECS § 2.2)
+      if (element instanceof Image) {
+        continue;
+      }
       const left = element.posXMm;
       const right = element.posXMm + element.widthMm;
       const top = element.posYMm;

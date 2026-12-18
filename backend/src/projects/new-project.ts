@@ -1,8 +1,8 @@
-import { LinkedBlock } from '../elements/element.js';
-import { TEMPLATES } from './templates.js';
+import type { Element } from '../elements/element.js';
+import { placeStartingElement, TEMPLATES } from './templates.js';
 
 // Un nouveau projet part du modèle Sombre (SPECS § 2.2) : sa palette, son jeu typographique et ses
-// blocs de départ, une J-card de 3 volets à rabat standard et une liste numérotée avec les durées.
+// éléments de départ, une J-card de 3 volets à rabat standard et une liste numérotée avec les durées.
 // L'étape 2 permet ensuite de repartir d'un autre modèle.
 const DARK = TEMPLATES.dark;
 
@@ -26,22 +26,19 @@ export const NEW_STICKER_SETTINGS = {
   hubHoles: true,
 };
 
-// Les blocs liés d'un nouveau projet, numérotés de 1 à 6 et empilés dans cet ordre, sans rotation.
-export function newProjectElements(): LinkedBlock[] {
-  return DARK.blocks.map(
-    (block, index) =>
-      new LinkedBlock(
-        {
-          number: index + 1,
-          surface: block.surface,
-          posXMm: block.posXMm,
-          posYMm: block.posYMm,
-          widthMm: block.widthMm,
-          heightMm: block.heightMm,
-          rotationDegrees: 0,
-          stackRank: index + 1,
-        },
-        block.displayedData,
-      ),
+// Les éléments de départ d'un nouveau projet, numérotés de 1 à 8 et empilés dans cet ordre, sans
+// rotation : l'image de couverture tout au fond.
+export function newProjectElements(): Element[] {
+  return DARK.elements.map((element, index) =>
+    placeStartingElement(element, {
+      number: index + 1,
+      surface: element.surface,
+      posXMm: element.posXMm,
+      posYMm: element.posYMm,
+      widthMm: element.widthMm,
+      heightMm: element.heightMm,
+      rotationDegrees: 0,
+      stackRank: index + 1,
+    }),
   );
 }
