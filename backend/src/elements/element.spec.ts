@@ -127,6 +127,11 @@ describe('Une image', () => {
     });
   });
 
+  it('n’est jamais signalée : elle peut franchir un pli et aller jusqu’aux bords', () => {
+    expect(starImage().crossesFold()).toBe(false);
+    expect(starImage().leavesSafeArea()).toBe(false);
+  });
+
   it('s’assombrit, puis s’éclaircit', () => {
     const image = starImage();
 

@@ -298,6 +298,16 @@ export class Image extends Element {
     this._darkened = darkened;
   }
 
+  // Une image peut franchir un pli et aller jusqu'aux bords, comme une image de fond ou de
+  // couverture : seul ce qui se lit est signalé (SPECS § 2.2).
+  crossesFold(): boolean {
+    return false;
+  }
+
+  leavesSafeArea(): boolean {
+    return false;
+  }
+
   natureValues(): NatureValues {
     return {
       type: 'image',
