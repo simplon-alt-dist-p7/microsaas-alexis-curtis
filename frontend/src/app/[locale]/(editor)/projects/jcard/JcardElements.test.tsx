@@ -26,7 +26,12 @@ HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
 
 // Le projet après une modification du titre de la façade, son premier élément.
 function withFrontTitle(
-  changes: Partial<Project['elements'][number]>,
+  changes: Partial<
+    Pick<
+      Project['elements'][number],
+      'posXMm' | 'posYMm' | 'widthMm' | 'heightMm' | 'rotationDegrees'
+    >
+  >,
 ): Project {
   return {
     ...NUIT_BLANCHE,

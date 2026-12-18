@@ -33,21 +33,45 @@ export type PanelCount = (typeof PANEL_COUNTS)[number];
 // Une couleur de la palette, en #RRGGBB.
 const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
-// Un élément posé sur la J-card ou sur une étiquette : son cadre en millimètres depuis le coin
-// haut gauche de son emplacement, sa rotation et son rang d'empilement. Le bloc lié est, pour
-// l'instant, la seule nature que l'API pose.
-const elementSchema = z.object({
+// Les emplacements d'un élément : le recto et le verso de la J-card, les deux étiquettes.
+export const SURFACES = [
+  'jcard_front',
+  'jcard_back',
+  'label_a',
+  'label_b',
+] as const;
+
+export type Surface = (typeof SURFACES)[number];
+
+// Ce que toutes les natures d'élément ont en commun : leur cadre en millimètres depuis le coin
+// haut gauche de leur emplacement, leur rotation, leur rang d'empilement, et les alertes de l'API
+// (à cheval sur un pli ; à moins de 3 mm d'un bord, d'un pli ou d'un trou).
+const placementShape = {
   number: z.number().int().positive(),
-  type: z.literal('linked_block'),
-  displayedData: z.enum(DISPLAYED_DATA),
-  surface: z.enum(['jcard_front', 'jcard_back', 'label_a', 'label_b']),
+  surface: z.enum(SURFACES),
   posXMm: z.number(),
   posYMm: z.number(),
   widthMm: z.number().positive(),
   heightMm: z.number().positive(),
   rotationDegrees: z.number(),
   stackRank: z.number().int().positive(),
-});
+  crossesFold: z.boolean(),
+  leavesSafeArea: z.boolean(),
+};
+
+// Un élément : un bloc lié, qui affiche une donnée du projet, ou un texte libre.
+const elementSchema = z.discriminatedUnion('type', [
+  z.object({
+    ...placementShape,
+    type: z.literal('linked_block'),
+    displayedData: z.enum(DISPLAYED_DATA),
+  }),
+  z.object({
+    ...placementShape,
+    type: z.literal('text'),
+    content: z.string(),
+  }),
+]);
 
 // Un projet tel que l'API le rend (GET /projects/:id), vérifié avant usage : la réponse vient
 // d'un autre service. Le jeu typographique Sombre est le seul que l'écran sait dessiner pour
@@ -217,7 +241,38 @@ export type ElementChanges = Partial<{
   heightMm: number;
   rotationDegrees: number;
   stackRank: number;
+  // le contenu d'un texte libre ; celui d'un bloc lié suit le projet
+  content: string;
 }>;
+
+// Un élément à poser : sa pièce, sa nature et ce qu'il affiche, puis son cadre.
+export type NewElement = (
+  | { type: 'text'; content: string }
+  | { type: 'linked_block'; displayedData: DisplayedData }
+) & {
+  surface: Surface;
+  posXMm: number;
+  posYMm: number;
+  widthMm: number;
+  heightMm: number;
+  rotationDegrees: number;
+};
+
+// L'API pose l'élément au-dessus des autres, avec le numéro qui suit le plus grand.
+export async function addElement(
+  projectId: number,
+  version: string,
+  element: NewElement,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'POST',
+      `/projects/${projectId}/elements`,
+      version,
+      element,
+    ),
+  );
+}
 
 // Un élément se désigne par son numéro, stable d'une modification à l'autre.
 export async function updateElement(

@@ -275,7 +275,8 @@
         "tracklist_a": "Liste des titres",
         "tracklist_b": "Liste des titres",
         "duration_a": "Durée",
-        "duration_b": "Durée"
+        "duration_b": "Durée",
+        "text": "Texte"
       },
       "selected": "Élément sélectionné · {name}",
       "x": "X",
@@ -292,7 +293,9 @@
         "lengthInvalid": "Écris une longueur en millimètres, par exemple 12,5",
         "sizeZero": "La taille doit dépasser 0 mm",
         "tooLarge": "9 999,99 mm au plus",
-        "angleInvalid": "Écris un angle entre 0 et 359,99°"
+        "angleInvalid": "Écris un angle entre 0 et 359,99°",
+        "contentRequired": "Le texte est obligatoire",
+        "contentTooLong": "500 caractères au plus"
       },
       "drag": {
         "roleDescription": "poignée",
@@ -302,7 +305,8 @@
         "over": "« {name} » à la place {place} sur {count}.",
         "end": "« {name} » posé à la place {place} sur {count}.",
         "cancel": "Déplacement annulé : « {name} » reste à sa place."
-      }
+      },
+      "content": "Texte"
     },
     "panels": {
       "inner": "Volet intérieur",
@@ -310,6 +314,34 @@
       "spine": "Dos",
       "flap": "Rabat",
       "back": "Dos plein"
+    },
+    "backPreviewLabel": "Verso de la J-card",
+    "surface": {
+      "legend": "Face de la J-card",
+      "jcard_front": "Recto",
+      "jcard_back": "Verso"
+    },
+    "add": {
+      "title": "Ajouter",
+      "text": "+ Texte",
+      "newText": "Nouveau texte",
+      "options": {
+        "text": "Texte libre",
+        "title": "Titre",
+        "notes": "Mentions",
+        "tracklist_a": "Liste des titres · face A",
+        "tracklist_b": "Liste des titres · face B",
+        "duration_a": "Durée · face A",
+        "duration_b": "Durée · face B"
+      }
+    },
+    "alerts": {
+      "crossesFold": "à cheval sur un pli",
+      "leavesSafeArea": "trop près d’un bord",
+      "textTooSmall": "texte trop petit",
+      "crossesFoldHelp": "Cet élément est à cheval sur un pli : une partie s’imprimera sur l’autre volet.",
+      "leavesSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord, d’un pli ou d’un trou : il risque d’être coupé ou plié.",
+      "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le."
     }
   }
 }

@@ -1,5 +1,10 @@
 import { formatDuration } from '@/lib/duration';
-import type { DisplayedData, ListeningSide, Project } from '../../project';
+import type {
+  DisplayedData,
+  ListeningSide,
+  Project,
+  ProjectElement,
+} from '../../project';
 import type { TextLine } from './jcard-layout';
 
 // Les textes que la J-card imprime dans la langue de l'utilisateur : le nom d'une face, et le
@@ -81,4 +86,16 @@ export function linesOf(
     case 'duration_b':
       return durationLines(project, 'B', printed);
   }
+}
+
+// Les lignes qu'imprime un élément : celles de son texte libre, ou celles de la donnée qu'il suit.
+export function linesOfElement(
+  element: ProjectElement,
+  project: Project,
+  printed: PrintedTexts,
+): TextLine[] {
+  if (element.type === 'text') {
+    return linesOfText(element.content);
+  }
+  return linesOf(element.displayedData, project, printed);
 }

@@ -11,11 +11,13 @@
   gap: var(--space-2xl);
 }
 
-// Sur un téléphone, la J-card prend la largeur de l'écran ; sur un grand écran, elle se centre
-// sur un fond plus soutenu, comme posée sur une table.
+// La bascule recto / verso, puis la J-card. Sur un téléphone, la J-card prend la largeur de
+// l'écran ; sur un grand écran, elle se centre sur un fond plus soutenu, comme posée sur une table.
 .previewArea {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
 }
 
 @media (min-width: $desktop) {
@@ -34,7 +36,7 @@
   }
 
   .previewArea {
-    align-items: center;
+    justify-content: center;
     padding: var(--space-2xl);
     background-color: var(--surface-container);
   }
@@ -431,4 +433,118 @@
   flex-direction: column;
   gap: var(--space-lg);
   padding: var(--space-xl) var(--space-lg);
+}
+
+// « Recto | Verso » (D04) : deux cases côte à côte, la face affichée en foncé.
+.surfaceToggle {
+  display: grid;
+  grid-template-columns: repeat(2, rem(120));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.surfaceChoice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.surfaceChoice:has(:checked) {
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.surfaceChoice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// « + Texte » (D04) : une action discrète, puis le choix de ce qu'on pose.
+.addMenu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.addButton {
+  min-height: rem(44);
+  padding: 0 var(--space-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-accent);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.addButton:focus-visible,
+.addOption:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+.addOptions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  list-style: none;
+}
+
+.addOption {
+  width: 100%;
+  min-height: rem(44);
+  padding: 0 var(--space-md);
+  border: 0;
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.body-md;
+}
+
+.addOption:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+// Sur un téléphone, « + Texte » et « Éléments » sous la J-card (M06).
+.mobileTools {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+// Les alertes : dans la ligne d'un élément, puis en phrases dans son panneau.
+.elementAlert {
+  color: var(--text-alert);
+}
+
+.alertList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  color: var(--text-alert);
+  list-style: none;
+  @include typography.body-md;
+}
+
+// Un élément à signaler, entouré dans l'aperçu, en tirets de la couleur des alertes.
+.flaggedFrame {
+  fill: none;
+  stroke: var(--state-error);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.5 1;
 }

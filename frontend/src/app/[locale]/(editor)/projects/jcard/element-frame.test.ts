@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseDegrees, parseMillimetres, turnedBy } from './element-frame';
+import {
+  parseDegrees,
+  parseMillimetres,
+  roundToHundredth,
+  turnedBy,
+} from './element-frame';
 
 describe('Une cote saisie', () => {
   it('se lit avec une virgule ou un point, avec ou sans son unité', () => {
@@ -35,5 +40,12 @@ describe('Un quart de tour', () => {
   it('ramène l’angle entre 0 et 360°', () => {
     expect(turnedBy(270, 90)).toBe(0);
     expect(turnedBy(45.5, -90)).toBe(315.5);
+  });
+});
+
+describe('Une cote calculée', () => {
+  it('s’arrondit au centième, comme l’API la garde', () => {
+    expect(roundToHundredth(63.4125 + 27.5)).toBe(90.91);
+    expect(roundToHundredth(0.1 + 0.2)).toBe(0.3);
   });
 });

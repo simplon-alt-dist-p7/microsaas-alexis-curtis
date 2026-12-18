@@ -275,7 +275,8 @@
         "tracklist_a": "Tracklist",
         "tracklist_b": "Tracklist",
         "duration_a": "Duration",
-        "duration_b": "Duration"
+        "duration_b": "Duration",
+        "text": "Text"
       },
       "selected": "Selected element · {name}",
       "x": "X",
@@ -292,7 +293,9 @@
         "lengthInvalid": "Write a length in millimetres, for example 12.5",
         "sizeZero": "The size must be more than 0 mm",
         "tooLarge": "9,999.99 mm at most",
-        "angleInvalid": "Write an angle between 0 and 359.99°"
+        "angleInvalid": "Write an angle between 0 and 359.99°",
+        "contentRequired": "The text is required",
+        "contentTooLong": "500 characters at most"
       },
       "drag": {
         "roleDescription": "handle",
@@ -302,7 +305,8 @@
         "over": "“{name}” at place {place} of {count}.",
         "end": "“{name}” dropped at place {place} of {count}.",
         "cancel": "Move cancelled: “{name}” stays in place."
-      }
+      },
+      "content": "Text"
     },
     "panels": {
       "inner": "Inner panel",
@@ -310,6 +314,34 @@
       "spine": "Spine",
       "flap": "Flap",
       "back": "Solid back"
+    },
+    "backPreviewLabel": "Back of the J-card",
+    "surface": {
+      "legend": "Side of the J-card",
+      "jcard_front": "Front",
+      "jcard_back": "Back"
+    },
+    "add": {
+      "title": "Add",
+      "text": "+ Text",
+      "newText": "New text",
+      "options": {
+        "text": "Free text",
+        "title": "Title",
+        "notes": "Notes",
+        "tracklist_a": "Tracklist · side A",
+        "tracklist_b": "Tracklist · side B",
+        "duration_a": "Duration · side A",
+        "duration_b": "Duration · side B"
+      }
+    },
+    "alerts": {
+      "crossesFold": "across a fold",
+      "leavesSafeArea": "too close to an edge",
+      "textTooSmall": "text too small",
+      "crossesFoldHelp": "This element sits across a fold: part of it will print on the other panel.",
+      "leavesSafeAreaHelp": "This element is less than 3 mm from an edge, a fold or a hole: it may be cut or folded.",
+      "textTooSmallHelp": "This text will print smaller than 5 pt, too small to read: enlarge its frame or shorten it."
     }
   }
 }

@@ -27,6 +27,8 @@ import {
 import { useProjectWrite } from '../../useProjectWrite';
 import styles from './jcard.module.scss';
 import { jcardPanels, panelOf } from './jcard-shape';
+import type { JcardSurface } from './SurfaceToggle';
+import type { ElementAlerts } from './useElementAlerts';
 import { useElementName } from './useElementName';
 import { useFailureMessage } from './useFailureMessage';
 
@@ -35,15 +37,20 @@ type ElementMove = { elementNumber: number; overNumber: number };
 
 type ElementListProps = {
   project: Project;
+  // la face affichée : la liste n'en montre que les éléments
+  surface: JcardSurface;
+  alertsOf: (element: ProjectElement) => ElementAlerts;
   selectedNumber: number | null;
   onSelect: (elementNumber: number) => void;
 };
 
-// Les éléments du recto, du dessus vers le fond, comme la liste de la maquette D04. Chacun se
+// Les éléments de la face affichée, du dessus vers le fond, comme la liste de la maquette D04. Chacun se
 // sélectionne d'un clic sur sa ligne, et passe devant ou derrière les autres par sa poignée
 // (dnd-kit) : à la souris, au doigt ou au clavier, avec des annonces pour les lecteurs d'écran.
 export default function ElementList({
   project,
+  surface,
+  alertsOf,
   selectedNumber,
   onSelect,
 }: Readonly<ElementListProps>) {
@@ -68,13 +75,13 @@ export default function ElementList({
     }),
   );
   // les éléments arrivent du fond vers le dessus : la liste montre d'abord celui du dessus
-  const frontElements = project.elements
-    .filter((element) => element.surface === 'jcard_front')
+  const surfaceElements = project.elements
+    .filter((element) => element.surface === surface)
     .reverse();
   const elements =
     pendingOrder === null
-      ? frontElements
-      : inOrder(frontElements, pendingOrder);
+      ? surfaceElements
+      : inOrder(surfaceElements, pendingOrder);
 
   function indexOf(elementNumber: UniqueIdentifier): number {
     return elements.findIndex((element) => element.number === elementNumber);
@@ -99,6 +106,22 @@ export default function ElementList({
   function panelNameOf(element: ProjectElement): string | null {
     const panel = panelOf(element, panels);
     return panel === undefined ? null : t(`panels.${panel.kind}`);
+  }
+
+  // Les alertes d'un élément, en mots courts : la ligne les dit, pas seulement sa couleur.
+  function alertLabelsOf(element: ProjectElement): string[] {
+    const alerts = alertsOf(element);
+    const labels: string[] = [];
+    // à cheval sur un pli, un élément sort aussi de sa zone sûre : seul le plus précis se dit
+    if (alerts.crossesFold) {
+      labels.push(t('alerts.crossesFold'));
+    } else if (alerts.leavesSafeArea) {
+      labels.push(t('alerts.leavesSafeArea'));
+    }
+    if (alerts.textTooSmall) {
+      labels.push(t('alerts.textTooSmall'));
+    }
+    return labels;
   }
 
   // Le nom complet d'un élément, volet compris : celui de sa poignée et des annonces.
@@ -168,6 +191,7 @@ export default function ElementList({
                 name={nameOf(element)}
                 panelName={panelNameOf(element)}
                 label={labelOf(element)}
+                alertLabels={alertLabelsOf(element)}
                 isSelected={element.number === selectedNumber}
                 onSelect={() => onSelect(element.number)}
               />
@@ -204,6 +228,8 @@ type ElementItemProps = {
   name: string;
   panelName: string | null;
   label: string;
+  // ce qu'il faut signaler avant d'imprimer, en mots
+  alertLabels: string[];
   isSelected: boolean;
   onSelect: () => void;
 };
@@ -214,6 +240,7 @@ function ElementItem({
   name,
   panelName,
   label,
+  alertLabels,
   isSelected,
   onSelect,
 }: Readonly<ElementItemProps>) {
@@ -274,6 +301,10 @@ function ElementItem({
         {panelName !== null && ' · '}
         {panelName !== null && (
           <span className={styles.elementPanel}>{panelName}</span>
+        )}
+        {alertLabels.length > 0 && ' · '}
+        {alertLabels.length > 0 && (
+          <span className={styles.elementAlert}>{alertLabels.join(' · ')}</span>
         )}
       </button>
     </li>

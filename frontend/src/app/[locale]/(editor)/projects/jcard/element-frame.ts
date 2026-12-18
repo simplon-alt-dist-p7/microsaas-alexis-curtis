@@ -20,11 +20,17 @@ export function parseDegrees(text: string): number | null {
   return parseDecimal(text.replace(/\s/g, '').replace(/°$/, ''));
 }
 
+// L'API garde les cotes au centième, comme la base (numeric(6,2)) : une cote calculée s'arrondit
+// avant de partir, sinon l'API la refuse (63,4125 + 27,5 donnerait 90,9125 mm).
+export function roundToHundredth(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 // Un angle s'écrit d'une seule façon, entre 0 et 360° : un quart de tour depuis 270° donne 0°.
 const FULL_TURN_DEGREES = 360;
 
 export function turnedBy(rotationDegrees: number, turnDegrees: number): number {
-  return (
-    (rotationDegrees + turnDegrees + FULL_TURN_DEGREES) % FULL_TURN_DEGREES
+  return roundToHundredth(
+    (rotationDegrees + turnDegrees + FULL_TURN_DEGREES) % FULL_TURN_DEGREES,
   );
 }

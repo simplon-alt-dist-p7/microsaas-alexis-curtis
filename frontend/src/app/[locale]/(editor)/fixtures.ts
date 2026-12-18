@@ -43,6 +43,8 @@ function linkedBlock(
     heightMm,
     rotationDegrees: 0,
     stackRank: number,
+    crossesFold: false,
+    leavesSafeArea: false,
   };
 }
 

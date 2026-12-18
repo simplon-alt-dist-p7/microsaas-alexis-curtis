@@ -12,16 +12,19 @@ import Button from '@/components/Button/Button';
 import { useIsDesktop } from '@/lib/media';
 import EditorStep from '../../EditorStep';
 import type { Project } from '../../project';
+import AddElementMenu from './AddElementMenu';
 import ElementList from './ElementList';
 import ElementProperties from './ElementProperties';
 import styles from './jcard.module.scss';
 import { JCARD_WIDTH_MM, jcardLengthMm } from './jcard-shape';
 import JcardPreview from './JcardPreview';
 import JcardSettings from './JcardSettings';
+import SurfaceToggle, { type JcardSurface } from './SurfaceToggle';
+import { hasAlert, useElementAlerts } from './useElementAlerts';
 import { useElementName } from './useElementName';
 
-// L'étape 2 de l'éditeur : la J-card du projet (maquettes M06, D04). Son recto, ses éléments
-// et les réglages de l'objet.
+// L'étape 2 de l'éditeur : la J-card du projet (maquettes M06, D04). Son recto et son verso, leurs
+// éléments et les réglages de l'objet.
 export default function Jcard() {
   return (
     <EditorStep step="jcard">
@@ -35,10 +38,13 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
   const format = useFormatter();
   const isDesktop = useIsDesktop();
   const nameOf = useElementName(project);
+  const alertsOf = useElementAlerts(project);
   const elementsTitleId = useId();
   const selectedTitleId = useId();
   const sheetRef = useRef<HTMLDialogElement>(null);
   const removedRef = useRef<HTMLParagraphElement>(null);
+  // la face affichée : le recto et le verso se composent séparément
+  const [surface, setSurface] = useState<JcardSurface>('jcard_front');
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
   const [removedMessage, setRemovedMessage] = useState('');
   // sur un téléphone, la liste des éléments s'ouvre par son bouton (M06)
@@ -73,6 +79,13 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
     removedRef.current?.focus();
   }
 
+  // L'autre face s'affiche, sans élément sélectionné : ceux de la face quittée n'y sont plus.
+  function changeSurface(newSurface: JcardSurface): void {
+    setSurface(newSurface);
+    setSelectedNumber(null);
+    setRemovedMessage('');
+  }
+
   // Un toucher sur le voile ferme la feuille, comme le panneau des préférences.
   function closeOnBackdropClick(event: MouseEvent<HTMLDialogElement>): void {
     if (event.target === event.currentTarget) {
@@ -99,11 +112,19 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
           aria-labelledby={elementsTitleId}
           className={styles.elementsColumn}
         >
+          <p className={styles.settingsLabel}>{t('add.title')}</p>
+          <AddElementMenu
+            project={project}
+            surface={surface}
+            onAdded={selectElement}
+          />
           <h2 id={elementsTitleId} className={styles.settingsLabel}>
             {t('elements.title')}
           </h2>
           <ElementList
             project={project}
+            surface={surface}
+            alertsOf={alertsOf}
             selectedNumber={selectedNumber}
             onSelect={selectElement}
           />
@@ -120,6 +141,7 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
                 key={selected.number}
                 project={project}
                 element={selected}
+                alerts={alertsOf(selected)}
                 onRemoved={() => handleRemoved(nameOf(selected))}
               />
             </section>
@@ -127,9 +149,12 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
         </section>
       )}
       <div className={styles.previewArea}>
+        <SurfaceToggle surface={surface} onChange={changeSurface} />
         <figure className={styles.figure} style={aspect}>
           <JcardPreview
             project={project}
+            surface={surface}
+            isFlagged={(element) => hasAlert(alertsOf(element))}
             selectedNumber={selectedNumber}
             onSelectElement={selectElement}
           />
@@ -148,17 +173,27 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
           aria-labelledby={elementsTitleId}
           className={styles.elementsMobile}
         >
-          <button
-            type="button"
-            aria-expanded={isListOpen}
-            onClick={() => setIsListOpen(!isListOpen)}
-            className={styles.listToggle}
-          >
-            <span id={elementsTitleId}>{t('elements.title')}</span>
-          </button>
+          {/* Sur un téléphone, « + Texte » et « Éléments » côte à côte, sous la J-card (M06). */}
+          <div className={styles.mobileTools}>
+            <AddElementMenu
+              project={project}
+              surface={surface}
+              onAdded={selectElement}
+            />
+            <button
+              type="button"
+              aria-expanded={isListOpen}
+              onClick={() => setIsListOpen(!isListOpen)}
+              className={styles.listToggle}
+            >
+              <span id={elementsTitleId}>{t('elements.title')}</span>
+            </button>
+          </div>
           {isListOpen && (
             <ElementList
               project={project}
+              surface={surface}
+              alertsOf={alertsOf}
               selectedNumber={selectedNumber}
               onSelect={selectElement}
             />
@@ -186,6 +221,7 @@ function ProjectJcard({ project }: Readonly<{ project: Project }>) {
                 key={selected.number}
                 project={project}
                 element={selected}
+                alerts={alertsOf(selected)}
                 onRemoved={() => handleRemoved(nameOf(selected))}
               >
                 <Button

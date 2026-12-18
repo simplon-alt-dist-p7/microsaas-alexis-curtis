@@ -1,8 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment } from 'react';
-import type { Project, ProjectElement } from '../../project';
-import { DARK_TYPE_SET, layoutLines, type TextLine } from './jcard-layout';
-import { linesOf } from './jcard-lines';
+import type { Project, ProjectElement, Surface } from '../../project';
+import { placedLinesOf, textStyleOf } from './element-text';
+import { type TextLine } from './jcard-layout';
+import { linesOfElement } from './jcard-lines';
 import {
   foldsMm,
   HUB_HOLE_RADIUS_MM,
@@ -25,17 +26,23 @@ const MARK_OPACITY = 0.4;
 const SELECTION_STROKE_MM = 0.4;
 const SELECTION_DASHES_MM = '1.5 1';
 
-// Le recto de la J-card, dépliée, la façade en haut (SPECS § 2.1), dessiné en SVG : son repère
+// Le recto ou le verso de la J-card, dépliée, la façade en haut (SPECS § 2.1), dessiné en SVG : son repère
 // compte en millimètres, comme la base et comme le PDF. Le fond prend la couleur primaire du
 // projet, le texte sa couleur secondaire.
 type JcardPreviewProps = {
   project: Project;
+  // la face dessinée : le recto ou le verso
+  surface: Extract<Surface, 'jcard_front' | 'jcard_back'>;
+  // un élément à signaler (pli, zone sûre, texte trop petit) se dessine entouré
+  isFlagged: (element: ProjectElement) => boolean;
   selectedNumber: number | null;
   onSelectElement: (elementNumber: number) => void;
 };
 
 export default function JcardPreview({
   project,
+  surface,
+  isFlagged,
   selectedNumber,
   onSelectElement,
 }: Readonly<JcardPreviewProps>) {
@@ -45,15 +52,17 @@ export default function JcardPreview({
   const panels = jcardPanels(project);
   const lengthMm = jcardLengthMm(project);
   // les éléments arrivent du fond vers le dessus : chacun se dessine par-dessus les précédents
-  const frontElements = project.elements.filter(
-    (element) => element.surface === 'jcard_front',
+  const surfaceElements = project.elements.filter(
+    (element) => element.surface === surface,
   );
 
   return (
     <svg
       viewBox={`0 0 ${JCARD_WIDTH_MM} ${lengthMm}`}
       role="img"
-      aria-label={t('previewLabel')}
+      aria-label={
+        surface === 'jcard_front' ? t('previewLabel') : t('backPreviewLabel')
+      }
       className={styles.preview}
     >
       <rect
@@ -89,14 +98,15 @@ export default function JcardPreview({
       ))}
       {/* Une mesure n'est juste qu'avec les polices chargées : le texte attend leur arrivée. */}
       {fontsStatus === 'loaded' &&
-        frontElements.map((element) => (
+        surfaceElements.map((element) => (
           <ElementText
             key={element.number}
             element={element}
-            lines={linesOf(element.displayedData, project, printed)}
+            lines={linesOfElement(element, project, printed)}
             color={project.colors.secondary}
             selectionColor={project.colors.accent}
             isSelected={element.number === selectedNumber}
+            isFlagged={isFlagged(element)}
             onSelect={() => onSelectElement(element.number)}
           />
         ))}
@@ -113,6 +123,7 @@ type ElementTextProps = {
   // le cadre de l'élément sélectionné se dessine dans la couleur d'accent du projet
   selectionColor: string;
   isSelected: boolean;
+  isFlagged: boolean;
   onSelect: () => void;
 };
 
@@ -122,20 +133,12 @@ function ElementText({
   color,
   selectionColor,
   isSelected,
+  isFlagged,
   onSelect,
 }: Readonly<ElementTextProps>) {
   const locale = useLocale();
-  const style =
-    element.displayedData === 'title'
-      ? DARK_TYPE_SET.title
-      : DARK_TYPE_SET.text;
-  // le jeu Sombre écrit tout en capitales ; la mesure porte sur le texte tel qu'il s'affiche
-  const capitalLines = lines.map((line) => ({
-    key: line.key,
-    start: line.start.toLocaleUpperCase(locale),
-    end: line.end === null ? null : line.end.toLocaleUpperCase(locale),
-  }));
-  const placedLines = layoutLines(element, capitalLines, style, measureText);
+  const style = textStyleOf(element);
+  const placedLines = placedLinesOf(element, lines, locale, measureText);
   const centerX = element.posXMm + element.widthMm / 2;
   const centerY = element.posYMm + element.heightMm / 2;
 
@@ -180,6 +183,16 @@ function ElementText({
           )}
         </Fragment>
       ))}
+      {/* un élément à signaler, entouré de la couleur des alertes, s'il n'est pas sélectionné */}
+      {isFlagged && !isSelected && (
+        <rect
+          x={element.posXMm}
+          y={element.posYMm}
+          width={element.widthMm}
+          height={element.heightMm}
+          className={styles.flaggedFrame}
+        />
+      )}
       {isSelected && (
         <rect
           x={element.posXMm}

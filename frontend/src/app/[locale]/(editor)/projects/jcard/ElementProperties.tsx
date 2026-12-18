@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type FocusEvent, type ReactNode } from 'react';
 import * as z from 'zod';
 import Button from '@/components/Button/Button';
+import TextAreaField from '@/components/TextAreaField/TextAreaField';
 import TextField from '@/components/TextField/TextField';
 import { Link } from '@/i18n/navigation';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
@@ -16,12 +17,15 @@ import {
 import { useProjectWrite } from '../../useProjectWrite';
 import { parseDegrees, parseMillimetres, turnedBy } from './element-frame';
 import styles from './jcard.module.scss';
+import type { ElementAlerts } from './useElementAlerts';
 import { useFailureMessage } from './useFailureMessage';
 
 // Les cotes que la base garde : 9 999,99 mm au plus, un angle sous 360°.
 const MAX_MM = 9999.99;
 const MAX_ROTATION_DEGREES = 359.99;
 const QUARTER_TURN_DEGREES = 90;
+// La longueur maximale d'un texte libre dans l'API, celle de la base.
+const TEXT_MAX_LENGTH = 500;
 
 type Frame = {
   posXMm: number;
@@ -51,6 +55,7 @@ function changesOf(element: ProjectElement, frame: Frame): ElementChanges {
 type ElementPropertiesProps = {
   project: Project;
   element: ProjectElement;
+  alerts: ElementAlerts;
   onRemoved: () => void;
   // une action de plus, à côté de « Supprimer » : « Terminé », dans la feuille basse (M06c)
   children?: ReactNode;
@@ -61,6 +66,7 @@ type ElementPropertiesProps = {
 export default function ElementProperties({
   project,
   element,
+  alerts,
   onRemoved,
   children,
 }: Readonly<ElementPropertiesProps>) {
@@ -120,17 +126,41 @@ export default function ElementProperties({
     }),
   });
 
-  // Un champ quitté : la saisie est vérifiée, puis seules les cotes changées partent.
+  // Le contenu d'un texte libre, vérifié comme dans l'API.
+  const contentSchema = z.object({
+    content: z
+      .string()
+      .trim()
+      .min(1, t('elements.errors.contentRequired'))
+      .max(TEXT_MAX_LENGTH, t('elements.errors.contentTooLong')),
+  });
+
+  // Un champ quitté : la saisie est vérifiée, puis seuls les changements partent.
   function handleBlur(event: FocusEvent<HTMLFormElement>): void {
-    const result = schema.safeParse(
-      Object.fromEntries(new FormData(event.currentTarget)),
-    );
-    if (!result.success) {
-      setFieldErrors(errorsByField(result.error));
+    const entries = Object.fromEntries(new FormData(event.currentTarget));
+    const frame = schema.safeParse(entries);
+    // le champ du texte n'existe que pour un texte libre
+    const text =
+      element.type === 'text' ? contentSchema.safeParse(entries) : null;
+    const errors: FieldErrors = {};
+    if (!frame.success) {
+      Object.assign(errors, errorsByField(frame.error));
+    }
+    if (text !== null && !text.success) {
+      Object.assign(errors, errorsByField(text.error));
+    }
+    setFieldErrors(errors);
+    if (!frame.success || Object.keys(errors).length > 0) {
       return;
     }
-    setFieldErrors({});
-    const changes = changesOf(element, result.data);
+    const changes = changesOf(element, frame.data);
+    if (
+      element.type === 'text' &&
+      text?.success === true &&
+      text.data.content !== element.content
+    ) {
+      changes.content = text.data.content;
+    }
     if (Object.keys(changes).length === 0) {
       return;
     }
@@ -154,6 +184,27 @@ export default function ElementProperties({
     // par la réponse de l'API, le champ repart d'elle, sans toucher aux autres.
     // noValidate : les messages viennent de la vérification ci-dessus, dans la langue de la page.
     <form className={styles.properties} onBlur={handleBlur} noValidate>
+      {/* Les alertes, en phrases : ce qu'il se passerait à l'impression, et quoi faire. */}
+      {(alerts.crossesFold || alerts.leavesSafeArea || alerts.textTooSmall) && (
+        <ul className={styles.alertList}>
+          {alerts.crossesFold && <li>{t('alerts.crossesFoldHelp')}</li>}
+          {!alerts.crossesFold && alerts.leavesSafeArea && (
+            <li>{t('alerts.leavesSafeAreaHelp')}</li>
+          )}
+          {alerts.textTooSmall && <li>{t('alerts.textTooSmallHelp')}</li>}
+        </ul>
+      )}
+      {element.type === 'text' && (
+        <TextAreaField
+          key={`content-${element.content}`}
+          label={t('elements.content')}
+          name="content"
+          rows={3}
+          required
+          defaultValue={element.content}
+          error={fieldErrors.content}
+        />
+      )}
       <div className={styles.frameFields}>
         <TextField
           key={`x-${element.posXMm}`}
