@@ -27,11 +27,13 @@ export const VERSO_METHODS = ['flip', 'layers'] as const;
 export type VersoMethod = (typeof VERSO_METHODS)[number];
 
 // Ce que l'utilisateur choisit pour la mise en page : chaque pièce et son nombre d'exemplaires,
-// le support de chaque pièce, et la manière d'obtenir le verso.
+// le support de chaque pièce, s'il serre les pièces sur leur support commun, et la manière
+// d'obtenir le verso.
 export type LayoutOptions = {
   pieces: { piece: Surface; copies: number }[];
   jcardSupport: JcardSupport;
   stickerSupport: StickerSupport;
+  shareSheets: boolean;
   verso: VersoMethod;
 };
 
@@ -201,14 +203,16 @@ function sheetsOf(items: Item[], support: Support): Sheet[] {
 }
 
 // Met en page les pièces choisies sur des feuilles A4 (SPECS § 2.4) : jamais deux supports sur une
-// feuille, chaque support sur le moins de feuilles possible. Un passage dans l'imprimante par
+// feuille, chaque support sur le moins de feuilles possible. La J-card et les étiquettes ne
+// partagent des feuilles que si l'utilisateur les serre sur un support commun, le papier
+// ordinaire ; sinon, elles sont réparties par support. Un passage dans l'imprimante par
 // support, et un de plus pour imprimer le dos des feuilles retournées.
 export function imposeSheets(project: Project, options: LayoutOptions): Layout {
   const items = itemsOf(project, options);
   const jcardItems = items.filter((item) => !item.isSticker);
   const stickerItems = items.filter((item) => item.isSticker);
   const groups: { support: Support; items: Item[] }[] = [];
-  if (options.jcardSupport === options.stickerSupport) {
+  if (options.shareSheets && options.jcardSupport === options.stickerSupport) {
     groups.push({ support: options.jcardSupport, items });
   } else {
     groups.push({ support: options.jcardSupport, items: jcardItems });

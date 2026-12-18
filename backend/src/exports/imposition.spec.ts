@@ -53,6 +53,7 @@ function optionsFor(
     })),
     jcardSupport: 'cardstock',
     stickerSupport: 'vinyl',
+    shareSheets: false,
     verso: 'layers',
     ...changes,
   };
@@ -95,18 +96,31 @@ describe('La mise en page sur des feuilles A4', () => {
     expect(seven.sheets).toHaveLength(2);
   });
 
-  it('serre la J-card et les étiquettes sur une feuille quand toutes sont en papier ordinaire', () => {
+  it('serre la J-card et les étiquettes sur une feuille de leur papier ordinaire commun', () => {
     const layout = imposeSheets(
       projectWith(),
       optionsFor(
         { jcard_front: 1, label_a: 1, label_b: 1 },
-        { jcardSupport: 'plain', stickerSupport: 'plain' },
+        { jcardSupport: 'plain', stickerSupport: 'plain', shareSheets: true },
       ),
     );
 
     expect(layout.sheets).toHaveLength(1);
     expect(layout.sheets[0].support).toBe('plain');
     expect(layout.passCount).toBe(1);
+  });
+
+  it('répartit les pièces par support quand l’utilisateur ne les serre pas, même sur un papier commun', () => {
+    const layout = imposeSheets(
+      projectWith(),
+      optionsFor(
+        { jcard_front: 1, label_a: 1 },
+        { jcardSupport: 'plain', stickerSupport: 'plain' },
+      ),
+    );
+
+    expect(layout.sheets).toHaveLength(2);
+    expect(layout.passCount).toBe(2);
   });
 
   it('ne met jamais deux supports sur une feuille : un passage par support', () => {

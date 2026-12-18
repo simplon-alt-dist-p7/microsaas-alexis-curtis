@@ -38,6 +38,7 @@ const LAYOUT = {
   ],
   jcardSupport: 'cardstock',
   stickerSupport: 'vinyl',
+  shareSheets: false,
   verso: 'layers',
 };
 

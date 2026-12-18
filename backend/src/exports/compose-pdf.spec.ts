@@ -68,6 +68,7 @@ const ALL_PIECES: ExportOptions = {
   ],
   jcardSupport: 'cardstock',
   stickerSupport: 'vinyl',
+  shareSheets: false,
   verso: 'layers',
   cutMarks: true,
   foldMarks: true,

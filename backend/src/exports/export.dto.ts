@@ -52,6 +52,10 @@ export class LayoutDto {
   @IsIn(STICKER_SUPPORTS)
   stickerSupport: StickerSupport;
 
+  // serrer les pièces sur un support commun : sans effet entre deux supports différents
+  @IsBoolean()
+  shareSheets: boolean;
+
   @IsIn(VERSO_METHODS)
   verso: VersoMethod;
 }
