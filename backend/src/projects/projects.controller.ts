@@ -2,8 +2,10 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Res,
@@ -20,7 +22,9 @@ import {
   type ProjectListResponse,
   type ProjectResponse,
 } from './project-response.js';
+import { readIfMatch } from './project-version.js';
 import { ProjectsService } from './projects.service.js';
+import { UpdateProjectDto } from './update-project.dto.js';
 
 // Les projets de l'utilisateur connecté : chaque route demande une session (401 sinon).
 @Controller('projects')
@@ -66,6 +70,25 @@ export class ProjectsController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<ProjectResponse> {
     const project = await this.projectsService.findOne(userId, projectId);
+    return respondWithProject(response, project);
+  }
+
+  // Les réglages de la J-card, avec la version du projet que le front a lue (If-Match) ;
+  // 200 avec le projet à jour et sa nouvelle version (ETag).
+  @Patch(':id')
+  async update(
+    @CurrentUserId() userId: number,
+    @Param('id', ParseIntPipe) projectId: number,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Body() changes: UpdateProjectDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ProjectResponse> {
+    const project = await this.projectsService.update(
+      userId,
+      projectId,
+      readIfMatch(ifMatch),
+      changes,
+    );
     return respondWithProject(response, project);
   }
 }

@@ -612,4 +612,286 @@ describe('Les projets', () => {
       expect(response.status).toBe(401);
     });
   });
+  describe('Les réglages de la J-card', () => {
+    // Les réglages d'un projet à sa création, avec son titre : le titre imprimé reprend
+    // celui du projet, sans mentions, et la liste est numérotée avec les durées.
+    const SETTINGS_AT_CREATION = {
+      title: 'Nuit blanche',
+      jcardTitle: 'Nuit blanche',
+      jcardNotes: null,
+      numberedTracklist: true,
+      showDurations: true,
+    };
+
+    // Un projet « Nuit blanche » de l'utilisateur connecté : la session et l'identifiant.
+    async function ownProject(): Promise<{
+      sessionToken: string;
+      projectId: number;
+    }> {
+      const { sessionToken } = await connectedUser();
+      await createProject(sessionToken, {
+        title: 'Nuit blanche',
+        formatCode: 'C60',
+      });
+      return { sessionToken, projectId: await projectIdOf('Nuit blanche') };
+    }
+
+    // La version du projet que garde la base, écrite comme dans l'en-tête ETag.
+    async function currentVersion(projectId: number): Promise<string> {
+      const project = await prisma.project.findUniqueOrThrow({
+        where: { id: projectId },
+        select: { modificationDate: true },
+      });
+      return `"${project.modificationDate.getTime()}"`;
+    }
+
+    // Une modification des réglages, comme l'envoie le front : avec la session, l'origine du
+    // front et la version du projet (If-Match). Sans version donnée, la dernière ; null : aucune.
+    async function updateProject(
+      sessionToken: string,
+      projectId: number,
+      changes: object,
+      version?: string | null,
+    ): Promise<request.Response> {
+      const call = request(app.getHttpServer())
+        .patch(`/projects/${projectId}`)
+        .set('Origin', FRONTEND_ORIGIN)
+        .set('Cookie', `session=${sessionToken}`);
+      const ifMatch =
+        version === undefined ? await currentVersion(projectId) : version;
+      if (ifMatch !== null) {
+        call.set('If-Match', ifMatch);
+      }
+      return await call.send(changes);
+    }
+
+    // Les réglages tels que la base les garde, avec le titre du projet.
+    function savedSettings(projectId: number) {
+      return prisma.project.findUniqueOrThrow({
+        where: { id: projectId },
+        select: {
+          title: true,
+          jcardTitle: true,
+          jcardNotes: true,
+          numberedTracklist: true,
+          showDurations: true,
+        },
+      });
+    }
+
+    it('change le titre imprimé et les mentions, sans toucher au titre du projet', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        jcardTitle: 'NUIT\nBLANCHE',
+        jcardNotes: 'Pour Théo — été 2026',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        title: 'Nuit blanche',
+        jcardTitle: 'NUIT\nBLANCHE',
+        jcardNotes: 'Pour Théo — été 2026',
+      });
+      expect(await savedSettings(projectId)).toMatchObject({
+        title: 'Nuit blanche',
+        jcardTitle: 'NUIT\nBLANCHE',
+        jcardNotes: 'Pour Théo — été 2026',
+      });
+    });
+
+    it('change les options de toutes les listes des titres', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        numberedTracklist: false,
+        showDurations: false,
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        numberedTracklist: false,
+        showDurations: false,
+      });
+      expect(await savedSettings(projectId)).toMatchObject({
+        numberedTracklist: false,
+        showDurations: false,
+      });
+    });
+
+    it('ne change que les réglages envoyés', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      await updateProject(sessionToken, projectId, { showDurations: false });
+
+      expect(await savedSettings(projectId)).toEqual({
+        ...SETTINGS_AT_CREATION,
+        showDurations: false,
+      });
+    });
+
+    it('ôte les espaces autour des textes, et n’enregistre pas des mentions vides', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      await updateProject(sessionToken, projectId, { jcardNotes: 'Pour Théo' });
+
+      await updateProject(sessionToken, projectId, {
+        jcardTitle: '  NUIT BLANCHE  ',
+        jcardNotes: '   ',
+      });
+
+      expect(await savedSettings(projectId)).toMatchObject({
+        jcardTitle: 'NUIT BLANCHE',
+        jcardNotes: null,
+      });
+    });
+
+    it('efface les mentions', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      await updateProject(sessionToken, projectId, { jcardNotes: 'Pour Théo' });
+
+      const response = await updateProject(sessionToken, projectId, {
+        jcardNotes: null,
+      });
+
+      expect(response.status).toBe(200);
+      expect(await savedSettings(projectId)).toMatchObject({
+        jcardNotes: null,
+      });
+    });
+
+    it('accepte un titre imprimé de 100 caractères et des mentions de 500', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        jcardTitle: 'T'.repeat(100),
+        jcardNotes: 'M'.repeat(500),
+      });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('refuse un titre imprimé vide, trop long ou effacé, des mentions trop longues et une option qui n’est ni oui ni non, sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const invalidChanges = [
+        { jcardTitle: '' },
+        { jcardTitle: '   ' },
+        { jcardTitle: 'T'.repeat(101) },
+        { jcardTitle: null },
+        { jcardNotes: 'M'.repeat(501) },
+        { numberedTracklist: 'non' },
+        { showDurations: null },
+      ];
+
+      for (const changes of invalidChanges) {
+        const response = await updateProject(sessionToken, projectId, changes);
+        expect(response.status, JSON.stringify(changes)).toBe(400);
+      }
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+    });
+
+    it('refuse un réglage inconnu, comme le propriétaire du projet', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        ownerId: 2,
+      });
+
+      expect(response.status).toBe(400);
+    });
+
+    it("refuse de régler le projet d'un autre utilisateur, sans rien changer", async () => {
+      const { projectId } = await ownProject();
+      const other = await connectedUser(OTHER_EMAIL);
+
+      const response = await updateProject(other.sessionToken, projectId, {
+        jcardTitle: 'PIRATE',
+      });
+
+      expect(response.status).toBe(403);
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+    });
+
+    it('répond 404 à un projet inconnu', async () => {
+      const { sessionToken } = await connectedUser();
+
+      const response = await updateProject(
+        sessionToken,
+        999_999,
+        { jcardTitle: 'NUIT BLANCHE' },
+        '"1"',
+      );
+
+      expect(response.status).toBe(404);
+    });
+
+    it('répond 401 sans session', async () => {
+      const { projectId } = await ownProject();
+
+      const response = await request(app.getHttpServer())
+        .patch(`/projects/${projectId}`)
+        .set('Origin', FRONTEND_ORIGIN)
+        .set('If-Match', await currentVersion(projectId))
+        .send({ jcardTitle: 'NUIT BLANCHE' });
+
+      expect(response.status).toBe(401);
+    });
+
+    it('refuse une modification partie d’une version dépassée, sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const versionReadByThisDevice = await currentVersion(projectId);
+      // un autre appareil enregistre entre-temps
+      await updateProject(sessionToken, projectId, { jcardNotes: 'Pour Théo' });
+
+      const response = await updateProject(
+        sessionToken,
+        projectId,
+        { jcardTitle: 'NUIT BLANCHE' },
+        versionReadByThisDevice,
+      );
+
+      expect(response.status).toBe(412);
+      expect(await savedSettings(projectId)).toMatchObject({
+        jcardTitle: 'Nuit blanche',
+        jcardNotes: 'Pour Théo',
+      });
+    });
+
+    it('exige la version du projet', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(
+        sessionToken,
+        projectId,
+        { jcardTitle: 'NUIT BLANCHE' },
+        null,
+      );
+
+      expect(response.status).toBe(428);
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
+    });
+
+    it('ne laisse passer qu’une de deux modifications simultanées parties de la même version', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const version = await currentVersion(projectId);
+
+      // deux appareils enregistrent au même instant, à partir de la même version
+      const [first, second] = await Promise.all([
+        updateProject(sessionToken, projectId, { jcardNotes: 'Un' }, version),
+        updateProject(sessionToken, projectId, { jcardNotes: 'Deux' }, version),
+      ]);
+
+      const statuses = [first.status, second.status].sort((a, b) => a - b);
+      expect(statuses).toEqual([200, 412]);
+    });
+
+    it('rend la nouvelle version du projet', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        showDurations: false,
+      });
+
+      expect(response.get('ETag')).toBe(await currentVersion(projectId));
+    });
+  });
 });

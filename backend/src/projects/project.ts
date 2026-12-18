@@ -34,7 +34,8 @@ export type ProjectValues = {
 };
 
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
-// des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau.
+// des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau. Lui seul change
+// aussi les réglages de sa J-card.
 export class Project {
   readonly id: number;
   readonly ownerId: number;
@@ -42,14 +43,16 @@ export class Project {
   readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
-  readonly jcardTitle: string;
-  readonly jcardNotes: string | null;
   readonly primaryColor: string;
   readonly secondaryColor: string;
   readonly accentColor: string;
   readonly typeSet: TypeSet;
-  readonly numberedTracklist: boolean;
-  readonly showDurations: boolean;
+  // les réglages que l'utilisateur change à l'étape 2 : lisibles de partout, modifiables
+  // seulement par les méthodes du projet
+  private _jcardTitle: string;
+  private _jcardNotes: string | null;
+  private _numberedTracklist: boolean;
+  private _showDurations: boolean;
   private _tracks: Track[];
   private readonly _elements: Element[];
   private readonly exportCount: number;
@@ -61,14 +64,14 @@ export class Project {
     this.creationDate = values.creationDate;
     this.modificationDate = values.modificationDate;
     this.format = values.format;
-    this.jcardTitle = values.jcardTitle;
-    this.jcardNotes = values.jcardNotes;
+    this._jcardTitle = values.jcardTitle;
+    this._jcardNotes = values.jcardNotes;
     this.primaryColor = values.primaryColor;
     this.secondaryColor = values.secondaryColor;
     this.accentColor = values.accentColor;
     this.typeSet = values.typeSet;
-    this.numberedTracklist = values.numberedTracklist;
-    this.showDurations = values.showDurations;
+    this._numberedTracklist = values.numberedTracklist;
+    this._showDurations = values.showDurations;
     // des copies, pour que les tableaux reçus ne soient pas partagés avec l'appelant
     this._tracks = [...values.tracks];
     this._elements = [...values.elements];
@@ -93,6 +96,22 @@ export class Project {
   // Les éléments en lecture seule, du fond vers le dessus.
   get elements(): readonly Element[] {
     return this._elements;
+  }
+
+  get jcardTitle(): string {
+    return this._jcardTitle;
+  }
+
+  get jcardNotes(): string | null {
+    return this._jcardNotes;
+  }
+
+  get numberedTracklist(): boolean {
+    return this._numberedTracklist;
+  }
+
+  get showDurations(): boolean {
+    return this._showDurations;
   }
 
   // Le morceau de cette position ; undefined s'il n'y en a pas, et le service répond 404.
@@ -149,6 +168,40 @@ export class Project {
     for (const track of tracksToPlace) {
       const listeningSide = this.sideForNextTrack(track.durationSeconds);
       this._tracks.push(track.withListeningSide(listeningSide));
+    }
+  }
+
+  // Le titre imprimé et les mentions, que les blocs liés affichent (RG-05). Un texte absent
+  // garde sa valeur.
+  changePrintedTexts(texts: {
+    jcardTitle?: string;
+    jcardNotes?: string | null;
+  }): void {
+    if (texts.jcardTitle !== undefined) {
+      this._jcardTitle = texts.jcardTitle;
+    }
+    if (texts.jcardNotes === undefined) {
+      return;
+    }
+    // des mentions vides ou faites d'espaces n'en sont pas : le projet n'en a plus
+    if (texts.jcardNotes === null || texts.jcardNotes.trim() === '') {
+      this._jcardNotes = null;
+      return;
+    }
+    this._jcardNotes = texts.jcardNotes;
+  }
+
+  // Les options de toutes les listes des titres imprimées, sur la J-card comme sur les
+  // étiquettes (RG-10). Une option absente garde sa valeur.
+  changeTracklistOptions(options: {
+    numberedTracklist?: boolean;
+    showDurations?: boolean;
+  }): void {
+    if (options.numberedTracklist !== undefined) {
+      this._numberedTracklist = options.numberedTracklist;
+    }
+    if (options.showDurations !== undefined) {
+      this._showDurations = options.showDurations;
     }
   }
 

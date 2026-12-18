@@ -292,6 +292,36 @@ export class ProjectsRepository {
     };
   }
 
+  // Enregistre les réglages de la J-card d'un projet, et renvoie le projet relu dans sa nouvelle
+  // version. Renvoie null, sans rien enregistrer, si le projet n'est plus à la version attendue.
+  async saveJcard(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // Les réglages ne s'écrivent, et la version n'avance, que si elle est encore celle
+      // attendue : c'est la base qui tranche entre deux enregistrements simultanés.
+      const update = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: {
+          modificationDate: new Date(),
+          jcardTitle: project.jcardTitle,
+          jcardNotes: project.jcardNotes,
+          numberedTracklist: project.numberedTracklist,
+          showDurations: project.showDurations,
+        },
+      });
+      if (update.count === 0) {
+        return null;
+      }
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
+  }
+
   // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu dans
   // sa nouvelle version. Renvoie null, sans rien enregistrer, si le projet n'est plus à la version
   // attendue : un autre appareil l'a enregistré entre-temps.

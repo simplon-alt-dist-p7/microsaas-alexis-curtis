@@ -475,3 +475,75 @@ describe("L'état d'un projet", () => {
     expect(project.isReady()).toBe(true);
   });
 });
+
+describe('Les textes imprimés de la J-card', () => {
+  it('change le titre imprimé et les mentions, que les blocs liés affichent', () => {
+    const project = buildProject(C60, []);
+
+    project.changePrintedTexts({
+      jcardTitle: 'NUIT\nBLANCHE',
+      jcardNotes: 'Pour Théo — été 2026',
+    });
+
+    expect(project.jcardTitle).toBe('NUIT\nBLANCHE');
+    expect(project.jcardNotes).toBe('Pour Théo — été 2026');
+  });
+
+  it('ne change que les textes reçus', () => {
+    const project = buildProject(C60, []);
+
+    project.changePrintedTexts({ jcardNotes: 'Pour Théo' });
+
+    expect(project.jcardTitle).toBe('Nuit blanche');
+    expect(project.jcardNotes).toBe('Pour Théo');
+  });
+
+  it('n’a plus de mentions quand elles sont vidées', () => {
+    const project = buildProject(C60, []);
+    project.changePrintedTexts({ jcardNotes: 'Pour Théo' });
+
+    project.changePrintedTexts({ jcardNotes: '' });
+
+    expect(project.jcardNotes).toBeNull();
+  });
+
+  it('n’a plus de mentions quand elles ne sont faites que d’espaces', () => {
+    const project = buildProject(C60, []);
+
+    project.changePrintedTexts({ jcardNotes: '   ' });
+
+    expect(project.jcardNotes).toBeNull();
+  });
+
+  it('n’a plus de mentions quand elles sont effacées', () => {
+    const project = buildProject(C60, []);
+    project.changePrintedTexts({ jcardNotes: 'Pour Théo' });
+
+    project.changePrintedTexts({ jcardNotes: null });
+
+    expect(project.jcardNotes).toBeNull();
+  });
+});
+
+describe('Les options des listes des titres', () => {
+  it('change la numérotation et les durées de toutes les listes', () => {
+    const project = buildProject(C60, []);
+
+    project.changeTracklistOptions({
+      numberedTracklist: false,
+      showDurations: false,
+    });
+
+    expect(project.numberedTracklist).toBe(false);
+    expect(project.showDurations).toBe(false);
+  });
+
+  it('ne change que les options reçues', () => {
+    const project = buildProject(C60, []);
+
+    project.changeTracklistOptions({ showDurations: false });
+
+    expect(project.numberedTracklist).toBe(true);
+    expect(project.showDurations).toBe(false);
+  });
+});

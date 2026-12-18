@@ -12,6 +12,7 @@ import {
   ProjectsRepository,
   type ProjectCounts,
 } from './projects.repository.js';
+import { UpdateProjectDto } from './update-project.dto.js';
 
 const TITLE_TAKEN_MESSAGE = 'A project with this title already exists';
 
@@ -73,6 +74,32 @@ export class ProjectsService {
       throw new PreconditionFailedException(OUTDATED_VERSION_MESSAGE);
     }
     return project;
+  }
+
+  // Change les réglages de la J-card que le front envoie : les textes imprimés et les options
+  // des listes (US-06). Un réglage absent garde sa valeur.
+  async update(
+    userId: number,
+    projectId: number,
+    expectedVersion: Date,
+    changes: UpdateProjectDto,
+  ): Promise<Project> {
+    const project = await this.findAtVersion(
+      userId,
+      projectId,
+      expectedVersion,
+    );
+    project.changePrintedTexts(changes);
+    project.changeTracklistOptions(changes);
+    const savedProject = await this.projectsRepository.saveJcard(
+      project,
+      expectedVersion,
+    );
+    // entre la lecture et l'enregistrement, un autre appareil a pu enregistrer
+    if (savedProject === null) {
+      throw new PreconditionFailedException(OUTDATED_VERSION_MESSAGE);
+    }
+    return savedProject;
   }
 
   // Une page des projets de l'utilisateur, filtrée. Une page au-delà de la dernière est vide.
