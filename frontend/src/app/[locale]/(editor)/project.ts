@@ -207,3 +207,58 @@ export async function updateProject(
     await sendWithVersion('PATCH', `/projects/${projectId}`, version, changes),
   );
 }
+
+// Les changements d'un élément, et eux seuls : son cadre en millimètres, sa rotation en degrés
+// et son rang d'empilement, 1 tout au fond.
+export type ElementChanges = Partial<{
+  posXMm: number;
+  posYMm: number;
+  widthMm: number;
+  heightMm: number;
+  rotationDegrees: number;
+  stackRank: number;
+}>;
+
+// Un élément se désigne par son numéro, stable d'une modification à l'autre.
+export async function updateElement(
+  projectId: number,
+  version: string,
+  elementNumber: number,
+  changes: ElementChanges,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'PATCH',
+      `/projects/${projectId}/elements/${elementNumber}`,
+      version,
+      changes,
+    ),
+  );
+}
+
+// L'API renumérote la pile, sans trou.
+export async function removeElement(
+  projectId: number,
+  version: string,
+  elementNumber: number,
+): Promise<VersionedProject> {
+  return toVersionedProject(
+    await sendWithVersion(
+      'DELETE',
+      `/projects/${projectId}/elements/${elementNumber}`,
+      version,
+    ),
+  );
+}
+
+// Le rang d'empilement d'un élément dans le projet tel qu'il est au moment d'écrire : une
+// écriture précédente (déplacement, suppression) a pu renuméroter la pile.
+export function stackRankOf(project: Project, elementNumber: number): number {
+  const element = project.elements.find(
+    (each) => each.number === elementNumber,
+  );
+  if (element === undefined) {
+    throw new Error('Cet élément n’est plus dans la J-card');
+  }
+  return element.stackRank;
+}

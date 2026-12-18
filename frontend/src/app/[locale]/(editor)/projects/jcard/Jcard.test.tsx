@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { stubBrowserText } from '@/test/stubBrowserText';
+import { stubScreen } from '@/test/stubScreen';
 import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
 import Jcard from './Jcard';
 
@@ -16,6 +17,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 describe('L’étape « J-card »', () => {
   beforeEach(() => {
     stubBrowserText();
+    stubScreen(false);
   });
 
   afterEach(() => {

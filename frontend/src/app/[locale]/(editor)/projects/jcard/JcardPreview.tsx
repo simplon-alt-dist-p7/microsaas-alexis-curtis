@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 import type { Project, ProjectElement } from '../../project';
 import { DARK_TYPE_SET, layoutLines, type TextLine } from './jcard-layout';
-import { linesOf, type PrintedTexts } from './jcard-lines';
+import { linesOf } from './jcard-lines';
 import {
   foldsMm,
   HUB_HOLE_RADIUS_MM,
@@ -13,6 +13,7 @@ import {
 } from './jcard-shape';
 import styles from './jcard.module.scss';
 import { fontFamilyOf, measureText, useFontsStatus } from './text-measure';
+import { usePrintedTexts } from './usePrintedTexts';
 
 // Les plis et les trous d'une U-card, en tirets de la couleur du texte à demi effacée : des
 // repères à l'écran, comme les trous des moyeux d'une étiquette (maquette D05).
@@ -20,19 +21,27 @@ const MARK_STROKE_MM = 0.2;
 const MARK_DASHES_MM = '1 1';
 const MARK_OPACITY = 0.4;
 
+// Le cadre de l'élément sélectionné, en tirets plus marqués que les plis.
+const SELECTION_STROKE_MM = 0.4;
+const SELECTION_DASHES_MM = '1.5 1';
+
 // Le recto de la J-card, dépliée, la façade en haut (SPECS § 2.1), dessiné en SVG : son repère
 // compte en millimètres, comme la base et comme le PDF. Le fond prend la couleur primaire du
 // projet, le texte sa couleur secondaire.
+type JcardPreviewProps = {
+  project: Project;
+  selectedNumber: number | null;
+  onSelectElement: (elementNumber: number) => void;
+};
+
 export default function JcardPreview({
   project,
-}: Readonly<{ project: Project }>) {
+  selectedNumber,
+  onSelectElement,
+}: Readonly<JcardPreviewProps>) {
   const t = useTranslations('Jcard');
   const fontsStatus = useFontsStatus();
-  const printed: PrintedTexts = {
-    sideHeading: (side) => t('printed.sideHeading', { side }),
-    sideDuration: (trackCount, duration) =>
-      t('printed.sideDuration', { count: trackCount, duration }),
-  };
+  const printed = usePrintedTexts();
   const panels = jcardPanels(project);
   const lengthMm = jcardLengthMm(project);
   // les éléments arrivent du fond vers le dessus : chacun se dessine par-dessus les précédents
@@ -86,6 +95,9 @@ export default function JcardPreview({
             element={element}
             lines={linesOf(element.displayedData, project, printed)}
             color={project.colors.secondary}
+            selectionColor={project.colors.accent}
+            isSelected={element.number === selectedNumber}
+            onSelect={() => onSelectElement(element.number)}
           />
         ))}
     </svg>
@@ -94,11 +106,24 @@ export default function JcardPreview({
 
 // Le texte d'un élément, dans son cadre et sa rotation. Le titre a la police du titre ; tout le
 // reste, celle du texte.
+type ElementTextProps = {
+  element: ProjectElement;
+  lines: TextLine[];
+  color: string;
+  // le cadre de l'élément sélectionné se dessine dans la couleur d'accent du projet
+  selectionColor: string;
+  isSelected: boolean;
+  onSelect: () => void;
+};
+
 function ElementText({
   element,
   lines,
   color,
-}: Readonly<{ element: ProjectElement; lines: TextLine[]; color: string }>) {
+  selectionColor,
+  isSelected,
+  onSelect,
+}: Readonly<ElementTextProps>) {
   const locale = useLocale();
   const style =
     element.displayedData === 'title'
@@ -115,12 +140,24 @@ function ElementText({
   const centerY = element.posYMm + element.heightMm / 2;
 
   return (
+    // Un clic sur l'élément le sélectionne : un raccourci de la souris et du doigt. Le clavier et
+    // les lecteurs d'écran passent par la liste des éléments, dont chaque ligne est un bouton.
     <g
       transform={`rotate(${element.rotationDegrees} ${centerX} ${centerY})`}
       fill={color}
       fontFamily={fontFamilyOf(style)}
       fontWeight={style.fontWeight}
+      onClick={onSelect}
+      className={styles.previewElement}
     >
+      {/* le cadre entier se touche, pas seulement les lettres */}
+      <rect
+        x={element.posXMm}
+        y={element.posYMm}
+        width={element.widthMm}
+        height={element.heightMm}
+        fill="transparent"
+      />
       {placedLines.map((line) => (
         <Fragment key={line.key}>
           <text
@@ -143,6 +180,18 @@ function ElementText({
           )}
         </Fragment>
       ))}
+      {isSelected && (
+        <rect
+          x={element.posXMm}
+          y={element.posYMm}
+          width={element.widthMm}
+          height={element.heightMm}
+          fill="none"
+          stroke={selectionColor}
+          strokeWidth={SELECTION_STROKE_MM}
+          strokeDasharray={SELECTION_DASHES_MM}
+        />
+      )}
     </g>
   );
 }

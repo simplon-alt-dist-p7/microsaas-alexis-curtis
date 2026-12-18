@@ -72,6 +72,19 @@ export function foldsMm(panels: Panel[]): number[] {
   return panels.slice(1).map((panel) => panel.topMm);
 }
 
+// Le volet où se trouve un élément : celui qui contient le milieu de son cadre (RG-26 : le volet
+// se déduit de l'ordonnée et des plis). undefined pour un élément sorti de la J-card.
+export function panelOf(
+  element: { posYMm: number; heightMm: number },
+  panels: Panel[],
+): Panel | undefined {
+  const middleMm = element.posYMm + element.heightMm / 2;
+  return panels.find(
+    (panel) =>
+      middleMm >= panel.topMm && middleMm < panel.topMm + panel.lengthMm,
+  );
+}
+
 // Les deux trous d'une U-card, pour les axes du boîtier (gabarit NAC) : Ø 1/2", centres à
 // 1 3/8" du pli du dos et à 1 11/16" l'un de l'autre, centrés sur la largeur.
 export const HUB_HOLE_RADIUS_MM = 6.35;

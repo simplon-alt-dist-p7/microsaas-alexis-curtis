@@ -4,6 +4,7 @@ import {
   hubHoles,
   jcardLengthMm,
   jcardPanels,
+  panelOf,
   type JcardShape,
 } from './jcard-shape';
 
@@ -108,5 +109,21 @@ describe('Les trous d’une U-card', () => {
 
   it('n’existent pas sur une J-card', () => {
     expect(hubHoles(jcardPanels(shapeOf()))).toEqual([]);
+  });
+});
+
+describe('Le volet d’un élément', () => {
+  it('est celui qui contient le milieu de son cadre', () => {
+    const panels = jcardPanels(shapeOf());
+
+    expect(panelOf({ posYMm: 30, heightMm: 9 }, panels)?.kind).toBe('front');
+    expect(panelOf({ posYMm: 68.75, heightMm: 5 }, panels)?.kind).toBe('spine');
+    expect(panelOf({ posYMm: 80.5, heightMm: 20 }, panels)?.kind).toBe('flap');
+  });
+
+  it('n’existe pas pour un élément sorti de la J-card', () => {
+    expect(
+      panelOf({ posYMm: 120, heightMm: 9 }, jcardPanels(shapeOf())),
+    ).toBeUndefined();
   });
 });

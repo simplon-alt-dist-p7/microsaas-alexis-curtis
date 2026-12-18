@@ -3,8 +3,8 @@
 @use '../../../../../styles/typography';
 @use '../../../../../styles/visually-hidden' as *;
 
-// Sur un téléphone, la J-card puis ses réglages (M06). Sur un grand écran, la J-card au centre
-// et les réglages dans la colonne de droite, de 320 px (D04).
+// Sur un téléphone, la J-card, ses éléments, puis ses réglages (M06). Sur un grand écran, les
+// éléments à gauche (300 px), la J-card au centre et les réglages à droite (320 px), comme D04.
 .layout {
   display: flex;
   flex-direction: column;
@@ -21,8 +21,16 @@
 @media (min-width: $desktop) {
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) rem(320);
+    grid-template-columns: rem(300) minmax(0, 1fr) rem(320);
     gap: 0;
+  }
+
+  .elementsColumn {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-xl);
+    border-right: var(--stroke-hairline) solid var(--border-subtle);
   }
 
   .previewArea {
@@ -216,4 +224,211 @@
 
 .choice:has(:checked) .choiceDetail {
   color: inherit;
+}
+
+// La liste des éléments, du dessus vers le fond (D04) : une ligne par élément, qui le sélectionne.
+.elementList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Un bloc, et non une boîte flexible : le nom, le séparateur et le volet s'écoulent comme une
+// seule ligne de texte, qui passe à la ligne si elle est longue.
+.elementButton {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: rem(44);
+  padding: var(--space-md) var(--space-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.elementPanel {
+  color: var(--text-muted);
+}
+
+// Une ligne : la poignée, puis le bouton qui sélectionne l'élément.
+.elementItem {
+  display: flex;
+  align-items: center;
+}
+
+// La ligne déplacée passe au-dessus des autres : un fond les cache, un trait l'en détache.
+.elementItem[data-dragging] {
+  position: relative;
+  z-index: 1;
+  outline: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+}
+
+.dragHandle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(44);
+  height: rem(44);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+// Trois traits de 10 × 2 px, la poignée des lignes de la maquette D04.
+.dragIcon {
+  width: rem(12);
+  height: rem(10);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.elementButton[aria-pressed='true'] {
+  background-color: var(--surface-container);
+}
+
+// Le contour du focus, tracé dans la ligne : la colonne ne le coupe pas.
+.elementButton:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+// Un élément de l'aperçu se sélectionne d'un clic.
+.previewElement {
+  cursor: pointer;
+}
+
+// L'élément sélectionné : sa position et sa taille en deux colonnes, puis sa rotation et ses
+// deux quarts de tour, puis ses actions (D04, M06c).
+.selectedElement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.properties {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.frameFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-md);
+}
+
+.rotationRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--space-sm);
+}
+
+.turnButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: rem(48);
+  padding: 0 var(--space-md);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.turnButton:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.rotateIcon {
+  width: rem(16);
+  height: rem(16);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.propertiesActions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.propertiesActions > * {
+  flex: 1;
+}
+
+// Sur un téléphone : le bouton qui ouvre la liste des éléments (M06), puis la liste.
+.elementsMobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.listToggle {
+  min-height: rem(48);
+  padding: 0 var(--space-lg);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.listToggle:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// La feuille basse de l'élément sélectionné (M06c) : une fenêtre modale collée au bas de
+// l'écran, sur un voile.
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+}
+
+// La feuille reçoit le focus à l'ouverture, mais n'est pas un contrôle : son trait la signale.
+.sheet:focus-visible {
+  outline: none;
+}
+
+.sheet::backdrop {
+  background-color: var(--surface-scrim);
+}
+
+.sheetContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
 }

@@ -266,6 +266,50 @@
       "editConflict": "The project changed on another device: check the J-card, then try again.",
       "saveFailed": "The change could not be saved. Try again in a moment.",
       "panelsInUse": "Elements lie on the panels to remove: move or delete them first."
+    },
+    "elements": {
+      "title": "Elements",
+      "names": {
+        "title": "Title",
+        "notes": "Notes",
+        "tracklist_a": "Tracklist",
+        "tracklist_b": "Tracklist",
+        "duration_a": "Duration",
+        "duration_b": "Duration"
+      },
+      "selected": "Selected element · {name}",
+      "x": "X",
+      "y": "Y",
+      "width": "Width",
+      "height": "Height",
+      "rotation": "Rotation",
+      "rotateLeft": "Rotate 90° left",
+      "rotateRight": "Rotate 90° right",
+      "remove": "Delete",
+      "done": "Done",
+      "removed": "“{name}” is deleted.",
+      "errors": {
+        "lengthInvalid": "Write a length in millimetres, for example 12.5",
+        "sizeZero": "The size must be more than 0 mm",
+        "tooLarge": "9,999.99 mm at most",
+        "angleInvalid": "Write an angle between 0 and 359.99°"
+      },
+      "drag": {
+        "roleDescription": "handle",
+        "handle": "Move “{name}”",
+        "instructions": "To bring an element forward or send it back, press Space or Enter on its handle, then the up and down arrows: at the top of the list, it is in front. Press Space or Enter again to drop it, or Escape to cancel.",
+        "start": "“{name}” picked up, place {place} of {count}.",
+        "over": "“{name}” at place {place} of {count}.",
+        "end": "“{name}” dropped at place {place} of {count}.",
+        "cancel": "Move cancelled: “{name}” stays in place."
+      }
+    },
+    "panels": {
+      "inner": "Inner panel",
+      "front": "Front",
+      "spine": "Spine",
+      "flap": "Flap",
+      "back": "Solid back"
     }
   }
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { stubBrowserText } from '@/test/stubBrowserText';
+import { stubScreen } from '@/test/stubScreen';
 import { apiReplies, NUIT_BLANCHE } from '../../fixtures';
 import Jcard from './Jcard';
 
@@ -33,6 +34,7 @@ function recto(): HTMLElement {
 describe('La configuration de la J-card', () => {
   beforeEach(() => {
     stubBrowserText();
+    stubScreen(false);
   });
 
   afterEach(() => {
