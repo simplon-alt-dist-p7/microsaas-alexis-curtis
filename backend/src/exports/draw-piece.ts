@@ -1,7 +1,11 @@
 import { Image, type Element, type Surface } from '../elements/element.js';
 import type { PrintedTexts } from '../elements/printed-lines.js';
 import type { LibraryItem } from '../library/library.service.js';
-import { foldsMm } from '../projects/jcard-shape.js';
+import {
+  foldsMm,
+  HUB_HOLE_RADIUS_MM,
+  hubHoles,
+} from '../projects/jcard-shape.js';
 import type { Palette, Project } from '../projects/project.js';
 import type { RoundedRectangle } from '../stickers/sticker-shape.js';
 import type { InterfaceLanguage } from '../users/interface-language.js';
@@ -194,10 +198,39 @@ function drawFoldMarks(
     .undash();
 }
 
+// Les découpes que la forme prévoit, toujours tracées, dans la couleur du texte de la pièce, qui
+// se lit sur son fond (SPECS § 2.3) : le contour d'une étiquette, ses coins et sa fenêtre ; les
+// deux trous d'une U-card, au recto comme au verso.
+function drawCutContours(
+  document: PDFKit.PDFDocument,
+  project: Project,
+  piece: Surface,
+  color: string,
+): void {
+  const sticker = project.stickerOf(piece);
+  if (sticker !== undefined) {
+    const outline = sticker.outline();
+    const contour = {
+      leftMm: 0,
+      topMm: 0,
+      widthMm: outline.widthMm,
+      heightMm: outline.heightMm,
+      radiusXMm: outline.cornerRadiusMm,
+      radiusYMm: outline.cornerRadiusMm,
+    };
+    document
+      .path(roundedRectanglePath(contour))
+      .path(roundedRectanglePath(outline.window));
+  } else {
+    for (const hole of hubHoles(project.panels())) {
+      document.circle(hole.centerXMm, hole.centerYMm, HUB_HOLE_RADIUS_MM);
+    }
+  }
+  document.lineWidth(MARK_STROKE_MM).strokeColor(color).stroke();
+}
+
 // Dessine une pièce, son coin haut gauche à l'origine du repère, en millimètres : son fond avec
-// le fond perdu, ses éléments du fond vers le dessus, puis ses repères. Une étiquette a toujours
-// le contour de sa découpe, coins et fenêtre, dans la couleur de son texte : il se lit sur
-// son fond (SPECS § 2.3).
+// le fond perdu, ses éléments du fond vers le dessus, ses découpes, puis ses repères.
 export function drawPiece(
   document: PDFKit.PDFDocument,
   project: Project,
@@ -225,28 +258,12 @@ export function drawPiece(
     }
   }
   document.restore();
-  const sticker = project.stickerOf(piece);
-  if (sticker !== undefined) {
-    const outline = sticker.outline();
-    const contour = {
-      leftMm: 0,
-      topMm: 0,
-      widthMm,
-      heightMm,
-      radiusXMm: outline.cornerRadiusMm,
-      radiusYMm: outline.cornerRadiusMm,
-    };
-    document
-      .path(roundedRectanglePath(contour))
-      .path(roundedRectanglePath(outline.window))
-      .lineWidth(MARK_STROKE_MM)
-      .strokeColor(palette.secondary)
-      .stroke();
-  }
+  drawCutContours(document, project, piece, palette.secondary);
   if (context.cutMarks) {
     drawCutMarks(document, widthMm, heightMm);
   }
-  if (context.foldMarks && sticker === undefined) {
+  // une étiquette n'a pas de pli
+  if (context.foldMarks && project.stickerOf(piece) === undefined) {
     drawFoldMarks(document, project, widthMm);
   }
 }
