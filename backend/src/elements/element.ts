@@ -11,6 +11,12 @@ import type {
   StickerOutline,
 } from '../stickers/sticker-shape.js';
 import { visualDetailsOf } from '../visuals/visual-file.js';
+import {
+  linesOfData,
+  linesOfText,
+  type PrintedTexts,
+  type TextLine,
+} from './printed-lines.js';
 
 // Le contenu se tient à 3 mm des traits de coupe, des plis, du bord des trous de la J-card et de
 // la fenêtre des étiquettes (SPECS § 2.1).
@@ -359,6 +365,9 @@ export abstract class Element {
   // à demander de quelle nature il s'agit.
   abstract natureValues(): NatureValues;
 
+  // Les lignes qu'il imprime, dans la langue de l'export : chaque nature donne les siennes.
+  abstract printedLines(project: Project, printed: PrintedTexts): TextLine[];
+
   // Sa place et les valeurs de sa nature, d'un seul tenant : ce que le repository enregistre
   // et ce que l'API décrit au front.
   values(): ElementPlacement & NatureValues {
@@ -388,6 +397,11 @@ export class LinkedBlock extends Element {
 
   natureValues(): NatureValues {
     return { type: 'linked_block', displayedData: this.displayedData };
+  }
+
+  // La donnée du projet qu'il suit.
+  printedLines(project: Project, printed: PrintedTexts): TextLine[] {
+    return linesOfData(this.displayedData, project, printed);
   }
 }
 
@@ -446,6 +460,11 @@ export class Image extends Element {
       darkened: this._darkened,
     };
   }
+
+  // Une image n'écrit rien.
+  printedLines(): TextLine[] {
+    return [];
+  }
 }
 
 // Un texte libre, que l'utilisateur écrit lui-même ; un retour à la ligne le fait passer à la
@@ -474,5 +493,10 @@ export class Text extends Element {
 
   natureValues(): NatureValues {
     return { type: 'text', content: this._content };
+  }
+
+  // Son contenu, ligne à ligne.
+  printedLines(): TextLine[] {
+    return linesOfText(this._content);
   }
 }
