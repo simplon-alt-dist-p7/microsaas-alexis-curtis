@@ -553,6 +553,24 @@ describe('Les options des listes des titres', () => {
   });
 });
 
+describe('Le jeu typographique', () => {
+  it('change le jeu typographique de tout le projet', () => {
+    const project = buildProject(C60, []);
+
+    project.changeTypeSet({ typeSet: 'vermilion' });
+
+    expect(project.typeSet).toBe('vermilion');
+  });
+
+  it('garde son jeu typographique quand il n’en reçoit pas', () => {
+    const project = buildProject(C60, [], { typeSet: 'white' });
+
+    project.changeTypeSet({});
+
+    expect(project.typeSet).toBe('white');
+  });
+});
+
 // Un bloc titre posé sur cet emplacement, à cette ordonnée ; son numéro l'identifie.
 function titleBlockAt(
   number: number,

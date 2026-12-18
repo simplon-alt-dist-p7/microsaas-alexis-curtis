@@ -18,6 +18,7 @@ import {
   type InsertType,
   type PanelCount,
 } from './jcard-shape.js';
+import { TYPE_SETS, type TypeSet } from './type-set.js';
 
 // La longueur maximale des mentions : celle d'un texte libre (t_elements.text_content).
 const NOTES_MAX_LENGTH = 500;
@@ -40,7 +41,11 @@ export class UpdateProjectDto {
   @MaxLength(NOTES_MAX_LENGTH)
   jcardNotes?: string | null;
 
-  // la forme de la J-card : seules les valeurs que la base accepte
+  // le jeu typographique et la forme de la J-card : seules les valeurs que la base accepte
+  @ValidateIf(isSent)
+  @IsIn(TYPE_SETS)
+  typeSet?: TypeSet;
+
   @ValidateIf(isSent)
   @IsIn(INSERT_TYPES)
   insertType?: InsertType;

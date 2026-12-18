@@ -66,9 +66,9 @@ export class Project {
   readonly primaryColor: string;
   readonly secondaryColor: string;
   readonly accentColor: string;
-  readonly typeSet: TypeSet;
   // les réglages que l'utilisateur change à l'étape 2 : lisibles de partout, modifiables
   // seulement par les méthodes du projet
+  private _typeSet: TypeSet;
   private _jcardTitle: string;
   private _jcardNotes: string | null;
   private _insertType: InsertType;
@@ -92,7 +92,7 @@ export class Project {
     this.primaryColor = values.primaryColor;
     this.secondaryColor = values.secondaryColor;
     this.accentColor = values.accentColor;
-    this.typeSet = values.typeSet;
+    this._typeSet = values.typeSet;
     this._insertType = values.insertType;
     this._flapType = values.flapType;
     this._panelCount = values.panelCount;
@@ -122,6 +122,10 @@ export class Project {
   // Les éléments en lecture seule, du fond vers le dessus.
   get elements(): readonly Element[] {
     return this._elements;
+  }
+
+  get typeSet(): TypeSet {
+    return this._typeSet;
   }
 
   get jcardTitle(): string {
@@ -245,6 +249,14 @@ export class Project {
     }
     if (options.showDurations !== undefined) {
       this._showDurations = options.showDurations;
+    }
+  }
+
+  // Le jeu typographique de tout le projet, l'un des trois de Curtis (SPECS § 2.2) : les
+  // éléments s'impriment dans ses polices. Absent, il garde sa valeur.
+  changeTypeSet(changes: { typeSet?: TypeSet }): void {
+    if (changes.typeSet !== undefined) {
+      this._typeSet = changes.typeSet;
     }
   }
 

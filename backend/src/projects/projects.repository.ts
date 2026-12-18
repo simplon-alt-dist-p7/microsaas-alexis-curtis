@@ -333,6 +333,7 @@ export class ProjectsRepository {
           modificationDate: new Date(),
           jcardTitle: project.jcardTitle,
           jcardNotes: project.jcardNotes,
+          typeSet: project.typeSet,
           insertType: project.insertType,
           flapType: project.flapType,
           panelCount: project.panelCount,

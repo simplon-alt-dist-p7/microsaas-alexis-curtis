@@ -657,6 +657,7 @@ describe('Les projets', () => {
       title: 'Nuit blanche',
       jcardTitle: 'Nuit blanche',
       jcardNotes: null,
+      typeSet: 'dark',
       insertType: 'jcard',
       flapType: 'standard',
       panelCount: 3,
@@ -719,6 +720,7 @@ describe('Les projets', () => {
           title: true,
           jcardTitle: true,
           jcardNotes: true,
+          typeSet: true,
           insertType: true,
           flapType: true,
           panelCount: true,
@@ -776,6 +778,35 @@ describe('Les projets', () => {
         numberedTracklist: false,
         showDurations: false,
       });
+    });
+
+    it('change le jeu typographique du projet', async () => {
+      const { sessionToken, projectId } = await ownProject();
+
+      const response = await updateProject(sessionToken, projectId, {
+        typeSet: 'white',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ typeSet: 'white' });
+      expect(await savedSettings(projectId)).toMatchObject({
+        typeSet: 'white',
+      });
+    });
+
+    it('refuse un jeu typographique inconnu ou effacé, sans rien changer', async () => {
+      const { sessionToken, projectId } = await ownProject();
+      const invalidChanges = [
+        { typeSet: 'comic' },
+        { typeSet: 'Dark' },
+        { typeSet: null },
+      ];
+
+      for (const changes of invalidChanges) {
+        const response = await updateProject(sessionToken, projectId, changes);
+        expect(response.status, JSON.stringify(changes)).toBe(400);
+      }
+      expect(await savedSettings(projectId)).toEqual(SETTINGS_AT_CREATION);
     });
 
     it('ne change que les réglages envoyés', async () => {
