@@ -30,3 +30,20 @@
 .number {
   @include typography.mono-label-sm;
 }
+
+// Une étape qui mène à son écran : tout son emplacement est cliquable.
+.stepLink {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+.stepLink:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}

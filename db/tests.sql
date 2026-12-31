@@ -108,11 +108,15 @@ SELECT pg_temp.expect_rejected('un texte qui porte aussi un visuel (RG-27)',
                                 width_mm, height_mm, rotation_degrees, stack_rank, text_content, visual_file)
          VALUES (1, 99, 'text', 'label_a', 0, 0, 10, 10, 0, 99, 'Texte', 'visuel.webp')$sql$,
     't_elements_partition_ck');
+-- l'unicité des rangs n'est vérifiée qu'à la validation (migration deferrable_stack_rank) : ce
+-- test la vérifie tout de suite, la transaction étant annulée à la fin
+SET CONSTRAINTS t_elements_stack_rank_uk IMMEDIATE;
 SELECT pg_temp.expect_rejected('un rang d''empilement déjà pris dans le projet (RG-26)',
     $sql$INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x_mm, pos_y_mm,
                                 width_mm, height_mm, rotation_degrees, stack_rank, displayed_data)
          VALUES (1, 99, 'linked_block', 'label_a', 0, 0, 10, 10, 0, 1, 'title')$sql$,
     't_elements_stack_rank_uk');
+SET CONSTRAINTS t_elements_stack_rank_uk DEFERRED;
 SELECT pg_temp.expect_rejected('la suppression d''un format encore visé par un projet (RG-04)',
     $sql$DELETE FROM t_formats WHERE format_code = 'C60'$sql$,
     't_projects_id_format_fk');

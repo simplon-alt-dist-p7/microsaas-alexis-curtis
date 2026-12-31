@@ -68,6 +68,8 @@ export default function SideTrackList({
   onSideChanged,
 }: SideTrackListProps) {
   const t = useTranslations('Tracklist');
+  // « Se connecter » est commun aux étapes de l'éditeur
+  const tEditor = useTranslations('Editor');
   // Pendant l'envoi d'un déplacement, la liste montre déjà le titre à sa nouvelle place,
   // plutôt que de le faire revenir un instant à l'ancienne.
   const [pendingOrder, setPendingOrder] = useState<number[] | null>(null);
@@ -204,7 +206,7 @@ export default function SideTrackList({
       </p>
       {isUnauthorized && (
         <Link href="/login" className={styles.link}>
-          {t('signIn')}
+          {tEditor('signIn')}
         </Link>
       )}
     </div>

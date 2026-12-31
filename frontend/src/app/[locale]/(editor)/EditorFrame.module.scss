@@ -1,0 +1,221 @@
+@use '../../../styles/breakpoints' as *;
+@use '../../../styles/rem' as *;
+@use '../../../styles/typography';
+@use '../../../styles/visually-hidden' as *;
+
+// La barre du projet : 56 px sur un téléphone (M05), 72 px sur un grand écran (D03).
+.projectBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: rem(56);
+  padding: 0 var(--space-lg);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// Le retour à « Mes projets », puis le titre du projet. Le lien de la flèche fait déjà
+// 44 px de large : le titre le suit sans autre écart.
+.barStart {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+// Les préférences, puis « Suivant » sur un grand écran (maquette D04).
+.barEnd {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+// La flèche, sur un téléphone seulement ; « Curtis », le rail et « Suivant », sur un grand
+// écran.
+.mobileOnly {
+  display: contents;
+}
+
+.homeLink,
+.rail,
+.desktopOnly {
+  display: none;
+}
+
+@media (min-width: $desktop) {
+  .projectBar {
+    min-height: rem(72);
+    padding: 0 var(--space-xl);
+  }
+
+  .barStart {
+    gap: var(--space-md);
+  }
+
+  .mobileOnly {
+    display: none;
+  }
+
+  .rail {
+    display: block;
+  }
+
+  .desktopOnly {
+    display: contents;
+  }
+
+  // « Curtis », puis un filet qui le sépare du titre du projet (maquette D03).
+  .homeLink {
+    display: block;
+    padding-right: var(--space-md);
+    border-right: var(--stroke-hairline) solid var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+    @include typography.mono-label-md;
+  }
+
+  .homeLink:hover {
+    text-decoration: underline;
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+// Un titre long s'arrête en points de suspension, pour laisser sa place aux boutons de la
+// barre.
+.projectTitle {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-variant);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  @include typography.body-md-medium;
+}
+
+// L'en-tête de l'étape, le contenu, puis les boutons du bas, sur toute la hauteur de l'écran
+// moins la barre du haut (56 px et son filet).
+.main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100dvh - rem(57));
+}
+
+// Sur un grand écran, le contenu prend toute la hauteur sous la barre (72 px et son filet).
+@media (min-width: $desktop) {
+  .main {
+    grid-template-rows: 1fr;
+    min-height: calc(100dvh - rem(73));
+  }
+}
+
+.stepHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+// Sur un grand écran, le rail dit l'étape : l'en-tête n'est plus lu que par un lecteur
+// d'écran.
+@media (min-width: $desktop) {
+  .stepHeader {
+    @include visually-hidden;
+  }
+}
+
+.step {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.title {
+  margin: 0;
+  @include typography.headline;
+}
+
+// Cinq segments, un par étape : ceux des étapes atteintes sont foncés.
+.progress {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.segmentDone,
+.segmentToDo {
+  flex: 1;
+  height: rem(4);
+}
+
+.segmentDone {
+  background-color: var(--text-primary);
+}
+
+.segmentToDo {
+  background-color: var(--surface-high);
+}
+
+// Le contenu de l'étape. Sur un grand écran, chaque étape range le sien dans ses colonnes, sur
+// toute la hauteur : la grille étire son contenu.
+.body {
+  padding: var(--space-lg);
+}
+
+@media (min-width: $desktop) {
+  .body {
+    display: grid;
+    padding: 0;
+  }
+}
+
+// Le chargement et les refus, à la place du contenu.
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+@media (min-width: $desktop) {
+  .status {
+    padding: var(--space-2xl);
+  }
+}
+
+.statusText {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.statusMuted {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.statusAlert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+// Le bas de l'écran, toujours à portée de pouce : « Retour », puis « Suivant » (maquette :
+// StepNav).
+.stepNav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: rem(160) 1fr;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-background);
+}
+
+// Sur un grand écran, la barre du haut porte « Curtis », le rail et « Suivant » : les boutons
+// du bas laissent leur place.
+@media (min-width: $desktop) {
+  .stepNav {
+    display: none;
+  }
+}

@@ -1,15 +1,30 @@
 import type { Response } from 'express';
+import type { ElementPlacement, NatureValues } from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
+import type { FlapType, InsertType, PanelCount } from './jcard-shape.js';
 import { projectETag } from './project-version.js';
 import { Project } from './project.js';
 import type { ProjectCounts } from './projects.repository.js';
 import type { ProjectList } from './projects.service.js';
+import type { TypeSet } from './type-set.js';
 
 // Ce que l'API renvoie d'un projet : ce que l'écran affiche, sans son propriétaire.
 export type ProjectResponse = {
   id: number;
   title: string;
   format: { code: string; sideCapacitySeconds: number };
+  // la J-card : son titre imprimé, ses mentions, son jeu typographique, ses couleurs
+  // et les options de ses listes des titres
+  jcardTitle: string;
+  jcardNotes: string | null;
+  typeSet: TypeSet;
+  colors: { primary: string; secondary: string; accent: string };
+  // la forme de la J-card : son insert, son rabat et son nombre de volets
+  insertType: InsertType;
+  flapType: FlapType;
+  panelCount: PanelCount;
+  numberedTracklist: boolean;
+  showDurations: boolean;
   tracks: {
     // l'identifiant en base, stable d'une modification à l'autre : la clé du morceau pour le front.
     // Toujours renseigné ici, la liste venant d'être lue en base.
@@ -20,6 +35,14 @@ export type ProjectResponse = {
     durationSeconds: number;
     listeningSide: ListeningSide;
   }[];
+  // les éléments de la J-card et des étiquettes, du fond vers le dessus, avec leurs alertes :
+  // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou
+  elements: (ElementPlacement &
+    NatureValues & {
+      crossesFold: boolean;
+      leavesSafeArea: boolean;
+      lowResolution: boolean;
+    })[];
 };
 
 export function toProjectResponse(project: Project): ProjectResponse {
@@ -30,6 +53,15 @@ export function toProjectResponse(project: Project): ProjectResponse {
       code: project.format.code,
       sideCapacitySeconds: project.format.sideCapacitySeconds,
     },
+    jcardTitle: project.jcardTitle,
+    jcardNotes: project.jcardNotes,
+    typeSet: project.typeSet,
+    colors: { ...project.palette },
+    insertType: project.insertType,
+    flapType: project.flapType,
+    panelCount: project.panelCount,
+    numberedTracklist: project.numberedTracklist,
+    showDurations: project.showDurations,
     tracks: project.tracks.map((track) => ({
       id: track.id,
       position: track.position,
@@ -37,6 +69,12 @@ export function toProjectResponse(project: Project): ProjectResponse {
       artist: track.artist,
       durationSeconds: track.durationSeconds,
       listeningSide: track.listeningSide,
+    })),
+    elements: project.elements.map((element) => ({
+      ...element.values(),
+      crossesFold: element.crossesFold(project),
+      leavesSafeArea: element.leavesSafeArea(project),
+      lowResolution: element.isLowResolution(),
     })),
   };
 }
@@ -74,11 +112,7 @@ function toProjectSummary(project: Project): ProjectSummaryResponse {
     trackCount: project.tracks.length,
     totalDurationSeconds,
     isReady: project.isReady(),
-    colors: {
-      primary: project.primaryColor,
-      secondary: project.secondaryColor,
-      accent: project.accentColor,
-    },
+    colors: { ...project.palette },
   };
 }
 

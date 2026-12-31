@@ -9,9 +9,12 @@ import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
 import { AuthModule } from './auth/auth.module.js';
+import { ElementsModule } from './elements/elements.module.js';
 import { OriginGuard } from './auth/origin.guard.js';
 import { validateEnvironment } from './config/environment.js';
 import { HealthController } from './health.controller.js';
+import { LibraryModule } from './library/library.module.js';
+import { VisualsModule } from './visuals/visuals.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TracksModule } from './tracks/tracks.module.js';
@@ -34,6 +37,9 @@ const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
     AuthModule,
     ProjectsModule,
     TracksModule,
+    ElementsModule,
+    LibraryModule,
+    VisualsModule,
   ],
   controllers: [HealthController],
   providers: [

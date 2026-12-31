@@ -1,0 +1,53 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+@use '../../styles/visually-hidden' as *;
+
+// Une rangée de 48 px, la hauteur d'une cible tactile (maquette : OptionRow).
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: rem(48);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.body-md;
+}
+
+.checkbox {
+  @include visually-hidden;
+}
+
+// La case dessinée : un trait fin quand elle est vide, pleine quand elle est cochée.
+.box {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(24);
+  height: rem(24);
+  border: var(--stroke-hairline) solid var(--border-default);
+}
+
+.checkmark {
+  width: rem(10);
+  height: rem(7);
+  fill: none;
+  stroke: var(--text-inverse);
+  stroke-width: var(--stroke-thick);
+  visibility: hidden;
+}
+
+.row:has(:checked) .box {
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--text-primary);
+}
+
+.row:has(:checked) .checkmark {
+  visibility: visible;
+}
+
+// La vraie case est cachée : c'est son dessin qui montre le focus du clavier.
+.row:has(:focus-visible) .box {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}

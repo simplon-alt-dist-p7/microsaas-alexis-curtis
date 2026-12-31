@@ -1,6 +1,26 @@
+import {
+  type DisplayedData,
+  Element,
+  type ElementFrame,
+  Image,
+  LinkedBlock,
+  roundToHundredthMm,
+  type Surface,
+  Text,
+} from '../elements/element.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import { Track, type TrackDetails } from '../tracks/track.js';
 import { Format } from './format.js';
+import {
+  innerPanelsLengthMm,
+  jcardPanels,
+  type FlapType,
+  type InsertType,
+  type Panel,
+  type PanelCount,
+} from './jcard-shape.js';
+import { placeStartingElement, type Template } from './templates.js';
+import { TypeSet } from './type-set.js';
 
 // Les valeurs d'un projet, nommées : id et ownerId, deux nombres côte à côte,
 // ne peuvent pas être inversés par erreur.
@@ -12,18 +32,35 @@ export type ProjectValues = {
   // la version du projet : elle avance à chaque enregistrement
   modificationDate: Date;
   format: Format;
+  // le titre imprimé sur la J-card, et ses mentions (null tant qu'il n'y en a pas)
+  jcardTitle: string;
+  jcardNotes: string | null;
   // les couleurs de la J-card (#RRGGBB) : le fond, le texte, l'accent
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  typeSet: TypeSet;
+  // la forme de la J-card : son insert, son rabat et son nombre de volets
+  insertType: InsertType;
+  flapType: FlapType;
+  panelCount: PanelCount;
+  // les options de toutes les listes des titres imprimées
+  numberedTracklist: boolean;
+  showDurations: boolean;
   // les morceaux dans l'ordre de la liste
   tracks: Track[];
+  // les éléments de la J-card et des étiquettes, du fond vers le dessus
+  elements: Element[];
   // le nombre de PDF déjà exportés
   exportCount: number;
 };
 
+// Les trois couleurs de la J-card (#RRGGBB) : le fond, le texte et l'accent (RG-05).
+export type Palette = { primary: string; secondary: string; accent: string };
+
 // Un projet de mixtape. Lui seul modifie sa liste des titres, et il en garde les règles :
-// des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau.
+// des positions 1, 2, 3… sans trou, et une face d'écoute pour chaque morceau. Lui seul change
+// aussi les réglages de sa J-card.
 export class Project {
   readonly id: number;
   readonly ownerId: number;
@@ -31,10 +68,19 @@ export class Project {
   readonly creationDate: Date;
   readonly modificationDate: Date;
   readonly format: Format;
-  readonly primaryColor: string;
-  readonly secondaryColor: string;
-  readonly accentColor: string;
+  // les réglages que l'utilisateur change à l'étape 2 : lisibles de partout, modifiables
+  // seulement par les méthodes du projet
+  private _palette: Readonly<Palette>;
+  private _typeSet: TypeSet;
+  private _jcardTitle: string;
+  private _jcardNotes: string | null;
+  private _insertType: InsertType;
+  private _flapType: FlapType;
+  private _panelCount: PanelCount;
+  private _numberedTracklist: boolean;
+  private _showDurations: boolean;
   private _tracks: Track[];
+  private readonly _elements: Element[];
   private readonly exportCount: number;
 
   constructor(values: ProjectValues) {
@@ -44,11 +90,22 @@ export class Project {
     this.creationDate = values.creationDate;
     this.modificationDate = values.modificationDate;
     this.format = values.format;
-    this.primaryColor = values.primaryColor;
-    this.secondaryColor = values.secondaryColor;
-    this.accentColor = values.accentColor;
-    // une copie, pour que le tableau reçu ne soit pas partagé avec l'appelant
+    this._jcardTitle = values.jcardTitle;
+    this._jcardNotes = values.jcardNotes;
+    this._palette = {
+      primary: values.primaryColor,
+      secondary: values.secondaryColor,
+      accent: values.accentColor,
+    };
+    this._typeSet = values.typeSet;
+    this._insertType = values.insertType;
+    this._flapType = values.flapType;
+    this._panelCount = values.panelCount;
+    this._numberedTracklist = values.numberedTracklist;
+    this._showDurations = values.showDurations;
+    // des copies, pour que les tableaux reçus ne soient pas partagés avec l'appelant
     this._tracks = [...values.tracks];
+    this._elements = [...values.elements];
     this.exportCount = values.exportCount;
   }
 
@@ -65,6 +122,52 @@ export class Project {
   // La liste en lecture seule : elle ne change que par les méthodes du projet.
   get tracks(): readonly Track[] {
     return this._tracks;
+  }
+
+  // Les éléments en lecture seule, du fond vers le dessus.
+  get elements(): readonly Element[] {
+    return this._elements;
+  }
+
+  get palette(): Readonly<Palette> {
+    return this._palette;
+  }
+
+  get typeSet(): TypeSet {
+    return this._typeSet;
+  }
+
+  get jcardTitle(): string {
+    return this._jcardTitle;
+  }
+
+  get jcardNotes(): string | null {
+    return this._jcardNotes;
+  }
+
+  get insertType(): InsertType {
+    return this._insertType;
+  }
+
+  get flapType(): FlapType {
+    return this._flapType;
+  }
+
+  get panelCount(): PanelCount {
+    return this._panelCount;
+  }
+
+  // Les volets de sa J-card dépliée, de haut en bas : ils donnent ses plis et ses trous.
+  panels(): Panel[] {
+    return jcardPanels(this);
+  }
+
+  get numberedTracklist(): boolean {
+    return this._numberedTracklist;
+  }
+
+  get showDurations(): boolean {
+    return this._showDurations;
   }
 
   // Le morceau de cette position ; undefined s'il n'y en a pas, et le service répond 404.
@@ -124,6 +227,213 @@ export class Project {
     }
   }
 
+  // Le titre imprimé et les mentions, que les blocs liés affichent (RG-05). Un texte absent
+  // garde sa valeur.
+  changePrintedTexts(texts: {
+    jcardTitle?: string;
+    jcardNotes?: string | null;
+  }): void {
+    if (texts.jcardTitle !== undefined) {
+      this._jcardTitle = texts.jcardTitle;
+    }
+    if (texts.jcardNotes === undefined) {
+      return;
+    }
+    // des mentions vides ou faites d'espaces n'en sont pas : le projet n'en a plus
+    if (texts.jcardNotes === null || texts.jcardNotes.trim() === '') {
+      this._jcardNotes = null;
+      return;
+    }
+    this._jcardNotes = texts.jcardNotes;
+  }
+
+  // Les options de toutes les listes des titres imprimées, sur la J-card comme sur les
+  // étiquettes (RG-10). Une option absente garde sa valeur.
+  changeTracklistOptions(options: {
+    numberedTracklist?: boolean;
+    showDurations?: boolean;
+  }): void {
+    if (options.numberedTracklist !== undefined) {
+      this._numberedTracklist = options.numberedTracklist;
+    }
+    if (options.showDurations !== undefined) {
+      this._showDurations = options.showDurations;
+    }
+  }
+
+  // La palette change d'un bloc : une couleur de fond va avec le texte et l'accent qui s'y lisent
+  // (SPECS § 2.2). Absente, elle garde sa valeur.
+  changePalette(changes: { colors?: Palette }): void {
+    if (changes.colors !== undefined) {
+      this._palette = { ...changes.colors };
+    }
+  }
+
+  // Le jeu typographique de tout le projet, l'un des trois de Curtis (SPECS § 2.2) : les
+  // éléments s'impriment dans ses polices. Absent, il garde sa valeur.
+  changeTypeSet(changes: { typeSet?: TypeSet }): void {
+    if (changes.typeSet !== undefined) {
+      this._typeSet = changes.typeSet;
+    }
+  }
+
+  // Repart d'un modèle (SPECS § 2.2, RG-06) : sa palette, son jeu typographique et ses éléments de
+  // départ remplacent ceux de la J-card, au recto comme au verso ; rien ne distingue un élément de
+  // départ d'un élément ajouté. La forme et les options des listes restent, et les éléments se
+  // posent sous les volets intérieurs (RG-26). Les éléments des étiquettes restent, sous les nouveaux.
+  startFromTemplate(template: Template): void {
+    this._palette = { ...template.palette };
+    this._typeSet = template.typeSet;
+    const replacedElements = this.jcardElements();
+    // les éléments prennent les numéros qui suivent le plus grand, avant que les anciens ne
+    // partent : un numéro désigne toujours le même élément
+    const shiftMm = innerPanelsLengthMm(this._panelCount);
+    for (const element of template.elements) {
+      const frame = {
+        posXMm: element.posXMm,
+        posYMm: roundToHundredthMm(element.posYMm + shiftMm),
+        widthMm: element.widthMm,
+        heightMm: element.heightMm,
+        rotationDegrees: 0,
+      };
+      this._elements.push(
+        placeStartingElement(
+          element,
+          this.placementOfNewElement(element.surface, frame),
+        ),
+      );
+    }
+    for (const element of replacedElements) {
+      this.removeElement(element.number);
+    }
+  }
+
+  // L'élément de ce numéro ; undefined s'il n'y en a pas, et le service répond 404.
+  elementNumbered(number: number): Element | undefined {
+    return this._elements.find((element) => element.number === number);
+  }
+
+  // Pose une image au-dessus des autres éléments de la pièce, claire au départ.
+  addImage(surface: Surface, frame: ElementFrame, visualFile: string): void {
+    this._elements.push(
+      new Image(this.placementOfNewElement(surface, frame), visualFile, false),
+    );
+  }
+
+  hasImage(number: number): boolean {
+    return this.elementNumbered(number) instanceof Image;
+  }
+
+  changeImageDarkened(number: number, darkened: boolean): void {
+    const element = this.elementNumbered(number);
+    if (!(element instanceof Image)) {
+      throw new RangeError(`L'élément numéro ${number} n'est pas une image`);
+    }
+    element.changeDarkened(darkened);
+  }
+
+  // Pose un texte libre au-dessus des autres éléments de la pièce.
+  addText(surface: Surface, frame: ElementFrame, content: string): void {
+    this._elements.push(
+      new Text(this.placementOfNewElement(surface, frame), content),
+    );
+  }
+
+  // Pose un bloc lié au-dessus des autres : une même donnée peut s'afficher plusieurs fois
+  // (SPECS § 2.2).
+  addLinkedBlock(
+    surface: Surface,
+    frame: ElementFrame,
+    displayedData: DisplayedData,
+  ): void {
+    this._elements.push(
+      new LinkedBlock(
+        this.placementOfNewElement(surface, frame),
+        displayedData,
+      ),
+    );
+  }
+
+  // Seul un texte libre a un contenu à changer : celui d'un bloc lié suit le projet.
+  hasText(number: number): boolean {
+    return this.elementNumbered(number) instanceof Text;
+  }
+
+  changeTextContent(number: number, content: string): void {
+    const element = this.elementNumbered(number);
+    if (!(element instanceof Text)) {
+      throw new RangeError(`L'élément numéro ${number} n'est pas un texte`);
+    }
+    element.changeContent(content);
+  }
+
+  // Le cadre d'un élément : sa position, sa taille, sa rotation. Une cote absente garde la sienne.
+  changeElementFrame(
+    number: number,
+    frame: {
+      posXMm?: number;
+      posYMm?: number;
+      widthMm?: number;
+      heightMm?: number;
+      rotationDegrees?: number;
+    },
+  ): void {
+    const element = this._elements[this.indexOfElement(number)];
+    element.moveTo(
+      frame.posXMm ?? element.posXMm,
+      frame.posYMm ?? element.posYMm,
+    );
+    element.resizeTo(
+      frame.widthMm ?? element.widthMm,
+      frame.heightMm ?? element.heightMm,
+    );
+    element.rotateTo(frame.rotationDegrees ?? element.rotationDegrees);
+  }
+
+  // Passe un élément à ce rang d'empilement, 1 tout au fond : les autres se décalent d'un rang.
+  changeElementRank(number: number, stackRank: number): void {
+    const index = this.indexOfElement(number);
+    // vérifié avant de retirer l'élément : un refus laisse la pile intacte
+    if (stackRank < 1 || stackRank > this._elements.length) {
+      throw new RangeError(`Aucun rang ${stackRank} dans la pile`);
+    }
+    const [element] = this._elements.splice(index, 1);
+    this._elements.splice(stackRank - 1, 0, element);
+    this.renumberStackRanks();
+  }
+
+  removeElement(number: number): void {
+    this._elements.splice(this.indexOfElement(number), 1);
+    this.renumberStackRanks();
+  }
+
+  // La forme de la J-card (RG-07 à RG-09) : son insert, son rabat, son nombre de volets. Une
+  // valeur absente garde la sienne.
+  changeShape(shape: {
+    insertType?: InsertType;
+    flapType?: FlapType;
+    panelCount?: PanelCount;
+  }): void {
+    if (shape.insertType !== undefined) {
+      this._insertType = shape.insertType;
+    }
+    if (shape.flapType !== undefined) {
+      this._flapType = shape.flapType;
+    }
+    if (shape.panelCount !== undefined) {
+      this.changePanelCount(shape.panelCount);
+    }
+  }
+
+  // Retirer un volet qui porte un élément le ferait sortir de la J-card : ce retrait est
+  // refusé, pour que rien de la composition ne se perde sans que l'utilisateur l'ait décidé.
+  canHavePanelCount(panelCount: PanelCount): boolean {
+    const shiftMm = this.shiftForPanelCount(panelCount);
+    return this.jcardElements().every(
+      (element) => roundToHundredthMm(element.posYMm + shiftMm) >= 0,
+    );
+  }
+
   // La règle de répartition (US-05) : un morceau va sur la face A tant que la face B
   // est vide et qu'il tient encore sur la face A, sinon sur la face B. La liste garde ainsi
   // son ordre d'une face à l'autre, et la face A est remplie au plus près de sa capacité.
@@ -153,6 +463,69 @@ export class Project {
       }
     }
     return durationSeconds;
+  }
+
+  // Les volets intérieurs s'ajoutent au-dessus de la façade, et les positions comptent depuis le
+  // haut de la J-card dépliée (RG-26) : chaque élément de la J-card, au recto comme au verso,
+  // se décale d'autant pour rester sur son volet.
+  private changePanelCount(panelCount: PanelCount): void {
+    if (!this.canHavePanelCount(panelCount)) {
+      throw new RangeError(
+        `Des éléments sont posés sur les volets retirés (${panelCount} volets)`,
+      );
+    }
+    const shiftMm = this.shiftForPanelCount(panelCount);
+    for (const element of this.jcardElements()) {
+      element.moveTo(
+        element.posXMm,
+        roundToHundredthMm(element.posYMm + shiftMm),
+      );
+    }
+    this._panelCount = panelCount;
+  }
+
+  // De combien les éléments de la J-card descendent (ou remontent, si c'est négatif).
+  private shiftForPanelCount(panelCount: PanelCount): number {
+    return (
+      innerPanelsLengthMm(panelCount) - innerPanelsLengthMm(this._panelCount)
+    );
+  }
+
+  private jcardElements(): Element[] {
+    return this._elements.filter((element) => element.isOnJcard());
+  }
+
+  // Un nouvel élément prend le numéro qui suit le plus grand : deux éléments n'ont jamais le même
+  // numéro. Il prend aussi le rang le plus haut : il se pose au-dessus des autres.
+  private placementOfNewElement(surface: Surface, frame: ElementFrame) {
+    let lastNumber = 0;
+    for (const element of this._elements) {
+      lastNumber = Math.max(lastNumber, element.number);
+    }
+    return {
+      number: lastNumber + 1,
+      surface,
+      ...frame,
+      stackRank: this._elements.length + 1,
+    };
+  }
+
+  // Comme pour les morceaux : sans ce contrôle, un numéro inconnu donnerait l'indice -1.
+  private indexOfElement(number: number): number {
+    const index = this._elements.findIndex(
+      (element) => element.number === number,
+    );
+    if (index === -1) {
+      throw new RangeError(`Aucun élément numéro ${number}`);
+    }
+    return index;
+  }
+
+  // Les éléments sont rangés du fond vers le dessus : leurs rangs suivent, 1, 2, 3… sans trou.
+  private renumberStackRanks(): void {
+    for (const [index, element] of this._elements.entries()) {
+      element.changeStackRank(index + 1);
+    }
   }
 
   // Sans ce contrôle, une position inconnue donnerait l'indice -1,

@@ -3,7 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import type { Project, ProjectTrack } from '../../project';
-import { apiReplies, NUIT_BLANCHE, trackOf } from './fixtures';
+import { apiReplies, NUIT_BLANCHE, trackOf } from '../../fixtures';
 import Tracklist from './Tracklist';
 
 // Un titre s'ouvre sur place, dans la liste de l'étape : il se teste dans l'écran entier.

@@ -1,0 +1,85 @@
+@use '../../styles/rem' as *;
+@use '../../styles/typography';
+@use '../../styles/visually-hidden' as *;
+
+// Les cases côte à côte, de même largeur.
+.choices {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+// Une case par valeur ; la case choisie passe en foncé (maquettes M04 et D04).
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0;
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--text-primary);
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// État désactivé de la maquette, comme un bouton : lisible, à 38 % d'opacité.
+.choice:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.radio {
+  @include visually-hidden;
+}
+
+.name {
+  @include typography.mono-data;
+}
+
+.detail {
+  color: var(--text-muted);
+}
+
+.choice:has(:checked) .detail {
+  color: inherit;
+}
+
+// Un formulaire (M04) : des cases de 76 px, le détail dans la police du texte.
+.form {
+  gap: var(--space-md);
+}
+
+.form .choice {
+  min-height: rem(76);
+}
+
+.form .detail {
+  @include typography.label-md;
+}
+
+// Les réglages (D04) : des cases de 64 px, le détail en petites capitales à chasse fixe.
+.settings {
+  gap: var(--space-sm);
+}
+
+.settings .choice {
+  min-height: rem(64);
+}
+
+.settings .detail {
+  @include typography.mono-label-xs;
+}

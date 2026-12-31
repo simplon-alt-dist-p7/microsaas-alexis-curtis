@@ -1,0 +1,759 @@
+@use '../../../../../styles/breakpoints' as *;
+@use '../../../../../styles/rem' as *;
+@use '../../../../../styles/typography';
+@use '../../../../../styles/visually-hidden' as *;
+
+// Sur un téléphone, la J-card, ses éléments, puis ses réglages (M06). Sur un grand écran, les
+// éléments à gauche (300 px), la J-card au centre et les réglages à droite (320 px), comme D04.
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+// La bascule recto / verso, puis la J-card. Sur un téléphone, la J-card prend la largeur de
+// l'écran ; sur un grand écran, elle se centre sur un fond plus soutenu, comme posée sur une table.
+.previewArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+@media (min-width: $desktop) {
+  .layout {
+    display: grid;
+    grid-template-columns: rem(300) minmax(0, 1fr) rem(320);
+    gap: 0;
+  }
+
+  .elementsColumn {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-xl);
+    border-right: var(--stroke-hairline) solid var(--border-subtle);
+  }
+
+  .previewArea {
+    justify-content: center;
+    padding: var(--space-2xl);
+    background-color: var(--surface-container);
+  }
+
+  .settings {
+    padding: var(--space-xl);
+    border-left: var(--stroke-hairline) solid var(--border-subtle);
+  }
+}
+
+// La J-card et sa légende ; 550 px au plus, sa largeur dans la maquette D04.
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: rem(550);
+  margin: 0;
+}
+
+// Sur un grand écran, la J-card dépliée tient en entier sous la barre (72 px), dans les marges
+// de sa zone, avec sa légende : sa largeur suit sa longueur, qui va de 90 à 268 mm.
+@media (min-width: $desktop) {
+  .figure {
+    max-width: min(
+      rem(550),
+      calc(
+        (100dvh - rem(72) - 2 * var(--space-2xl) - rem(48)) *
+          var(--jcard-aspect)
+      )
+    );
+  }
+}
+
+// Un filet autour de la J-card la détache du fond, en thème sombre surtout (maquette D04b).
+.preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// Le texte de la J-card : ni ligature ni variante contextuelle, comme dans le PDF, et ses
+// espaces gardés tels quels (les deux espaces entre le numéro et le titre d'un morceau).
+.preview text {
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+
+.caption {
+  color: var(--text-muted);
+  text-align: center;
+  @include typography.mono-label-sm;
+}
+
+// La colonne « Configuration » : son titre, puis un groupe par réglage (D04).
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.settingsTitle {
+  margin: 0;
+  @include typography.title;
+}
+
+// Les onglets « Modèle » et « Fond » (D04) : chacun la moitié de la colonne, un trait jaune de
+// 3 px sous l'onglet ouvert, en retrait de 16 px de chaque côté.
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tab {
+  position: relative;
+  min-height: rem(44);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  @include typography.mono-label-sm;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--text-primary);
+}
+
+.tab[aria-selected='true']::after {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: 0;
+  left: var(--space-lg);
+  height: 3px;
+  background-color: var(--accent-mustard);
+  content: '';
+}
+
+// Un panneau d'onglet range ses réglages comme la colonne ; caché, il ne prend aucune place.
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.tabPanel[hidden] {
+  display: none;
+}
+
+// Les messages suivent les champs sans écart automatique : vides, ils ne prennent pas de place.
+.printedTexts {
+  display: flex;
+  flex-direction: column;
+}
+
+.settingsFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.settingsGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settingsLabel {
+  margin-bottom: var(--space-md);
+  padding: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-sm;
+}
+
+.optionRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+// « Repartir d'un modèle » (D04) : trois vignettes de 84 px de haut, à 8 px l'une de l'autre,
+// aux couleurs du modèle : son fond, son accent en trait, son nom en bas, dans son texte.
+.templates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  min-height: rem(84);
+  padding: var(--space-sm);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  @include typography.mono-label-xs;
+}
+
+.templateAccent {
+  width: rem(32);
+  height: rem(5);
+}
+
+// La fenêtre qui demande de confirmer un départ d'un modèle, au centre de l'écran, sur un voile.
+.confirm {
+  width: rem(400);
+  max-width: calc(100% - 2 * var(--space-lg));
+  padding: 0;
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+}
+
+.confirm::backdrop {
+  background-color: var(--surface-scrim);
+}
+
+.confirmContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.confirmTitle {
+  margin: 0;
+  @include typography.title;
+}
+
+.confirmText {
+  margin: 0;
+  @include typography.body-md;
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+// Les couleurs de fond (D04a) : cinq pastilles de 44 px de haut, à 8 px l'une de l'autre. Le
+// fond de chacune vient de sa palette ; un filet l'entoure, épais sur la pastille choisie.
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  cursor: pointer;
+}
+
+.swatch:has(:checked) {
+  border: var(--stroke-thick) solid var(--text-primary);
+}
+
+// Le bouton radio est caché : c'est la pastille qui montre le focus du clavier.
+.swatch:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.swatchName {
+  @include visually-hidden;
+}
+
+// La coche de la pastille choisie, dans la couleur du texte de sa palette : 2 px de trait.
+.swatchCheck {
+  width: rem(16);
+  height: rem(11);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  visibility: hidden;
+}
+
+.swatch:has(:checked) .swatchCheck {
+  visibility: visible;
+}
+
+.settingsAlert {
+  margin: 0;
+  color: var(--text-alert);
+  @include typography.body-md;
+}
+
+.settingsAlert:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.settingsLink {
+  margin-top: var(--space-sm);
+  color: var(--text-accent);
+  text-decoration: none;
+  @include typography.body-md;
+}
+
+.settingsStatus {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.body-md;
+}
+
+.settingsStatus:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.settingsHint {
+  margin: var(--space-sm) 0 0;
+  color: var(--text-muted);
+  @include typography.label-md;
+}
+
+// La liste des éléments, du dessus vers le fond (D04) : une ligne par élément, qui le sélectionne.
+.elementList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Un bloc, et non une boîte flexible : le nom, le séparateur et le volet s'écoulent comme une
+// seule ligne de texte, qui passe à la ligne si elle est longue.
+.elementButton {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: rem(44);
+  padding: var(--space-md) var(--space-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.elementPanel {
+  color: var(--text-muted);
+}
+
+// Une ligne : la poignée, puis le bouton qui sélectionne l'élément.
+.elementItem {
+  display: flex;
+  align-items: center;
+}
+
+// La ligne déplacée passe au-dessus des autres : un fond les cache, un trait l'en détache.
+.elementItem[data-dragging] {
+  position: relative;
+  z-index: 1;
+  outline: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+}
+
+.dragHandle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(44);
+  height: rem(44);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+// Trois traits de 10 × 2 px, la poignée des lignes de la maquette D04.
+.dragIcon {
+  width: rem(12);
+  height: rem(10);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.elementButton[aria-pressed='true'] {
+  background-color: var(--surface-container);
+}
+
+// Le contour du focus, tracé dans la ligne : la colonne ne le coupe pas.
+.elementButton:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+// Un élément de l'aperçu se sélectionne d'un clic.
+.previewElement {
+  cursor: pointer;
+}
+
+// L'élément sélectionné : sa position et sa taille en deux colonnes, puis sa rotation et ses
+// deux quarts de tour, puis ses actions (D04, M06c).
+.selectedElement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.properties {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.frameFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-md);
+}
+
+.rotationRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--space-sm);
+}
+
+.turnButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: rem(48);
+  padding: 0 var(--space-md);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.turnButton:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.rotateIcon {
+  width: rem(16);
+  height: rem(16);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.propertiesActions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.propertiesActions > * {
+  flex: 1;
+}
+
+// Sur un téléphone : le bouton qui ouvre la liste des éléments (M06), puis la liste.
+.elementsMobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.listToggle {
+  min-height: rem(48);
+  padding: 0 var(--space-lg);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.listToggle:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// La feuille basse de l'élément sélectionné (M06c) : une fenêtre modale collée au bas de
+// l'écran, sur un voile.
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+}
+
+// La feuille reçoit le focus à l'ouverture, mais n'est pas un contrôle : son trait la signale.
+.sheet:focus-visible {
+  outline: none;
+}
+
+.sheet::backdrop {
+  background-color: var(--surface-scrim);
+}
+
+.sheetContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+// « Recto | Verso » (D04) : deux cases côte à côte, la face affichée en foncé.
+.surfaceToggle {
+  display: grid;
+  grid-template-columns: repeat(2, rem(120));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.surfaceChoice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-thick) solid var(--text-primary);
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.surfaceChoice:has(:checked) {
+  background-color: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.surfaceChoice:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+// Le bouton radio est caché : c'est la case qui montre le focus du clavier.
+.radio {
+  @include visually-hidden;
+}
+
+// « + Texte » (D04) : une action discrète, puis le choix de ce qu'on pose.
+// « + Texte » et « + Image » (D04, D04a) : leurs boutons sur une ligne, le choix ouvert en
+// dessous, sur toute la largeur. Chaque menu prête ses morceaux à cette grille.
+.addTools {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: var(--space-md);
+  align-items: start;
+}
+
+.addMenu {
+  display: contents;
+}
+
+.addTools .addButton {
+  grid-row: 1;
+}
+
+.addTools .addOptions,
+.addTools .library,
+.addTools .settingsAlert {
+  grid-column: 1 / -1;
+}
+
+.addButton {
+  min-height: rem(44);
+  padding: 0 var(--space-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-accent);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.addButton:focus-visible,
+.addOption:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+.addOptions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  list-style: none;
+}
+
+.addOption {
+  width: 100%;
+  min-height: rem(44);
+  padding: 0 var(--space-md);
+  border: 0;
+  background-color: var(--surface-lowest);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.body-md;
+}
+
+.addOption:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+// Sur un téléphone, « Éléments » au bout de la ligne de « + Texte » et « + Image » (M06).
+.mobileTools .listToggle {
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+
+// La bibliothèque commune, ouverte par « + Image » : ses dessins par nature, trois par ligne,
+// chacun dans les couleurs du projet.
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  background-color: var(--surface-lowest);
+}
+
+.libraryTitle {
+  margin: 0;
+  color: var(--text-primary);
+  @include typography.body-md-medium;
+}
+
+.libraryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.libraryKind {
+  margin: 0;
+  color: var(--text-muted);
+  @include typography.mono-label-xs;
+}
+
+.libraryItems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libraryItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  @include typography.label-md;
+}
+
+.libraryItem:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+// « Déposer un visuel » : un bouton au trait, le vrai champ de fichier caché dessous.
+.depositButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: rem(44);
+  border: var(--stroke-thick) solid var(--text-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+  @include typography.mono-label-md;
+}
+
+.depositButton:has(:focus-visible) {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.depositButton:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.libraryPreview {
+  width: 100%;
+  height: rem(48);
+  object-fit: contain;
+  padding: var(--space-xs);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+}
+
+// Les alertes : dans la ligne d'un élément, puis en phrases dans son panneau.
+.elementAlert {
+  color: var(--text-alert);
+}
+
+.alertList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  color: var(--text-alert);
+  list-style: none;
+  @include typography.body-md;
+}
+
+// Sous les tirets d'un élément signalé, un trait plein de la couleur du texte de la J-card : le
+// cadre se voit sur tous les fonds, même vermillon ou olive, proches du rouge des alertes.
+.flaggedHalo {
+  fill: none;
+  stroke-width: 0.8;
+}
+
+// Un élément à signaler, entouré dans l'aperçu, en tirets de la couleur des alertes.
+.flaggedFrame {
+  fill: none;
+  stroke: var(--state-error);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.5 1;
+}

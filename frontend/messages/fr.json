@@ -143,10 +143,6 @@
     "signOutFailed": "La déconnexion n’a pas abouti. Réessaie dans un instant."
   },
   "Tracklist": {
-    "title": "Liste des titres",
-    "step": "Étape {step} / {stepCount}",
-    "backToProjects": "Mes projets",
-    "back": "Retour",
     "sidesLabel": "Faces de la cassette",
     "sides": {
       "A": "Face A",
@@ -159,12 +155,6 @@
     "emptyTitle": "Aucun titre pour l’instant",
     "emptyText": "Ajoute tes titres un par un.",
     "emptySide": "Aucun titre sur cette face",
-    "loading": "Chargement du projet…",
-    "notFound": "Ce projet est introuvable.",
-    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
-    "signIn": "Se connecter",
-    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
-    "retry": "Réessayer",
     "addTrack": "Ajouter un titre",
     "trackTitle": "Titre",
     "artist": "Artiste",
@@ -217,6 +207,210 @@
       "export": "Export"
     },
     "home": "Curtis",
-    "homeTarget": "Mes projets"
+    "homeTarget": "Mes projets",
+    "step": "Étape {step} / {stepCount}",
+    "backToProjects": "Mes projets",
+    "back": "Retour",
+    "loading": "Chargement du projet…",
+    "notFound": "Ce projet est introuvable.",
+    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
+    "signIn": "Se connecter",
+    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
+    "retry": "Réessayer",
+    "next": "Suivant"
+  },
+  "Jcard": {
+    "previewLabel": "Recto de la J-card",
+    "caption": "{insert, select, ucard {U-card dépliée} other {J-card dépliée}} · {width} × {length} mm · {panelCount} volets",
+    "printed": {
+      "sideHeading": "Face {side}",
+      "sideDuration": "{count, plural, =0 {Aucun titre} one {# titre} other {# titres}} · {duration}"
+    },
+    "settings": {
+      "title": "Configuration",
+      "jcardTitle": "Titre imprimé",
+      "jcardTitleHint": "Un retour à la ligne l’imprime sur deux lignes.",
+      "jcardNotes": "Mentions",
+      "tracklistOptions": "Options de la liste",
+      "numberedTracklist": "Numéroter les titres",
+      "showDurations": "Afficher les durées",
+      "saved": "Enregistré.",
+      "insertType": "Type d’insert",
+      "insertTypes": {
+        "jcard": {
+          "name": "J-card",
+          "detail": "Rabat replié"
+        },
+        "ucard": {
+          "name": "U-card",
+          "detail": "Dos plein, percé"
+        }
+      },
+      "ucardHint": "Réservée aux boîtiers sans ergots : vérifie le tien avant d’imprimer.",
+      "flapType": "Rabat arrière",
+      "flapTypes": {
+        "standard": "Standard",
+        "short": "Court"
+      },
+      "noFlapHint": "Une U-card n’a pas de rabat : son dos est plein.",
+      "shortFlapHint": "Vérifie le creux de rabat de ton boîtier avant d’imprimer.",
+      "panelCount": "Nombre de volets",
+      "panels": "{count} volets",
+      "lengthMm": "{length} mm",
+      "typeSet": "Jeu typographique",
+      "typeSets": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      },
+      "tabs": {
+        "template": "Modèle",
+        "background": "Fond"
+      },
+      "restart": {
+        "title": "Repartir d’un modèle",
+        "confirmTitle": "Repartir du modèle {template} ?",
+        "confirmText": "La J-card reprend les éléments de départ, la palette et le jeu typographique du modèle : tes éléments du recto et du verso sont remplacés. La forme et les options de la liste ne changent pas.",
+        "cancel": "Annuler",
+        "confirm": "Repartir"
+      },
+      "templates": {
+        "dark": "Sombre",
+        "white": "Blanc",
+        "vermilion": "Vermillon"
+      },
+      "backgroundColor": "Couleur de fond",
+      "backgrounds": {
+        "ink": "Noir",
+        "paper": "Blanc",
+        "mustard": "Jaune",
+        "vermilion": "Vermillon",
+        "olive": "Olive"
+      }
+    },
+    "errors": {
+      "jcardTitleRequired": "Le titre imprimé est obligatoire",
+      "jcardTitleTooLong": "100 caractères au plus",
+      "jcardNotesTooLong": "500 caractères au plus",
+      "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
+      "editConflict": "Le projet a changé sur un autre appareil : vérifie la J-card, puis recommence.",
+      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
+      "panelsInUse": "Des éléments sont posés sur les volets à retirer : déplace-les ou supprime-les d’abord."
+    },
+    "elements": {
+      "title": "Éléments",
+      "names": {
+        "title": "Titre",
+        "notes": "Mentions",
+        "tracklist_a": "Liste des titres",
+        "tracklist_b": "Liste des titres",
+        "duration_a": "Durée",
+        "duration_b": "Durée",
+        "text": "Texte",
+        "image": "Image",
+        "uploadedVisual": "Visuel déposé"
+      },
+      "selected": "Élément sélectionné · {name}",
+      "x": "X",
+      "y": "Y",
+      "width": "Largeur",
+      "height": "Hauteur",
+      "rotation": "Rotation",
+      "rotateLeft": "Pivoter de 90° vers la gauche",
+      "rotateRight": "Pivoter de 90° vers la droite",
+      "remove": "Supprimer",
+      "done": "Terminé",
+      "removed": "« {name} » est supprimé.",
+      "errors": {
+        "lengthInvalid": "Écris une longueur en millimètres, par exemple 12,5",
+        "sizeZero": "La taille doit dépasser 0 mm",
+        "tooLarge": "9 999,99 mm au plus",
+        "angleInvalid": "Écris un angle entre 0 et 359,99°",
+        "contentRequired": "Le texte est obligatoire",
+        "contentTooLong": "500 caractères au plus"
+      },
+      "drag": {
+        "roleDescription": "poignée",
+        "handle": "Déplacer « {name} »",
+        "instructions": "Pour passer un élément devant ou derrière les autres, appuie sur Espace ou Entrée sur sa poignée, puis sur les flèches haut et bas : en haut de la liste, il passe devant. Appuie de nouveau sur Espace ou Entrée pour le poser, ou sur Échap pour annuler.",
+        "start": "« {name} » pris, place {place} sur {count}.",
+        "over": "« {name} » à la place {place} sur {count}.",
+        "end": "« {name} » posé à la place {place} sur {count}.",
+        "cancel": "Déplacement annulé : « {name} » reste à sa place."
+      },
+      "content": "Texte",
+      "darkened": "Assombrir pour garder le titre lisible"
+    },
+    "panels": {
+      "inner": "Volet intérieur",
+      "front": "Façade",
+      "spine": "Dos",
+      "flap": "Rabat",
+      "back": "Dos plein"
+    },
+    "backPreviewLabel": "Verso de la J-card",
+    "surface": {
+      "legend": "Face de la J-card",
+      "jcard_front": "Recto",
+      "jcard_back": "Verso"
+    },
+    "add": {
+      "title": "Ajouter",
+      "text": "+ Texte",
+      "newText": "Nouveau texte",
+      "options": {
+        "text": "Texte libre",
+        "title": "Titre",
+        "notes": "Mentions",
+        "tracklist_a": "Liste des titres · face A",
+        "tracklist_b": "Liste des titres · face B",
+        "duration_a": "Durée · face A",
+        "duration_b": "Durée · face B"
+      },
+      "image": "+ Image",
+      "library": "Bibliothèque commune",
+      "libraryLoading": "Ouverture de la bibliothèque…",
+      "libraryFailed": "La bibliothèque n’a pas pu s’ouvrir. Réessaie dans un instant.",
+      "myVisuals": "Mes visuels",
+      "myVisualsDetail": "JPG ou PNG · 5 Mo maximum",
+      "deposit": "Déposer un visuel",
+      "depositing": "Dépôt en cours…",
+      "visualsLoading": "Lecture de tes visuels…",
+      "visualsFailed": "Tes visuels n’ont pas pu être lus. Réessaie dans un instant.",
+      "visualNumber": "Visuel {number}",
+      "errors": {
+        "tooHeavy": "Ce fichier dépasse 5 Mo : choisis-en un plus léger.",
+        "notJpegOrPng": "Seuls les JPG et les PNG sont acceptés.",
+        "depositFailed": "Le visuel n’a pas pu être déposé. Réessaie dans un instant."
+      }
+    },
+    "alerts": {
+      "crossesFold": "à cheval sur un pli",
+      "leavesSafeArea": "trop près d’un bord",
+      "textTooSmall": "texte trop petit",
+      "crossesFoldHelp": "Cet élément est à cheval sur un pli : une partie s’imprimera sur l’autre volet.",
+      "leavesSafeAreaHelp": "Cet élément est à moins de 3 mm d’un bord, d’un pli ou d’un trou : il risque d’être coupé ou plié.",
+      "textTooSmallHelp": "Ce texte s’imprimera en moins de 5 pt, trop petit pour être lu : agrandis son cadre ou raccourcis-le.",
+      "lowResolution": "définition trop faible",
+      "lowResolutionHelp": "Ce visuel s’imprimera sous 300 dpi, flou : réduis son cadre ou dépose une image plus grande."
+    },
+    "library": {
+      "kinds": {
+        "shape": "Formes",
+        "motif": "Motifs",
+        "badge": "Badges"
+      },
+      "names": {
+        "bar": "Barre",
+        "circle": "Cercle",
+        "star": "Étoile",
+        "stripes": "Rayures",
+        "halftone": "Trame",
+        "grain": "Grain",
+        "mixtape": "Mixtape",
+        "side-a": "Face A",
+        "side-b": "Face B"
+      }
+    }
   }
 }

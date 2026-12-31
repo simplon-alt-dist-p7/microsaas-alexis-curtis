@@ -1,12 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  type Element,
+  Image,
+  isDisplayedData,
+  isSurface,
+  LinkedBlock,
+  Text,
+} from '../elements/element.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isListeningSide } from '../tracks/listening-side.js';
 import { Track } from '../tracks/track.js';
 import { Format } from './format.js';
+import { isFlapType, isInsertType, isPanelCount } from './jcard-shape.js';
 import { type ProjectFilter } from './project-filter.js';
-import { NEW_PROJECT_SETTINGS, NEW_STICKER_SETTINGS } from './new-project.js';
+import {
+  NEW_PROJECT_SETTINGS,
+  NEW_STICKER_SETTINGS,
+  newProjectElements,
+} from './new-project.js';
 import { Project } from './project.js';
+import { isTypeSet } from './type-set.js';
 
 export type NewProject = {
   ownerId: number;
@@ -15,8 +29,8 @@ export type NewProject = {
   creationDate: Date;
 };
 
-// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les couleurs
-// de sa J-card, sa liste dans l'ordre et le nombre de ses exports.
+// Les colonnes d'un projet dont le domaine a besoin : le projet, son format, les réglages de
+// sa J-card, sa liste dans l'ordre, ses éléments du fond vers le dessus et le nombre de ses exports.
 const PROJECT_COLUMNS = {
   id: true,
   ownerId: true,
@@ -24,9 +38,17 @@ const PROJECT_COLUMNS = {
   creationDate: true,
   modificationDate: true,
   format: { select: { code: true, sideCapacitySeconds: true } },
+  jcardTitle: true,
+  jcardNotes: true,
   primaryColor: true,
   secondaryColor: true,
   accentColor: true,
+  typeSet: true,
+  insertType: true,
+  flapType: true,
+  panelCount: true,
+  numberedTracklist: true,
+  showDurations: true,
   tracks: {
     select: {
       id: true,
@@ -37,6 +59,24 @@ const PROJECT_COLUMNS = {
       listeningSide: true,
     },
     orderBy: { position: 'asc' },
+  },
+  elements: {
+    select: {
+      number: true,
+      type: true,
+      surface: true,
+      posXMm: true,
+      posYMm: true,
+      widthMm: true,
+      heightMm: true,
+      rotationDegrees: true,
+      stackRank: true,
+      displayedData: true,
+      content: true,
+      visualFile: true,
+      darkened: true,
+    },
+    orderBy: { stackRank: 'asc' },
   },
   _count: { select: { exports: true } },
 } as const;
@@ -50,6 +90,23 @@ type TrackRow = {
   listeningSide: string;
 };
 
+// Les cotes sont des décimaux en base (numeric) : Prisma les rend en Decimal, pas en nombre.
+type ElementRow = {
+  number: number;
+  type: string;
+  surface: string;
+  posXMm: Prisma.Decimal;
+  posYMm: Prisma.Decimal;
+  widthMm: Prisma.Decimal;
+  heightMm: Prisma.Decimal;
+  rotationDegrees: Prisma.Decimal;
+  stackRank: number;
+  displayedData: string | null;
+  content: string | null;
+  visualFile: string | null;
+  darkened: boolean | null;
+};
+
 type ProjectRow = {
   id: number;
   ownerId: number;
@@ -57,10 +114,19 @@ type ProjectRow = {
   creationDate: Date;
   modificationDate: Date;
   format: { code: string; sideCapacitySeconds: number };
+  jcardTitle: string;
+  jcardNotes: string | null;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  typeSet: string;
+  insertType: string;
+  flapType: string;
+  panelCount: number;
+  numberedTracklist: boolean;
+  showDurations: boolean;
   tracks: TrackRow[];
+  elements: ElementRow[];
   _count: { exports: number };
 };
 
@@ -95,8 +161,81 @@ function toTrack(row: TrackRow): Track {
   });
 }
 
-// Traduit un projet lu en base, avec son format et sa liste, en objet du domaine.
+// Écrit les éléments d'un projet dans une transaction : ceux qu'il n'a plus sont supprimés, les
+// autres créés s'ils sont nouveaux ou mis à jour, chacun désigné par son numéro. L'unicité des
+// rangs n'est vérifiée qu'à la fin de la transaction (migration deferrable_stack_rank).
+async function writeElements(
+  transaction: Prisma.TransactionClient,
+  project: Project,
+): Promise<void> {
+  const keptNumbers = project.elements.map((element) => element.number);
+  await transaction.element.deleteMany({
+    where: { projectId: project.id, number: { notIn: keptNumbers } },
+  });
+  for (const element of project.elements) {
+    const values = element.values();
+    await transaction.element.upsert({
+      where: {
+        projectId_number: { projectId: project.id, number: element.number },
+      },
+      create: { projectId: project.id, ...values },
+      update: values,
+      select: { id: true },
+    });
+  }
+}
+
+// Traduit une ligne de t_elements en objet du domaine, selon sa nature : un bloc lié, un texte ou
+// une image.
+function toElement(row: ElementRow): Element {
+  if (!isSurface(row.surface)) {
+    throw new Error(`Emplacement inconnu : ${row.surface}`);
+  }
+  const placement = {
+    number: row.number,
+    surface: row.surface,
+    posXMm: row.posXMm.toNumber(),
+    posYMm: row.posYMm.toNumber(),
+    widthMm: row.widthMm.toNumber(),
+    heightMm: row.heightMm.toNumber(),
+    rotationDegrees: row.rotationDegrees.toNumber(),
+    stackRank: row.stackRank,
+  };
+  if (
+    row.type === 'linked_block' &&
+    row.displayedData !== null &&
+    isDisplayedData(row.displayedData)
+  ) {
+    return new LinkedBlock(placement, row.displayedData);
+  }
+  if (row.type === 'text' && row.content !== null) {
+    return new Text(placement, row.content);
+  }
+  if (
+    row.type === 'image' &&
+    row.visualFile !== null &&
+    row.darkened !== null
+  ) {
+    return new Image(placement, row.visualFile, row.darkened);
+  }
+  throw new Error(`Élément de nature inconnue : ${row.type}`);
+}
+
+// Traduit un projet lu en base, avec son format, sa liste et ses éléments, en objet du domaine.
 function toProject(row: ProjectRow): Project {
+  // la base n'accepte que les trois jeux : cette vérification le rend visible à TypeScript
+  if (!isTypeSet(row.typeSet)) {
+    throw new Error(`Jeu typographique inconnu : ${row.typeSet}`);
+  }
+  if (
+    !isInsertType(row.insertType) ||
+    !isFlapType(row.flapType) ||
+    !isPanelCount(row.panelCount)
+  ) {
+    throw new Error(
+      `Forme de J-card inconnue : ${row.insertType}, ${row.flapType}, ${row.panelCount}`,
+    );
+  }
   return new Project({
     id: row.id,
     ownerId: row.ownerId,
@@ -104,23 +243,32 @@ function toProject(row: ProjectRow): Project {
     creationDate: row.creationDate,
     modificationDate: row.modificationDate,
     format: new Format(row.format.code, row.format.sideCapacitySeconds),
+    jcardTitle: row.jcardTitle,
+    jcardNotes: row.jcardNotes,
     primaryColor: row.primaryColor,
     secondaryColor: row.secondaryColor,
     accentColor: row.accentColor,
+    typeSet: row.typeSet,
+    insertType: row.insertType,
+    flapType: row.flapType,
+    panelCount: row.panelCount,
+    numberedTracklist: row.numberedTracklist,
+    showDurations: row.showDurations,
     tracks: row.tracks.map(toTrack),
+    elements: row.elements.map(toElement),
     exportCount: row._count.exports,
   });
 }
 
 // Seul point d'accès aux projets dans la base : un projet s'y lit et s'y écrit avec ses
-// parties composées (morceaux, étiquettes).
+// parties composées (morceaux, étiquettes, éléments).
 @Injectable()
 export class ProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Crée un projet, avec les réglages d'un nouveau projet, et ses deux étiquettes, d'un seul
-  // tenant : une écriture imbriquée de Prisma est une transaction. Renvoie son identifiant,
-  // ou null si son propriétaire a déjà un projet de ce titre.
+  // Crée un projet, avec les réglages d'un nouveau projet, ses deux étiquettes et ses éléments de
+  // départ, d'un seul tenant : une écriture imbriquée de Prisma est une transaction. Renvoie son
+  // identifiant, ou null si son propriétaire a déjà un projet de ce titre.
   async createProject(newProject: NewProject): Promise<number | null> {
     try {
       const project = await this.prisma.project.create({
@@ -139,6 +287,9 @@ export class ProjectsRepository {
               { side: 'B', ...NEW_STICKER_SETTINGS },
             ],
           },
+          elements: {
+            create: newProjectElements().map((element) => element.values()),
+          },
         },
         select: { id: true },
       });
@@ -156,7 +307,7 @@ export class ProjectsRepository {
     }
   }
 
-  // Le projet, son format et sa liste dans l'ordre ; null s'il n'existe pas.
+  // Le projet, son format, sa liste dans l'ordre et ses éléments ; null s'il n'existe pas.
   async findProject(id: number): Promise<Project | null> {
     const row = await this.prisma.project.findUnique({
       where: { id },
@@ -200,6 +351,121 @@ export class ProjectsRepository {
         ready: readyCount,
       },
     };
+  }
+
+  // Enregistre les réglages de la J-card d'un projet et la place de ses éléments, que sa forme a
+  // pu décaler, d'un seul tenant ; renvoie le projet relu dans sa nouvelle version. Renvoie null,
+  // sans rien enregistrer, si le projet n'est plus à la version attendue.
+  async saveJcard(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // Les réglages ne s'écrivent, et la version n'avance, que si elle est encore celle
+      // attendue : c'est la base qui tranche entre deux enregistrements simultanés.
+      const update = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: {
+          modificationDate: new Date(),
+          jcardTitle: project.jcardTitle,
+          jcardNotes: project.jcardNotes,
+          primaryColor: project.palette.primary,
+          secondaryColor: project.palette.secondary,
+          accentColor: project.palette.accent,
+          typeSet: project.typeSet,
+          insertType: project.insertType,
+          flapType: project.flapType,
+          panelCount: project.panelCount,
+          numberedTracklist: project.numberedTracklist,
+          showDurations: project.showDurations,
+        },
+      });
+      if (update.count === 0) {
+        return null;
+      }
+      // seuls les éléments de la J-card bougent avec sa forme
+      for (const element of project.elements) {
+        if (!element.isOnJcard()) {
+          continue;
+        }
+        await transaction.element.update({
+          where: {
+            projectId_number: { projectId: project.id, number: element.number },
+          },
+          data: { posXMm: element.posXMm, posYMm: element.posYMm },
+          select: { id: true },
+        });
+      }
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
+  }
+
+  // Enregistre les éléments d'un projet d'un seul tenant : les nouveaux, le cadre, la rotation, le
+  // rang et le contenu des autres, et la suppression de ceux qu'il n'a plus ; renvoie le projet
+  // relu dans sa nouvelle version.
+  // Renvoie null, sans rien enregistrer, si le projet n'est plus à la version attendue.
+  // L'unicité des rangs n'est vérifiée qu'à la fin de la transaction (migration
+  // deferrable_stack_rank) : l'ordre des écritures est libre.
+  async saveElements(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // la version n'avance que si elle est encore celle attendue (voir saveTracks)
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: { modificationDate: new Date() },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
+      }
+      await writeElements(transaction, project);
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
+  }
+
+  // Enregistre d'un seul tenant un projet reparti d'un modèle (SPECS § 2.2) : sa palette, son jeu
+  // typographique et ses éléments ; ses deux étiquettes reprennent le fond du modèle, qui les avait
+  // initialisées. Renvoie le projet relu dans sa nouvelle version, ou null, sans rien enregistrer,
+  // si le projet n'est plus à la version attendue.
+  async saveTemplateStart(
+    project: Project,
+    expectedModificationDate: Date,
+  ): Promise<Project | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // la version n'avance que si elle est encore celle attendue (voir saveTracks)
+      const versionUpdate = await transaction.project.updateMany({
+        where: { id: project.id, modificationDate: expectedModificationDate },
+        data: {
+          modificationDate: new Date(),
+          primaryColor: project.palette.primary,
+          secondaryColor: project.palette.secondary,
+          accentColor: project.palette.accent,
+          typeSet: project.typeSet,
+        },
+      });
+      if (versionUpdate.count === 0) {
+        return null;
+      }
+      await transaction.sticker.updateMany({
+        where: { projectId: project.id },
+        data: { backgroundColor: project.palette.primary },
+      });
+      await writeElements(transaction, project);
+      const row = await transaction.project.findUniqueOrThrow({
+        where: { id: project.id },
+        select: PROJECT_COLUMNS,
+      });
+      return toProject(row);
+    });
   }
 
   // Enregistre la liste des titres d'un projet d'un seul tenant, et renvoie le projet relu dans

@@ -13,6 +13,8 @@ type TextFieldProps = {
   placeholder?: string;
   // La valeur de départ d'un champ à modifier, que l'utilisateur change ensuite librement.
   defaultValue?: string;
+  // Le clavier d'un téléphone : des chiffres et une virgule pour une cote.
+  inputMode?: 'decimal';
   // Pour donner le focus au champ ; React 19 passe ref comme une autre prop.
   ref?: Ref<HTMLInputElement>;
 };
@@ -26,6 +28,7 @@ export default function TextField({
   error,
   placeholder,
   defaultValue,
+  inputMode,
   ref,
 }: TextFieldProps) {
   const inputId = useId();
@@ -45,6 +48,7 @@ export default function TextField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         defaultValue={defaultValue}
+        inputMode={inputMode}
         ref={ref}
         required
         aria-invalid={error !== undefined}

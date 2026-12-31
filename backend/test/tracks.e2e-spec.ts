@@ -136,7 +136,8 @@ describe('La liste des titres', () => {
         durationSeconds: 257,
       });
 
-      expect(response.body).toEqual({
+      // le projet entier, J-card comprise, est décrit par les tests de la lecture d'un projet
+      expect(response.body).toMatchObject({
         id: projectId,
         title: 'Mixtape C60',
         format: { code: 'C60', sideCapacitySeconds: 1800 },
