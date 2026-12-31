@@ -1,11 +1,10 @@
-// Les cinq étapes de l'éditeur, dans l'ordre. Une étape dont l'écran existe a son adresse ;
-// les autres l'auront avec leur écran.
+// Les cinq étapes de l'éditeur, dans l'ordre, chacune à son adresse.
 export const EDITOR_STEPS = [
   { key: 'tracklist', path: '/projects/tracklist' },
   { key: 'jcard', path: '/projects/jcard' },
   { key: 'sideA', path: '/projects/side-a' },
   { key: 'sideB', path: '/projects/side-b' },
-  { key: 'export', path: null },
+  { key: 'export', path: '/projects/export' },
 ] as const;
 
 export type EditorStepKey = (typeof EDITOR_STEPS)[number]['key'];

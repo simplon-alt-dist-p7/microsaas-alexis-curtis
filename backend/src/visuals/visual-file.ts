@@ -2,7 +2,8 @@
 // propriétaire et sa définition en pixels : la règle des 300 dpi la lit sans ouvrir le fichier, et
 // la base ne garde pas ces caractéristiques, qui appartiennent au stockage (dictionnaire des
 // données, « visuel »).
-const VISUALS_PREFIX = 'visuals/';
+export const VISUALS_BUCKET = 'visuals';
+const VISUALS_PREFIX = `${VISUALS_BUCKET}/`;
 const VISUAL_FILE =
   /^visuals\/(\d+)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-(\d+)x(\d+)\.webp$/;
 
@@ -33,11 +34,6 @@ export function visualDetailsOf(visualFile: string): VisualDetails | null {
     widthPx: Number(match[2]),
     heightPx: Number(match[3]),
   };
-}
-
-// Le chemin du fichier dans le bucket des visuels : la référence, sans « visuals/ ».
-export function storagePathOf(visualFile: string): string {
-  return visualFile.slice(VISUALS_PREFIX.length);
 }
 
 // Le dossier des visuels d'un utilisateur, dans le bucket.

@@ -27,7 +27,7 @@ export default function EditorFrame({
   const t = useTranslations('Editor');
   const index = EDITOR_STEPS.findIndex((each) => each.key === step);
   // « Retour » mène à l'étape d'avant, ou à « Mes projets » depuis la première ; « Suivant »
-  // mène à l'étape d'après, quand son écran existe.
+  // mène à l'étape d'après, sauf depuis la dernière.
   const previousPath = index > 0 ? EDITOR_STEPS[index - 1].path : null;
   const nextPath =
     index + 1 < EDITOR_STEPS.length ? EDITOR_STEPS[index + 1].path : null;

@@ -139,7 +139,7 @@ SELECT pg_temp.expect_rejected('une rotation de 360° au lieu de 0° (RG-26)',
     $sql$UPDATE t_elements SET rotation_degrees = 360 WHERE id_project = 1 AND element_number = 2$sql$,
     't_elements_rotation_degrees_ck');
 SELECT pg_temp.expect_rejected('un export numéro 0 (RG-31)',
-    $sql$UPDATE t_exports SET export_number = 0 WHERE pdf_file = 'users/1/exports/nuit-blanche-1.pdf'$sql$,
+    $sql$UPDATE t_exports SET export_number = 0 WHERE pdf_file = 'exports/1/8c1e3f4a-2b5d-4c6e-9f0a-1b2c3d4e5f60.pdf'$sql$,
     't_exports_export_number_ck');
 
 

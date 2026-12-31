@@ -76,4 +76,4 @@ INSERT INTO t_elements (id_project, element_number, element_type, surface, pos_x
 
 -- Nuit blanche a un export : c'est le projet « prêt » du jeu d'essai
 INSERT INTO t_exports (id_project, export_number, export_date, pdf_file) VALUES
-    (1, 1, '2026-10-03 22:20+02', 'users/1/exports/nuit-blanche-1.pdf');
+    (1, 1, '2026-10-03 22:20+02', 'exports/1/8c1e3f4a-2b5d-4c6e-9f0a-1b2c3d4e5f60.pdf');

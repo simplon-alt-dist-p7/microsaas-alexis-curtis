@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isOwnVisual,
-  storagePathOf,
-  visualDetailsOf,
-  visualFileOf,
-} from './visual-file.js';
+import { isOwnVisual, visualDetailsOf, visualFileOf } from './visual-file.js';
 
 const ID = '2f1c9a3e-5b7d-4e2a-9c1b-0d3e5f7a9b1c';
 
@@ -18,7 +13,6 @@ describe('La référence d’un visuel déposé', () => {
       widthPx: 2788,
       heightPx: 1270,
     });
-    expect(storagePathOf(visualFile)).toBe(`7/${ID}-2788x1270.webp`);
   });
 
   it('ne reconnaît ni un dessin de la bibliothèque, ni une référence mal formée', () => {

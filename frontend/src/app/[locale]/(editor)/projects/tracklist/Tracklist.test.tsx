@@ -221,7 +221,7 @@ describe("L'étape « Liste des titres »", () => {
     ]);
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).not.toHaveAttribute('aria-current');
-    // les étapes qui existent sont des liens ; l'export, à venir, reste du texte
+    // les autres étapes sont des liens vers le même projet
     expect(within(steps[1]).getByRole('link')).toHaveAttribute(
       'href',
       '/fr/projects/jcard?id=767',
@@ -234,7 +234,10 @@ describe("L'étape « Liste des titres »", () => {
       'href',
       '/fr/projects/side-b?id=767',
     );
-    expect(within(steps[4]).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(steps[4]).getByRole('link')).toHaveAttribute(
+      'href',
+      '/fr/projects/export?id=767',
+    );
   });
 
   it('montre la durée des deux faces dans « Durée par face »', async () => {
