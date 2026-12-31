@@ -260,7 +260,8 @@ describe('Les visuels déposés', () => {
       const response = await addImage(visualFile);
 
       expect(response.status).toBe(400);
-      expect(await prisma.element.count({ where: { projectId } })).toBe(8);
+      // les seize éléments de départ, rien de plus
+      expect(await prisma.element.count({ where: { projectId } })).toBe(16);
     });
   });
 });

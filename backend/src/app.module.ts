@@ -17,6 +17,7 @@ import { LibraryModule } from './library/library.module.js';
 import { VisualsModule } from './visuals/visuals.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { StickersModule } from './stickers/stickers.module.js';
 import { TracksModule } from './tracks/tracks.module.js';
 
 // Essais répétés (ARCHITECTURE § 5) : 5 requêtes par minute, par route et par adresse IP,
@@ -38,6 +39,7 @@ const ATTEMPTS_WINDOW_MILLISECONDS = 60 * 1000;
     ProjectsModule,
     TracksModule,
     ElementsModule,
+    StickersModule,
     LibraryModule,
     VisualsModule,
   ],

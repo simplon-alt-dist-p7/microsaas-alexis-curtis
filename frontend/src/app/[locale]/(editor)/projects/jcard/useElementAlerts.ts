@@ -7,8 +7,10 @@ import { usePrintedTexts } from './usePrintedTexts';
 
 // Ce qu'il faut signaler d'un élément avant d'imprimer.
 export type ElementAlerts = {
-  // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou : l'API le calcule
+  // à cheval sur un pli ou sur la fenêtre d'une étiquette, ou à moins de 3 mm d'un bord, d'un pli,
+  // d'un trou ou de la fenêtre : l'API le calcule
   crossesFold: boolean;
+  crossesWindow: boolean;
   leavesSafeArea: boolean;
   // un visuel déposé qui s'imprimerait sous 300 dpi : l'API le calcule aussi
   lowResolution: boolean;
@@ -19,6 +21,7 @@ export type ElementAlerts = {
 export function hasAlert(alerts: ElementAlerts): boolean {
   return (
     alerts.crossesFold ||
+    alerts.crossesWindow ||
     alerts.leavesSafeArea ||
     alerts.lowResolution ||
     alerts.textTooSmall
@@ -35,6 +38,7 @@ export function useElementAlerts(
   const fontsStatus = useFontsStatus();
   return (element) => ({
     crossesFold: element.crossesFold,
+    crossesWindow: element.crossesWindow,
     leavesSafeArea: element.leavesSafeArea,
     lowResolution: element.lowResolution,
     textTooSmall:

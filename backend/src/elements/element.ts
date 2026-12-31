@@ -3,12 +3,17 @@ import {
   HUB_HOLE_RADIUS_MM,
   hubHoles,
   JCARD_WIDTH_MM,
-  type HubHole,
+  type Panel,
 } from '../projects/jcard-shape.js';
 import type { Project } from '../projects/project.js';
+import type {
+  RoundedRectangle,
+  StickerOutline,
+} from '../stickers/sticker-shape.js';
 import { visualDetailsOf } from '../visuals/visual-file.js';
 
-// Le contenu se tient à 3 mm des traits de coupe, des plis et du bord des trous (SPECS § 2.1).
+// Le contenu se tient à 3 mm des traits de coupe, des plis, du bord des trous de la J-card et de
+// la fenêtre des étiquettes (SPECS § 2.1).
 const SAFE_MARGIN_MM = 3;
 
 // Une image s'imprime nette à 300 points par pouce, un pouce faisant 25,4 mm.
@@ -69,14 +74,116 @@ export function roundToHundredthMm(valueMm: number): number {
   return rounded === 0 ? 0 : rounded;
 }
 
-// Une boîte alignée sur les bords de la J-card, en millimètres.
+// Une boîte alignée sur les bords de sa pièce, en millimètres.
 type Box = { left: number; right: number; top: number; bottom: number };
 
-// La distance du centre d'un trou au point le plus proche d'une boîte ; 0 s'il est dedans.
-function distanceToBoxMm(hole: HubHole, box: Box): number {
-  const dx = Math.max(box.left - hole.centerXMm, 0, hole.centerXMm - box.right);
-  const dy = Math.max(box.top - hole.centerYMm, 0, hole.centerYMm - box.bottom);
-  return Math.hypot(dx, dy);
+// Le centre d'un trou ou d'une ellipse, en millimètres.
+type Center = { centerXMm: number; centerYMm: number };
+
+// Deux boîtes se chevauchent, même si l'une n'a pas d'épaisseur.
+function overlaps(box: Box, other: Box): boolean {
+  return (
+    box.left < other.right &&
+    box.right > other.left &&
+    box.top < other.bottom &&
+    box.bottom > other.top
+  );
+}
+
+// Une boîte entre dans une ellipse si son point le plus proche du centre y est. Rapportée à ses
+// rayons, l'ellipse devient un cercle de rayon 1 ; un cercle est une ellipse aux rayons égaux.
+function entersEllipse(
+  center: Center,
+  radiusXMm: number,
+  radiusYMm: number,
+  box: Box,
+): boolean {
+  const gapXMm = Math.max(
+    box.left - center.centerXMm,
+    0,
+    center.centerXMm - box.right,
+  );
+  const gapYMm = Math.max(
+    box.top - center.centerYMm,
+    0,
+    center.centerYMm - box.bottom,
+  );
+  return Math.hypot(gapXMm / radiusXMm, gapYMm / radiusYMm) < 1;
+}
+
+// Une boîte entre dans un rectangle arrondi, agrandi de marginMm tout autour. Le rectangle est une
+// croix de deux bandes, et une ellipse à chaque coin. Agrandie de 3 mm, une ellipse presque ronde,
+// comme le bout de la fenêtre ovale, reste une ellipse à moins d'un centième de millimètre près.
+function entersRoundedRectangle(
+  rectangle: RoundedRectangle,
+  marginMm: number,
+  box: Box,
+): boolean {
+  const left = rectangle.leftMm;
+  const right = rectangle.leftMm + rectangle.widthMm;
+  const top = rectangle.topMm;
+  const bottom = rectangle.topMm + rectangle.heightMm;
+  const radiusXMm = rectangle.radiusXMm;
+  const radiusYMm = rectangle.radiusYMm;
+  // la bande large passe entre les coins du haut et ceux du bas, la bande haute entre ceux de
+  // gauche et ceux de droite
+  const wideBand = {
+    left: left - marginMm,
+    right: right + marginMm,
+    top: top + radiusYMm,
+    bottom: bottom - radiusYMm,
+  };
+  const tallBand = {
+    left: left + radiusXMm,
+    right: right - radiusXMm,
+    top: top - marginMm,
+    bottom: bottom + marginMm,
+  };
+  if (overlaps(box, wideBand) || overlaps(box, tallBand)) {
+    return true;
+  }
+  const cornerCenters = [
+    { centerXMm: left + radiusXMm, centerYMm: top + radiusYMm },
+    { centerXMm: right - radiusXMm, centerYMm: top + radiusYMm },
+    { centerXMm: left + radiusXMm, centerYMm: bottom - radiusYMm },
+    { centerXMm: right - radiusXMm, centerYMm: bottom - radiusYMm },
+  ];
+  return cornerCenters.some((center) =>
+    entersEllipse(center, radiusXMm + marginMm, radiusYMm + marginMm, box),
+  );
+}
+
+// Une boîte à moins de 3 mm d'un bord d'une pièce de cette taille.
+function isNearEdge(box: Box, widthMm: number, heightMm: number): boolean {
+  return (
+    box.left < SAFE_MARGIN_MM ||
+    box.right > widthMm - SAFE_MARGIN_MM ||
+    box.top < SAFE_MARGIN_MM ||
+    box.bottom > heightMm - SAFE_MARGIN_MM
+  );
+}
+
+// Sur la J-card : à moins de 3 mm d'un bord, d'un pli ou d'un trou de U-card.
+function leavesJcardSafeArea(panels: Panel[], box: Box): boolean {
+  const lastPanel = panels[panels.length - 1];
+  const lengthMm = lastPanel.topMm + lastPanel.lengthMm;
+  const nearFold = foldsMm(panels).some(
+    (foldMm) =>
+      foldMm > box.top - SAFE_MARGIN_MM && foldMm < box.bottom + SAFE_MARGIN_MM,
+  );
+  const holeRadiusMm = HUB_HOLE_RADIUS_MM + SAFE_MARGIN_MM;
+  const nearHole = hubHoles(panels).some((hole) =>
+    entersEllipse(hole, holeRadiusMm, holeRadiusMm, box),
+  );
+  return isNearEdge(box, JCARD_WIDTH_MM, lengthMm) || nearFold || nearHole;
+}
+
+// Sur une étiquette : à moins de 3 mm d'un bord ou de sa fenêtre.
+function leavesStickerSafeArea(outline: StickerOutline, box: Box): boolean {
+  return (
+    isNearEdge(box, outline.widthMm, outline.heightMm) ||
+    entersRoundedRectangle(outline.window, SAFE_MARGIN_MM, box)
+  );
 }
 
 // Ce qui distingue chaque nature d'élément : sa nature, et ce qu'elle affiche.
@@ -158,31 +265,29 @@ export abstract class Element {
     );
   }
 
-  // Un élément de la J-card qui s'approche à moins de 3 mm d'un bord, d'un pli ou d'un trou risque
-  // d'être coupé ou plié à l'impression (SPECS § 2.1).
-  leavesSafeArea(project: Project): boolean {
-    if (!this.isOnJcard()) {
+  // Un élément d'une étiquette à cheval sur sa fenêtre : ce qui est posé sur la fenêtre est
+  // découpé avec elle. Seules les étiquettes ont une fenêtre.
+  crossesWindow(project: Project): boolean {
+    const sticker = project.stickerOf(this.surface);
+    if (sticker === undefined) {
       return false;
     }
+    return entersRoundedRectangle(
+      sticker.outline().window,
+      0,
+      this.printedBoxMm(),
+    );
+  }
+
+  // Un élément qui s'approche à moins de 3 mm d'un bord, d'un pli ou d'un trou de la J-card, ou du
+  // bord et de la fenêtre d'une étiquette, risque d'être coupé ou plié à l'impression (SPECS § 2.1).
+  leavesSafeArea(project: Project): boolean {
     const box = this.printedBoxMm();
-    const panels = project.panels();
-    const lastPanel = panels[panels.length - 1];
-    const lengthMm = lastPanel.topMm + lastPanel.lengthMm;
-    const nearEdge =
-      box.left < SAFE_MARGIN_MM ||
-      box.right > JCARD_WIDTH_MM - SAFE_MARGIN_MM ||
-      box.top < SAFE_MARGIN_MM ||
-      box.bottom > lengthMm - SAFE_MARGIN_MM;
-    const nearFold = foldsMm(panels).some(
-      (foldMm) =>
-        foldMm > box.top - SAFE_MARGIN_MM &&
-        foldMm < box.bottom + SAFE_MARGIN_MM,
-    );
-    const nearHole = hubHoles(panels).some(
-      (hole) =>
-        distanceToBoxMm(hole, box) < HUB_HOLE_RADIUS_MM + SAFE_MARGIN_MM,
-    );
-    return nearEdge || nearFold || nearHole;
+    const sticker = project.stickerOf(this.surface);
+    if (sticker !== undefined) {
+      return leavesStickerSafeArea(sticker.outline(), box);
+    }
+    return leavesJcardSafeArea(project.panels(), box);
   }
 
   // La boîte qui entoure le cadre tel qu'il s'imprime, tourné autour de son centre : un cadre
@@ -320,9 +425,13 @@ export class Image extends Element {
     return Math.min(widthDpi, heightDpi) < PRINT_DPI;
   }
 
-  // Une image peut franchir un pli et aller jusqu'aux bords, comme une image de fond ou de
-  // couverture : seul ce qui se lit est signalé (SPECS § 2.2).
+  // Une image peut franchir un pli ou la fenêtre d'une étiquette et aller jusqu'aux bords, comme
+  // une image de fond ou de couverture : seul ce qui se lit est signalé (SPECS § 2.2).
   crossesFold(): boolean {
+    return false;
+  }
+
+  crossesWindow(): boolean {
     return false;
   }
 

@@ -6,6 +6,7 @@ import type {
   Project,
   ProjectElement,
   ProjectTrack,
+  Surface,
 } from './project';
 
 // Données et doublure partagées par les tests des étapes de l'éditeur.
@@ -27,10 +28,10 @@ export function trackOf(
   };
 }
 
-// Un bloc lié du modèle Sombre, à sa place sur la J-card.
+// Un bloc lié du modèle Sombre, à sa place sur la J-card ou sur une étiquette.
 function linkedBlock(
   number: number,
-  surface: 'jcard_front' | 'jcard_back',
+  surface: Surface,
   displayedData: DisplayedData,
   [posXMm, posYMm, widthMm, heightMm]: [number, number, number, number],
 ): ProjectElement {
@@ -46,6 +47,7 @@ function linkedBlock(
     rotationDegrees: 0,
     stackRank: number,
     crossesFold: false,
+    crossesWindow: false,
     leavesSafeArea: false,
     lowResolution: false,
   };
@@ -66,6 +68,10 @@ export const NUIT_BLANCHE: Project = {
   panelCount: 3,
   numberedTracklist: true,
   showDurations: true,
+  stickers: [
+    { side: 'A', backgroundColor: '#1A1C1B', windowShape: 'round' },
+    { side: 'B', backgroundColor: '#1A1C1B', windowShape: 'round' },
+  ],
   elements: [
     linkedBlock(1, 'jcard_front', 'title', [5.9, 30, 89.6, 9]),
     linkedBlock(2, 'jcard_front', 'duration_a', [5.9, 55.3, 89.6, 3.5]),
@@ -81,6 +87,53 @@ export const NUIT_BLANCHE: Project = {
     trackOf(4, 'Tainted Love', 'Soft Cell', 154, 'A'),
     trackOf(5, 'Just Like Heaven', 'The Cure', 212, 'A'),
     trackOf(6, 'Blue Monday', 'New Order', 449, 'B'),
+  ],
+};
+
+// Les éléments de départ de l'étiquette d'une face, tels que l'API les pose, numérotés à partir de
+// firstNumber : le badge de la face à gauche de la fenêtre, le titre, les mentions et la durée.
+function stickerElements(
+  firstNumber: number,
+  surface: 'label_a' | 'label_b',
+): ProjectElement[] {
+  const isSideA = surface === 'label_a';
+  return [
+    {
+      number: firstNumber,
+      type: 'image',
+      visualFile: isSideA ? 'library/side-a' : 'library/side-b',
+      darkened: false,
+      surface,
+      posXMm: 3,
+      posYMm: 19.55,
+      widthMm: 7.6,
+      heightMm: 7.6,
+      rotationDegrees: 0,
+      stackRank: firstNumber,
+      crossesFold: false,
+      crossesWindow: false,
+      leavesSafeArea: false,
+      lowResolution: false,
+    },
+    linkedBlock(firstNumber + 1, surface, 'title', [4, 5, 80.9, 6]),
+    linkedBlock(firstNumber + 2, surface, 'notes', [4, 34.56, 46, 3.2]),
+    linkedBlock(
+      firstNumber + 3,
+      surface,
+      isSideA ? 'duration_a' : 'duration_b',
+      [54, 34.56, 30.9, 3.2],
+    ),
+  ];
+}
+
+// Le même projet avec les éléments de départ de ses deux étiquettes, après les six blocs de la
+// J-card.
+export const NUIT_BLANCHE_WITH_STICKERS: Project = {
+  ...NUIT_BLANCHE,
+  elements: [
+    ...NUIT_BLANCHE.elements,
+    ...stickerElements(7, 'label_a'),
+    ...stickerElements(11, 'label_b'),
   ],
 };
 
@@ -180,6 +233,7 @@ export function libraryImage(
     rotationDegrees: 0,
     stackRank: number,
     crossesFold: false,
+    crossesWindow: false,
     leavesSafeArea: false,
     lowResolution: false,
   };
@@ -219,6 +273,7 @@ export function uploadedImage(
     rotationDegrees: 0,
     stackRank: number,
     crossesFold: false,
+    crossesWindow: false,
     leavesSafeArea: false,
     lowResolution,
   };

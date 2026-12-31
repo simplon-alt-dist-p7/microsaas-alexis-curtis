@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import * as z from 'zod';
-import OptionRow from '@/components/OptionRow/OptionRow';
 import TextAreaField from '@/components/TextAreaField/TextAreaField';
 import { Link } from '@/i18n/navigation';
 import { ApiError, UNAUTHORIZED } from '@/lib/api';
@@ -16,6 +15,7 @@ import BackgroundSettings from './BackgroundSettings';
 import styles from './jcard.module.scss';
 import ShapeSettings from './ShapeSettings';
 import TemplateSettings from './TemplateSettings';
+import TracklistOptions from './TracklistOptions';
 import TypeSetSettings from './TypeSetSettings';
 import { useFailureMessage } from './useFailureMessage';
 
@@ -223,52 +223,5 @@ function PrintedTextsForm({ project }: Readonly<{ project: Project }>) {
         {savedMessage}
       </p>
     </form>
-  );
-}
-
-// Les options de toutes les listes des titres du projet (RG-10), enregistrées dès qu'on les
-// coche. Chacune a son écriture : sa case montre le choix de l'utilisateur pendant que l'API
-// l'enregistre, puis la valeur que l'API a gardée.
-function TracklistOptions({ project }: Readonly<{ project: Project }>) {
-  const t = useTranslations('Jcard');
-  const numbering = useProjectWrite(
-    project.id,
-    (current, numberedTracklist: boolean) =>
-      updateProject(project.id, current.version, { numberedTracklist }),
-  );
-  const durations = useProjectWrite(
-    project.id,
-    (current, showDurations: boolean) =>
-      updateProject(project.id, current.version, { showDurations }),
-  );
-  const failureMessage = useFailureMessage(numbering.error ?? durations.error);
-
-  return (
-    <fieldset className={styles.settingsGroup}>
-      <legend className={styles.settingsLabel}>
-        {t('settings.tracklistOptions')}
-      </legend>
-      <div className={styles.optionRows}>
-        <OptionRow
-          label={t('settings.numberedTracklist')}
-          checked={
-            numbering.isPending
-              ? numbering.variables
-              : project.numberedTracklist
-          }
-          onChange={(checked) => numbering.mutate(checked)}
-        />
-        <OptionRow
-          label={t('settings.showDurations')}
-          checked={
-            durations.isPending ? durations.variables : project.showDurations
-          }
-          onChange={(checked) => durations.mutate(checked)}
-        />
-      </div>
-      <p role="alert" className={styles.settingsAlert}>
-        {failureMessage}
-      </p>
-    </fieldset>
   );
 }

@@ -115,6 +115,63 @@ export const STARTING_ELEMENTS: readonly StartingElement[] = [
   },
 ];
 
+// Les éléments de départ de l'étiquette d'une face, posés pour la fenêtre arrondie, celle d'un
+// nouveau projet (88,9 × 40,92 mm, fenêtre de 15,3 à 31,4 mm de haut) : le badge de la face à
+// gauche de la fenêtre, le titre au-dessus, les mentions et la durée de la face en dessous. Ce qui
+// se lit se tient à 3 mm des bords et de la fenêtre (SPECS § 2.1). La fenêtre occupant le centre,
+// la liste des titres n'est pas posée.
+function stickerStartingElements(
+  surface: Surface,
+  badge: string,
+  duration: DisplayedData,
+): StartingElement[] {
+  return [
+    {
+      type: 'image',
+      visualFile: badge,
+      darkened: false,
+      surface,
+      posXMm: 3,
+      posYMm: 19.55,
+      widthMm: 7.6,
+      heightMm: 7.6,
+    },
+    {
+      type: 'linked_block',
+      surface,
+      displayedData: 'title',
+      posXMm: 4,
+      posYMm: 5,
+      widthMm: 80.9,
+      heightMm: 6,
+    },
+    {
+      type: 'linked_block',
+      surface,
+      displayedData: 'notes',
+      posXMm: 4,
+      posYMm: 34.56,
+      widthMm: 46,
+      heightMm: 3.2,
+    },
+    {
+      type: 'linked_block',
+      surface,
+      displayedData: duration,
+      posXMm: 54,
+      posYMm: 34.56,
+      widthMm: 30.9,
+      heightMm: 3.2,
+    },
+  ];
+}
+
+// Les éléments de départ des deux étiquettes : ceux de la face A, puis ceux de la face B.
+export const STICKER_STARTING_ELEMENTS: readonly StartingElement[] = [
+  ...stickerStartingElements('label_a', 'library/side-a', 'duration_a'),
+  ...stickerStartingElements('label_b', 'library/side-b', 'duration_b'),
+];
+
 // Un élément de départ, posé à cette place dans la pile, dans sa classe.
 export function placeStartingElement(
   element: StartingElement,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BACKGROUND_PALETTES } from './palettes';
+import { NUIT_BLANCHE } from '../../fixtures';
+import type { Project } from '../../project';
+import { BACKGROUND_PALETTES, paletteOfSurface } from './palettes';
 
 // La luminance relative d'une couleur #RRGGBB, selon la formule des WCAG 2.1.
 function relativeLuminance(color: string): number {
@@ -49,5 +51,43 @@ describe('Les palettes des couleurs de fond', () => {
     const backgrounds = BACKGROUND_PALETTES.map(({ colors }) => colors.primary);
 
     expect(new Set(backgrounds).size).toBe(5);
+  });
+});
+
+describe('La palette d’une face', () => {
+  // Le projet du modèle Sombre, dont l'étiquette A a cette couleur de fond.
+  function withStickerA(backgroundColor: string): Project {
+    return {
+      ...NUIT_BLANCHE,
+      stickers: [
+        { side: 'A', backgroundColor, windowShape: 'round' },
+        { side: 'B', backgroundColor: '#1A1C1B', windowShape: 'round' },
+      ],
+    };
+  }
+
+  it('est celle du projet au recto et au verso de la J-card', () => {
+    const project = withStickerA('#FFED00');
+
+    expect(paletteOfSurface(project, 'jcard_front')).toEqual(project.colors);
+    expect(paletteOfSurface(project, 'jcard_back')).toEqual(project.colors);
+  });
+
+  it('suit sur une étiquette sa couleur de fond, qui pose le texte et l’accent qui s’y lisent', () => {
+    const project = withStickerA('#FFED00');
+
+    expect(paletteOfSurface(project, 'label_a')).toEqual({
+      primary: '#FFED00',
+      secondary: '#1A1C1B',
+      accent: '#B81211',
+    });
+    expect(paletteOfSurface(project, 'label_b')).toEqual(project.colors);
+  });
+
+  it('garde le texte et l’accent du projet pour un fond hors des cinq couleurs', () => {
+    expect(paletteOfSurface(withStickerA('#123456'), 'label_a')).toEqual({
+      ...NUIT_BLANCHE.colors,
+      primary: '#123456',
+    });
   });
 });

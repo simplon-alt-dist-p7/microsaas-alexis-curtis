@@ -221,12 +221,20 @@ describe("L'étape « Liste des titres »", () => {
     ]);
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).not.toHaveAttribute('aria-current');
-    // l'étape J-card existe : elle est un lien ; les étapes à venir restent du texte
+    // les étapes qui existent sont des liens ; l'export, à venir, reste du texte
     expect(within(steps[1]).getByRole('link')).toHaveAttribute(
       'href',
       '/fr/projects/jcard?id=767',
     );
-    expect(within(steps[2]).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(steps[2]).getByRole('link')).toHaveAttribute(
+      'href',
+      '/fr/projects/side-a?id=767',
+    );
+    expect(within(steps[3]).getByRole('link')).toHaveAttribute(
+      'href',
+      '/fr/projects/side-b?id=767',
+    );
+    expect(within(steps[4]).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('montre la durée des deux faces dans « Durée par face »', async () => {

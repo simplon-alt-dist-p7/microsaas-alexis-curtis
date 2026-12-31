@@ -1,4 +1,5 @@
-import type { Palette, TemplateName } from '../../project';
+import type { Palette, Project, Surface, TemplateName } from '../../project';
+import { stickerOn } from '../sticker/sticker-shape';
 
 // Les cinq palettes des couleurs de fond de la maquette (D04a) : le fond, le texte et l'accent
 // qui s'y lisent. Le texte contraste à 6,1:1 au moins avec le fond (WCAG AA : 4,5:1), l'accent,
@@ -36,6 +37,28 @@ export const BACKGROUND_PALETTES = [
   { name: 'vermilion', colors: VERMILION },
   { name: 'olive', colors: OLIVE },
 ] as const;
+
+// La palette d'une couleur de fond, parmi les cinq ; undefined pour une autre couleur.
+export function paletteOfBackground(color: string): Palette | undefined {
+  return BACKGROUND_PALETTES.find(({ colors }) => colors.primary === color)
+    ?.colors;
+}
+
+// La palette d'une face : celle du projet sur la J-card. Sur une étiquette, celle de sa couleur
+// de fond, qui pose le texte et l'accent qui s'y lisent, comme une pastille de la J-card ; une
+// couleur hors des cinq garde le texte et l'accent du projet.
+export function paletteOfSurface(project: Project, surface: Surface): Palette {
+  const sticker = stickerOn(project, surface);
+  if (sticker === undefined) {
+    return project.colors;
+  }
+  return (
+    paletteOfBackground(sticker.backgroundColor) ?? {
+      ...project.colors,
+      primary: sticker.backgroundColor,
+    }
+  );
+}
 
 // La palette que pose chaque modèle, celle d'une couleur de fond ; l'API pose la même
 // (backend/src/projects/templates.ts).

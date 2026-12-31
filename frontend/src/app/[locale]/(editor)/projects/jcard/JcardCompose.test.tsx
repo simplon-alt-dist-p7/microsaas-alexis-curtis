@@ -28,6 +28,7 @@ function freeText(content: string): ProjectElement {
     rotationDegrees: 0,
     stackRank: 7,
     crossesFold: false,
+    crossesWindow: false,
     leavesSafeArea: false,
     lowResolution: false,
   };
@@ -264,6 +265,27 @@ describe('La composition de la J-card', () => {
         body: expect.stringContaining('"surface":"jcard_back"') as unknown,
       }),
     );
+  });
+
+  it('ne garde pas sélectionné au verso un élément du recto', async () => {
+    // Préparer : le titre de la façade est sélectionné
+    apiReplies([{ status: 200, body: NUIT_BLANCHE, version: '"1"' }]);
+    const user = userEvent.setup();
+    renderWithProviders(<Jcard />);
+    const column = await elementsColumn();
+    await user.click(
+      within(column).getByRole('button', {
+        name: 'Titre · Nuit blanche · Façade',
+      }),
+    );
+
+    // Agir
+    await user.click(screen.getByRole('radio', { name: 'Verso' }));
+
+    // Vérifier
+    expect(
+      within(column).queryByRole('region', { name: /^Élément sélectionné/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('n’imprime rien d’une face sans titre, mais nomme sa liste par sa face', async () => {

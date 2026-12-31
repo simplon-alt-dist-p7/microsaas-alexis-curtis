@@ -123,6 +123,9 @@ SELECT pg_temp.expect_rejected('la suppression d''un format encore visé par un 
 SELECT pg_temp.expect_rejected('une couleur écrite en minuscules (RG-05)',
     $sql$UPDATE t_projects SET primary_color = '#1a1c1b' WHERE project_title = 'Nuit blanche'$sql$,
     't_projects_primary_color_ck');
+SELECT pg_temp.expect_rejected('une étiquette sans l''une des deux fenêtres (RG-23)',
+    $sql$UPDATE t_stickers SET window_shape = 'oval' WHERE id_project = 1 AND sticker_side = 'A'$sql$,
+    't_stickers_window_shape_ck');
 SELECT pg_temp.expect_rejected('un morceau en position 0 (RG-17)',
     $sql$UPDATE t_tracks SET track_position = 0 WHERE track_title = 'Dernier métro'$sql$,
     't_tracks_track_position_ck');

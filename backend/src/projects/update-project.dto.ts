@@ -10,6 +10,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { HEX_COLOR } from '../validation/hex-color.js';
 import { isSent } from '../validation/is-sent.js';
 import { trimText } from '../validation/trim-text.js';
 import {
@@ -24,9 +25,6 @@ import { TYPE_SETS, type TypeSet } from './type-set.js';
 
 // La longueur maximale des mentions : celle d'un texte libre (t_elements.text_content).
 const NOTES_MAX_LENGTH = 500;
-
-// Une couleur comme la base la garde : #RRGGBB, en majuscules (t_projects_primary_color_ck…).
-const HEX_COLOR = /^#[0-9A-F]{6}$/;
 
 // La palette, ses trois couleurs ensemble : un fond ne va pas sans le texte et l'accent qui s'y
 // lisent.

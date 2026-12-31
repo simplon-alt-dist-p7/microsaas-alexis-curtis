@@ -1,5 +1,6 @@
 import type { Response } from 'express';
 import type { ElementPlacement, NatureValues } from '../elements/element.js';
+import type { WindowShape } from '../stickers/sticker-shape.js';
 import { ListeningSide } from '../tracks/listening-side.js';
 import type { FlapType, InsertType, PanelCount } from './jcard-shape.js';
 import { projectETag } from './project-version.js';
@@ -35,11 +36,19 @@ export type ProjectResponse = {
     durationSeconds: number;
     listeningSide: ListeningSide;
   }[];
+  // les étiquettes A et B : leur couleur de fond et leur fenêtre
+  stickers: {
+    side: ListeningSide;
+    backgroundColor: string;
+    windowShape: WindowShape;
+  }[];
   // les éléments de la J-card et des étiquettes, du fond vers le dessus, avec leurs alertes :
-  // à cheval sur un pli, ou à moins de 3 mm d'un bord, d'un pli ou d'un trou
+  // à cheval sur un pli ou sur la fenêtre d'une étiquette, à moins de 3 mm d'un bord, d'un pli,
+  // d'un trou ou d'une fenêtre, ou d'une définition trop faible
   elements: (ElementPlacement &
     NatureValues & {
       crossesFold: boolean;
+      crossesWindow: boolean;
       leavesSafeArea: boolean;
       lowResolution: boolean;
     })[];
@@ -70,9 +79,15 @@ export function toProjectResponse(project: Project): ProjectResponse {
       durationSeconds: track.durationSeconds,
       listeningSide: track.listeningSide,
     })),
+    stickers: project.stickers.map((sticker) => ({
+      side: sticker.side,
+      backgroundColor: sticker.backgroundColor,
+      windowShape: sticker.windowShape,
+    })),
     elements: project.elements.map((element) => ({
       ...element.values(),
       crossesFold: element.crossesFold(project),
+      crossesWindow: element.crossesWindow(project),
       leavesSafeArea: element.leavesSafeArea(project),
       lowResolution: element.isLowResolution(),
     })),
