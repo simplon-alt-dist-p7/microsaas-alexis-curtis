@@ -41,7 +41,7 @@ export type ExportOptions = LayoutOptions & {
 };
 
 // Ce que le PDF montre en plus du projet : les dessins de la bibliothèque commune, et les
-// visuels déposés, en PNG, par nom de fichier.
+// visuels déposés, en JPEG ou en PNG, par nom de fichier.
 export type PdfImages = {
   library: readonly LibraryItem[];
   visuals: ReadonlyMap<string, Buffer>;

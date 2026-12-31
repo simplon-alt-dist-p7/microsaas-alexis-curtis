@@ -259,8 +259,9 @@ describe('L’export d’un projet en PDF', () => {
       const pdf = [...storedFiles.entries()].find(([file]) =>
         file.startsWith('exports/'),
       )?.[1];
-      // l'image est dans le PDF
+      // l'image est dans le PDF, en JPEG (DCTDecode, son filtre dans la norme PDF)
       expect(pdf?.toString('latin1')).toContain('/Subtype /Image');
+      expect(pdf?.toString('latin1')).toContain('/Filter /DCTDecode');
     });
 
     it('ne lit pas les visuels des pièces qui ne sont pas exportées', async () => {
