@@ -141,5 +141,82 @@
     "signOut": "Se déconnecter",
     "signingOut": "Déconnexion…",
     "signOutFailed": "La déconnexion n’a pas abouti. Réessaie dans un instant."
+  },
+  "Tracklist": {
+    "title": "Liste des titres",
+    "step": "Étape {step} / {stepCount}",
+    "backToProjects": "Mes projets",
+    "back": "Retour",
+    "sidesLabel": "Faces de la cassette",
+    "sides": {
+      "A": "Face A",
+      "B": "Face B"
+    },
+    "sideDuration": "{duration} / {capacity}",
+    "room": "Il reste {duration} sur cette face",
+    "nearlyFull": "Face presque pleine — il reste {duration}",
+    "over": "Dépassement de {duration} — retirer un titre",
+    "emptyTitle": "Aucun titre pour l’instant",
+    "emptyText": "Ajoute tes titres un par un.",
+    "emptySide": "Aucun titre sur cette face",
+    "loading": "Chargement du projet…",
+    "notFound": "Ce projet est introuvable.",
+    "signInRequired": "Connecte-toi pour ouvrir ce projet.",
+    "signIn": "Se connecter",
+    "failed": "Le projet n’a pas pu être chargé. Réessaie dans un instant.",
+    "retry": "Réessayer",
+    "addTrack": "Ajouter un titre",
+    "trackTitle": "Titre",
+    "artist": "Artiste",
+    "duration": "Durée",
+    "durationExample": "4:23",
+    "submit": "Ajouter le titre",
+    "submitting": "Ajout du titre…",
+    "added": "Ajouté à la face {side}.",
+    "errors": {
+      "titleRequired": "Le titre est obligatoire",
+      "artistRequired": "L’artiste est obligatoire",
+      "tooLong": "150 caractères au plus",
+      "durationInvalid": "Écris la durée en minutes et secondes, par exemple 4:23",
+      "durationZero": "La durée doit dépasser 0:00",
+      "versionConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis ajoute de nouveau.",
+      "signInRequired": "Ta session a expiré : connecte-toi de nouveau.",
+      "failed": "Le titre n’a pas pu être ajouté. Réessaie dans un instant.",
+      "editConflict": "Le projet a changé sur un autre appareil : vérifie la liste, puis recommence.",
+      "saveFailed": "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
+      "removeFailed": "Le titre n’a pas pu être supprimé. Réessaie dans un instant.",
+      "moveFailed": "Le titre n’a pas pu être déplacé. Réessaie dans un instant.",
+      "sideFailed": "Le titre n’a pas pu changer de face. Réessaie dans un instant."
+    },
+    "trackSaved": "Enregistré.",
+    "removeTrack": "Supprimer ce titre",
+    "removing": "Suppression…",
+    "removed": "« {title} » supprimé.",
+    "moveHandle": "Déplacer « {title} »",
+    "drag": {
+      "roleDescription": "poignée",
+      "instructions": "Pour déplacer un titre, appuie sur Espace ou Entrée sur sa poignée, puis sur les flèches haut et bas. Appuie de nouveau sur Espace ou Entrée pour le poser, ou sur Échap pour annuler.",
+      "start": "« {title} » pris, place {place} sur {count}.",
+      "over": "« {title} » à la place {place} sur {count}.",
+      "end": "« {title} » posé à la place {place} sur {count}.",
+      "cancel": "Déplacement annulé : « {title} » reste à sa place."
+    },
+    "moveToSide": "Passer sur la face {side}",
+    "movedToSide": "« {title} » passé sur la face {side}.",
+    "listTooLong": "Ta liste dépasse la cassette de {duration}.",
+    "gaugesTitle": "Durée par face",
+    "tracksOfSide": "Titres de la face {side}"
+  },
+  "Editor": {
+    "stepsLabel": "Étapes du projet",
+    "steps": {
+      "tracklist": "Liste des titres",
+      "jcard": "J-card",
+      "sideA": "Face A",
+      "sideB": "Face B",
+      "export": "Export"
+    },
+    "home": "Curtis",
+    "homeTarget": "Mes projets"
   }
 }

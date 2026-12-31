@@ -1,11 +1,21 @@
 @use '../../styles/rem' as *;
 
 // Un trait de la couleur du texte, qui suit le thème.
-.arrow {
+.small,
+.large {
   flex-shrink: 0;
-  width: rem(6);
-  height: rem(6);
   fill: none;
   stroke: currentColor;
+}
+
+.small {
+  width: rem(6);
+  height: rem(6);
   stroke-width: 1;
+}
+
+.large {
+  width: rem(15);
+  height: rem(12);
+  stroke-width: 2;
 }

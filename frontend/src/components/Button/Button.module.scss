@@ -29,6 +29,11 @@
   color: var(--text-primary);
 }
 
+.ghost {
+  background-color: transparent;
+  color: var(--text-accent);
+}
+
 // État désactivé de la maquette : le bouton reste lisible, à 38 % d'opacité.
 .button:disabled {
   opacity: 0.38;

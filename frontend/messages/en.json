@@ -141,5 +141,82 @@
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "Signing out did not go through. Try again in a moment."
+  },
+  "Tracklist": {
+    "title": "Tracklist",
+    "step": "Step {step} / {stepCount}",
+    "backToProjects": "My projects",
+    "back": "Back",
+    "sidesLabel": "Cassette sides",
+    "sides": {
+      "A": "Side A",
+      "B": "Side B"
+    },
+    "sideDuration": "{duration} / {capacity}",
+    "room": "{duration} left on this side",
+    "nearlyFull": "Side almost full — {duration} left",
+    "over": "{duration} over — remove a track",
+    "emptyTitle": "No tracks yet",
+    "emptyText": "Add your tracks one by one.",
+    "emptySide": "No tracks on this side",
+    "loading": "Loading the project…",
+    "notFound": "This project cannot be found.",
+    "signInRequired": "Sign in to open this project.",
+    "signIn": "Sign in",
+    "failed": "The project could not be loaded. Try again in a moment.",
+    "retry": "Try again",
+    "addTrack": "Add a track",
+    "trackTitle": "Title",
+    "artist": "Artist",
+    "duration": "Duration",
+    "durationExample": "4:23",
+    "submit": "Add the track",
+    "submitting": "Adding the track…",
+    "added": "Added to side {side}.",
+    "errors": {
+      "titleRequired": "The title is required",
+      "artistRequired": "The artist is required",
+      "tooLong": "150 characters at most",
+      "durationInvalid": "Write the duration in minutes and seconds, for example 4:23",
+      "durationZero": "The duration must be more than 0:00",
+      "versionConflict": "The project changed on another device: check the list, then add again.",
+      "signInRequired": "Your session has expired: sign in again.",
+      "failed": "The track could not be added. Try again in a moment.",
+      "editConflict": "The project changed on another device: check the list, then try again.",
+      "saveFailed": "The change could not be saved. Try again in a moment.",
+      "removeFailed": "The track could not be deleted. Try again in a moment.",
+      "moveFailed": "The track could not be moved. Try again in a moment.",
+      "sideFailed": "The track could not change sides. Try again in a moment."
+    },
+    "trackSaved": "Saved.",
+    "removeTrack": "Delete this track",
+    "removing": "Deleting…",
+    "removed": "“{title}” deleted.",
+    "moveHandle": "Move “{title}”",
+    "drag": {
+      "roleDescription": "handle",
+      "instructions": "To move a track, press Space or Enter on its handle, then the up and down arrows. Press Space or Enter again to drop it, or Escape to cancel.",
+      "start": "“{title}” picked up, position {place} of {count}.",
+      "over": "“{title}” is at position {place} of {count}.",
+      "end": "“{title}” dropped at position {place} of {count}.",
+      "cancel": "Move cancelled: “{title}” stays in place."
+    },
+    "moveToSide": "Move to side {side}",
+    "movedToSide": "“{title}” moved to side {side}.",
+    "listTooLong": "Your list runs {duration} over the cassette.",
+    "gaugesTitle": "Duration per side",
+    "tracksOfSide": "Tracks on side {side}"
+  },
+  "Editor": {
+    "stepsLabel": "Project steps",
+    "steps": {
+      "tracklist": "Tracklist",
+      "jcard": "J-card",
+      "sideA": "Side A",
+      "sideB": "Side B",
+      "export": "Export"
+    },
+    "home": "Curtis",
+    "homeTarget": "My projects"
   }
 }

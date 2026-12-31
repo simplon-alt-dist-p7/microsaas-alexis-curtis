@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type Ref } from 'react';
 import styles from './TextField.module.scss';
 
 type TextFieldProps = {
@@ -9,6 +9,12 @@ type TextFieldProps = {
   // Aide affichée sous le champ ; un message d'erreur la remplace.
   hint?: string;
   error?: string;
+  // Un exemple de saisie dans le champ vide (« 4:23 ») : il ne remplace jamais le libellé.
+  placeholder?: string;
+  // La valeur de départ d'un champ à modifier, que l'utilisateur change ensuite librement.
+  defaultValue?: string;
+  // Pour donner le focus au champ ; React 19 passe ref comme une autre prop.
+  ref?: Ref<HTMLInputElement>;
 };
 
 export default function TextField({
@@ -18,6 +24,9 @@ export default function TextField({
   autoComplete,
   hint,
   error,
+  placeholder,
+  defaultValue,
+  ref,
 }: TextFieldProps) {
   const inputId = useId();
   const messageId = `${inputId}-message`;
@@ -34,6 +43,9 @@ export default function TextField({
         name={name}
         type={type}
         autoComplete={autoComplete}
+        placeholder={placeholder}
+        defaultValue={defaultValue}
+        ref={ref}
         required
         aria-invalid={error !== undefined}
         aria-describedby={message === undefined ? undefined : messageId}

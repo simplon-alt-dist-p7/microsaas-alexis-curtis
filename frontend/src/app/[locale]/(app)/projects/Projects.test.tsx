@@ -82,6 +82,23 @@ describe("L'écran « Mes projets »", () => {
     ).toHaveAttribute('href', '/fr/projects/new');
   });
 
+  it('ouvre chaque projet à sa liste des titres', async () => {
+    // Préparer
+    apiRespondsWith(200, listOf([NUIT_BLANCHE, POUR_LA_ROUTE]));
+
+    // Agir
+    renderWithProviders(<Projects />);
+
+    // Vérifier
+    expect(
+      await screen.findByRole('link', { name: 'Nuit blanche' }),
+    ).toHaveAttribute('href', '/fr/projects/tracklist?id=1');
+    expect(screen.getByRole('link', { name: 'Pour la route' })).toHaveAttribute(
+      'href',
+      '/fr/projects/tracklist?id=2',
+    );
+  });
+
   it('filtre les brouillons, en repartant de la première page', async () => {
     // Préparer : deux pages, et l'utilisateur sur la seconde
     const fetchMock = apiRespondsWith(200, listOf([NUIT_BLANCHE], 1, 2));

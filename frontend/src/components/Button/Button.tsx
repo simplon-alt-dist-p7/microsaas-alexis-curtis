@@ -3,8 +3,9 @@ import styles from './Button.module.scss';
 
 type ButtonProps = {
   // primary : l'action principale de l'écran, sur fond moutarde ; secondary : une action
-  // d'appoint, au trait.
-  variant: 'primary' | 'secondary';
+  // d'appoint, au trait ; ghost : une action discrète, sans fond ni trait (« + Ajouter un
+  // titre »).
+  variant: 'primary' | 'secondary' | 'ghost';
   type?: 'button' | 'submit';
   disabled?: boolean;
   onClick?: () => void;
