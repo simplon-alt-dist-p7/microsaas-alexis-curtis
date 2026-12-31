@@ -1,6 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import sharp from 'sharp';
 import { Image } from '../elements/element.js';
 import { LibraryService } from '../library/library.service.js';
 import { Project } from '../projects/project.js';
@@ -12,6 +11,7 @@ import { composePdf } from './compose-pdf.js';
 import { ExportDto, LayoutDto } from './export.dto.js';
 import { exportFileOf, pdfFileName } from './export-file.js';
 import { imposeSheets, type Layout } from './imposition.js';
+import { pdfImageOf } from './pdf-image.js';
 
 const EXPORT_TAKEN_MESSAGE =
   'Another export of this project has just been saved';
@@ -92,8 +92,8 @@ export class ExportsService {
     };
   }
 
-  // Les visuels déposés que montrent les pièces choisies, lus dans le stockage et convertis en
-  // PNG : PDFKit ne sait pas poser une image WebP.
+  // Les visuels déposés que montrent les pièces choisies, lus dans le stockage et convertis pour
+  // le PDF.
   private async visualsOf(
     project: Project,
     options: ExportDto,
@@ -111,7 +111,7 @@ export class ExportsService {
     const visuals = new Map<string, Buffer>();
     for (const visualFile of visualFiles) {
       const webp = await this.storageService.download(visualFile);
-      visuals.set(visualFile, await sharp(webp).png().toBuffer());
+      visuals.set(visualFile, await pdfImageOf(webp));
     }
     return visuals;
   }

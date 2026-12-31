@@ -32,7 +32,8 @@ export type PieceContext = {
   textFont: PrintedFont;
   printedTexts: PrintedTexts;
   language: InterfaceLanguage;
-  // les dessins de la bibliothèque commune, et les visuels déposés, en PNG, par nom de fichier
+  // les dessins de la bibliothèque commune, et les visuels déposés, en JPEG ou en PNG, par nom de
+  // fichier
   library: readonly LibraryItem[];
   visuals: ReadonlyMap<string, Buffer>;
   // les repères à imprimer
